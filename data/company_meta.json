@@ -271,5 +271,41 @@
   "IDFC First Bank": {
     "market": "india",
     "college_tier": "tier2-3"
+  },
+  "Razorpay": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "CRED": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Meesho": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Ola": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Groww": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "InMobi": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Nykaa": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "OYO": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Ola Electric": {
+    "market": "india",
+    "college_tier": "tier1"
   }
 }
