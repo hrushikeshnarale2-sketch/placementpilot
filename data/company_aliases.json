@@ -45,5 +45,19 @@
   "pwc": "PwC",
   "ey": "EY",
   "ernst & young": "EY",
-  "kpmg": "KPMG"
+  "kpmg": "KPMG",
+  "mettler toledo": "Mettler Toledo",
+  "mettler-toledo": "Mettler Toledo",
+  "consilio": "Consilio",
+  "sap": "SAP Labs",
+  "sap labs": "SAP Labs",
+  "sap labs india": "SAP Labs",
+  "rystad": "Rystad Energy",
+  "rystad energy": "Rystad Energy",
+  "juspay": "Juspay",
+  "ibm": "IBM",
+  "kotak": "Kotak Mahindra Bank",
+  "kotak mahindra": "Kotak Mahindra Bank",
+  "kotak mahindra bank": "Kotak Mahindra Bank",
+  "chubb": "Chubb"
 }
