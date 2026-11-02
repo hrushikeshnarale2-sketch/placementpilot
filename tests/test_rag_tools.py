@@ -24,7 +24,18 @@ def test_company_questions_unknown_company(use_fixture_kb):
 def test_retrieve_jd(use_fixture_kb):
     out = rag_tools.retrieve_jd.invoke({"company": "Globex"})
     assert "sql" in out["jd_text"] and out["source_url"] == "https://example.com/globex-jd"
+    assert out["generic"] is False
     assert "error" in rag_tools.retrieve_jd.invoke({"company": "Acme Corp"})
+    assert "error" in rag_tools.retrieve_jd.invoke({})
+
+
+def test_retrieve_jd_falls_back_to_generic_role(use_fixture_kb, monkeypatch, tmp_path):
+    skills = tmp_path / "role_skills.json"
+    skills.write_text('{"Data Analyst": {"postings": 10, "skills": {"sql": 0.6}}}')
+    monkeypatch.setattr(rag_tools, "ROLE_SKILLS_PATH", skills)
+    out = rag_tools.retrieve_jd.invoke({"company": "Acme Corp", "role": "data analyst intern"})
+    assert out["generic"] and "Power BI" in out["jd_text"]
+    assert out["role_demand"]["skills"]["sql"] == 0.6
 
 
 def test_rag_tool_failure(monkeypatch):

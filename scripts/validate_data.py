@@ -45,7 +45,7 @@ def load_aliases() -> tuple[dict[str, str], set[str]]:
 def find_files(exclude_samples: bool) -> list[tuple[str, Path]]:
     """List (folder doc_type, path) for every Markdown file to check."""
     bases = [RAW] if exclude_samples else [RAW, RAW / "_samples"]
-    return [(dt, p) for base in bases for dt in DOC_TYPES for p in sorted((base / dt).glob("*.md"))]
+    return [(dt, p) for base in bases for dt in DOC_TYPES for p in sorted((base / dt).rglob("*.md"))]
 
 
 def check_file(folder_type: str, path: Path, canonical: set[str]) -> tuple[dict, list[str], list[str]]:
@@ -57,6 +57,8 @@ def check_file(folder_type: str, path: Path, canonical: set[str]) -> tuple[dict,
         return {}, [f"cannot parse front-matter: {exc}"], []
     meta = post.metadata
     for field in REQUIRED[folder_type]:
+        if field == "year" and meta.get("generic"):
+            continue  # generic JDs from job-posting datasets carry no posting year
         if field not in meta or meta[field] in (None, "", []):
             errors.append(f"missing field '{field}'")
     if meta.get("doc_type") and meta["doc_type"] != folder_type:

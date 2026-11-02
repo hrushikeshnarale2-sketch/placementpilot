@@ -1,0 +1,16 @@
+---
+doc_type: jd
+company: Generic
+market: international
+college_tier: all
+role: Full Stack Developer
+original_title: "Full Stack Developer"
+source_url: dataset:job_title_des.csv
+generic: true
+---
+
+# Full Stack Developer — generic job description (Full Stack Developer)
+
+> Real job posting from an uploaded dataset; employer name not included.
+
+global technology infrastructure gti jpmorgan chase worldwide organization charged delivering technology infrastructure - end user compute data transport instrumentation facility - line business region world mission deliver data-driven software-defined straight-through provisioned environment expands contract speed business need product need handle information massive scale integrate many different vendor hardware software work mix new technology exisiting system infrastructure developer working global technology infrastructure gti developing next generation solution change gti delivers infrastructure service customer opportunity work specific project critical department 's need opportunity work different project fast paced busines evolve need engineer versatile display leadership quality enthusiastic tackle new problem across full-stack 're looking engineer broad set technical skill bring fresh idea area including information retrieval distributed computing large-scale system design networking data storage security ui design team culture promotes intellectual curiosity collaboration problem solving openness promote self-direction work meaningful project also creating environment provides support mentorship needed learn grow responsibility design develop test deploy maintain improve software solution manage infrastructure using strong background large distributed system manage individual project priority deadline deliverable technical expertise develop micro service abstraction layer communicate various system storage farm server help team continuously improve remove impediment write unit functional test minimal qualification b degree computer science similar technical field study e.g physic mathematics equivalent practical experience minimum 2 year professional software development experience software development experience one following python c c++ java go perl ruby shell scripting experience working web application development distributed parallel system information retrieval developing large software system and/or security software development experience unix/linux operating system internals administration e.g filesystems inodes system call networking e.g tcp/ip working proficiency communication skill verbal written english preferred qualification master ’ degree education experience engineering computer science technical related field expertise designing analyzing troubleshooting large-scale distributed system expertise designing creating restful apis systematic problem-solving approach coupled strong communication skill sense ownership drive ability debug optimize code automate routine task experience database design sql database programming experience django celery rabbitmq understanding technology virtualization global infrastructure load balancing networking database unstructured data security background test automation continuous integration scrum knowledge agile development practice

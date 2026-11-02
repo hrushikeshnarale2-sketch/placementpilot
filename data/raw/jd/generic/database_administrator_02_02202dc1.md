@@ -1,0 +1,16 @@
+---
+doc_type: jd
+company: Generic
+market: international
+college_tier: all
+role: Database Administrator
+original_title: "Database Administrator"
+source_url: dataset:job_title_des.csv
+generic: true
+---
+
+# Database Administrator — generic job description (Database Administrator)
+
+> Real job posting from an uploaded dataset; employer name not included.
+
+role looking talented senior database administrator specialized mysql aurora database work leading commerce platform take operation high transaction volume database high- profile customer webstores successful candidate part platform operation team must demonstrate solid knowledge experience managing high volume transactional database database performance tuning sql tuning provide great customer experience scale accordingly absorb high traffic volume generated high impact flash campaign candidate ensure good health database also provide required monitoring logging alerting setup global command center actively monitor keen eye recognizing driving inefficiency taking initiative simplify process customer afraid relentlessly escalate consistently raise bar skill customer service deep understanding iaas/paas/saas best practice technology 'll architect design implement high performance scalable database fulfill customer need ensure availability enhance maintain database ecosystem identify slow query perform sql tuning provide best possible performance foster sql knowledge best practice generate efficient sql code engineering team follow promote quality best practice side software engineering platform operation actively participate high level team activity architecture process improvement practice sustainable incident response blameless postmortems/retrospectives engage improve whole lifecycle operational services—from inception design deployment operation refinement 'll need 5+ year ’ experience working paas/saas managing mysql/aurora database providing critical 24x7 uptime sr database administrator experience working mysql/aurora database high transactional environment experience working hyperscale cloud provider aws azure gcp etc. understands lamp architecture stack os/webserver/database application along aws/network/waf/cdn experience using/implementing ci/cd framework application deployment git jenkins composer etc. infrastructure provisioning tool chef/puppet ansible terraform etc. extensive infrastructure automation via shell scripting python bash etc. extensive experience monitoring / logging / alerting system experience using problem incident manager solution experience using kekb known-error knowledge base intellectual curiosity pursue unknown continuously learn ability work fast-paced dynamic environment good communication skill desire work team-based environment 'd love see mysql/aurora certification database experience/certifications sql/non-sql experience lean six-sigma kaizen itil certification working magento working magento mean becoming part one fastest growing commerce solution company planet 240000 merchant rely u fuel growth career magento put cutting-edge commerce industry offer many opportunity advancement part family product service ’ also gain valuable exposure wealth commerce knowledge experience global customer employee base world-class resource ’ always looking talented people want help shape future commerce believe power collaboration

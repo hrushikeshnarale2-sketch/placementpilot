@@ -21,11 +21,11 @@ def test_round_chunk_metadata_and_prefix(kb_chunks):
 
 
 def test_company_alias_normalised(kb_chunks):
-    assert {c.metadata["company"] for c in kb_chunks} == {"Acme Corp", "Globex"}
+    assert {c.metadata["company"] for c in kb_chunks} == {"Acme Corp", "Globex", "Generic"}
 
 
 def test_jd_kept_as_single_chunk(kb_chunks):
-    jd = [c for c in kb_chunks if c.metadata["doc_type"] == "jd"]
+    jd = [c for c in kb_chunks if c.metadata["doc_type"] == "jd" and c.metadata["company"] == "Globex"]
     assert len(jd) == 1 and "sql" in jd[0].text
 
 

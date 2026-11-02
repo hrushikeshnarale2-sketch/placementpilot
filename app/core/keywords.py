@@ -9,7 +9,7 @@ import re
 SYNONYMS: dict[str, str] = {
     "js": "javascript", "ts": "typescript", "py": "python", "golang": "go",
     "ml": "machine learning", "dl": "deep learning", "ai": "artificial intelligence",
-    "nlp": "natural language processing", "cv": "computer vision", "genai": "generative ai",
+    "nlp": "natural language processing", "genai": "generative ai",
     "llm": "large language models", "llms": "large language models",
     "postgres": "postgresql", "psql": "postgresql", "mongo": "mongodb", "mysql db": "mysql",
     "k8s": "kubernetes", "aws cloud": "aws", "amazon web services": "aws", "gcp": "google cloud",
@@ -28,7 +28,8 @@ SYNONYMS: dict[str, str] = {
 }
 
 SKILL_VOCAB: list[str] = sorted({
-    "python", "java", "c++", "c", "c#", "javascript", "typescript", "go", "kotlin", "swift", "sql", "r",
+    # Single letters ("c", "r") are left out: they match too much noise ("R&D", "Plan C").
+    "python", "java", "c++", "c#", "javascript", "typescript", "go", "kotlin", "swift", "sql",
     "react", "angular", "vue", "node.js", "express", "django", "flask", "fastapi", "springboot", "nextjs",
     "html", "css", "rest api", "graphql", "microservices", "system design",
     "mysql", "postgresql", "mongodb", "redis", "database management",

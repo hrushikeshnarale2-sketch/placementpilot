@@ -25,3 +25,6 @@ data/exports/
 .vscode/
 .idea/
 .DS_Store
+
+# Raw job-posting CSVs (re-import with scripts/import_jd_csv.py)
+data/external/

@@ -1,0 +1,16 @@
+---
+doc_type: jd
+company: Generic
+market: international
+college_tier: all
+role: Database Administrator
+original_title: "Database Administrator"
+source_url: dataset:job_title_des.csv
+generic: true
+---
+
+# Database Administrator — generic job description (Database Administrator)
+
+> Real job posting from an uploaded dataset; employer name not included.
+
+nutanix cloud computing software company sell hyper-converged infrastructure appliance software-defined storage founded 2009 publicly held company since 2016 named leader 2018 gartner magic quadrant hyper-converged system nutanix right fit passionate technology creative accomplished growing career pride encouraging culture learn failure pick back become best version nutanix offer several opportunity participate professional development learning fostering inspiring environment believe supporting also family fully-paid healthcare plan equity financial tool wellness program job summary nutanix solution architect sa combine deep technical expertise keen understanding address critical business need enterprise customer nutanix product solution sa high-impact high-visibility role considered pinnacle system engineering career path nutanix responsibility self-starter flourish dynamic technology company support sale team large and/or strategic opportunity love solving complex distributed database system problem engage senior technical decision maker throughout sale process present discus value proposition associated specialization build long-term business relationship become trusted advisor within select account see opportunity sell nutanix solution ability demonstrate improve reseller/alliance partner relationship increase sale build deliver technical product solution presentation and/or training session customer partner nutanix needed install support maintain nutanix solution proof concept poc deployment stay well ahead learning curve area expertise related business trend requirement deep domain expertise one rdbms technology like oracle microsoft sql db2 postgresql experience architecting designing deploying complex database deployment helping customer build dbaas architecture hands-on experience oracle/mssql database understanding awr/perfmon report experience sizing design complex workload broad database/analytics experience around technology like nosql db workload like mongodb cassandra couchdb desired proven experience one following area application virtualization server virtualization maintain relationship technical resource level customer organization deep understanding technical sale technique process including ability understand customer need overcome objection assist development business case technically close deal flexible dependable self-starter capable quickly learning new product technology excellent oral written communication skill well excellent presentation skill ability travel within united state required experience selling server storage hardware networking strong knowledge linux/unix extraordinary teammate work well dynamic situation startup environment qualification experience bachelor ’ degree equivalent experience 5-8 year prior sale engineering reseller experience high-tech sale environment proven track record success driving customer adoption technology

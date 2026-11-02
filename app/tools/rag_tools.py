@@ -1,10 +1,12 @@
 """Knowledge-base tools: retrieve_jd and retrieve_company_questions (Part A9 #3, #7)."""
 
+import json
 import re
 
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
+from app.core.config import PROJECT_ROOT
 from app.rag.retriever import RetrievedChunk, get_retriever
 from app.tools.common import tool_error
 
@@ -65,24 +67,70 @@ def retrieve_company_questions(company: str, round: str | None = None, topic: st
         return tool_error(f"Question retrieval failed: {exc}", "Run `make ingest` to build the knowledge base.")
 
 
+ROLE_SKILLS_PATH = PROJECT_ROOT / "data" / "role_skills.json"
+
+
+def role_demand(role: str | None) -> dict | None:
+    """Skill demand for the closest role in data/role_skills.json (share of postings mentioning each skill)."""
+    if not role or not ROLE_SKILLS_PATH.exists():
+        return None
+    table = json.loads(ROLE_SKILLS_PATH.read_text(encoding="utf-8"))
+    words = set(re.findall(r"[a-z]+", role.lower()))
+    best = max(table, key=lambda r: len(words & set(re.findall(r"[a-z]+", r.lower()))), default=None)
+    if best is None or not words & set(re.findall(r"[a-z]+", best.lower())):
+        return None
+    return {"role": best, **table[best]}
+
+
+def find_jd(company: str | None, role: str | None) -> dict:
+    """Company-specific JD if we have one, else a generic JD for the role (flagged `generic`)."""
+    retriever = get_retriever()
+    query = f"{company or ''} {role or ''} job description skills requirements"
+    if company:
+        result = retriever.search(query, {"company": company, "doc_type": "jd"}, k=3)
+        hits = [c for c in result.chunks if c.metadata.get("company", "").lower() == company.lower()]
+        if hits:
+            return _jd_payload(hits[0], generic=False, role=role)
+    if role:
+        result = retriever.search(query, {"company": "Generic", "doc_type": "jd"}, k=3)
+        if result.chunks and result.filters_used.get("company") == "Generic":
+            return _jd_payload(result.chunks[0], generic=True, role=role)
+    return tool_error(f"No job description for {company or role} in the knowledge base.",
+                      "Ask the student to paste the JD, or give a role (e.g. 'Software Engineer') for a generic one.")
+
+
+def full_text(chunk: RetrievedChunk) -> str:
+    """Rebuild the whole document a chunk came from (long JDs are split into several chunks).
+
+    Every chunk starts with the same title line, so it is kept once.
+    """
+    parts = [c for c in get_retriever().chunks if c.metadata.get("path") == chunk.metadata.get("path")]
+    if not parts:
+        return chunk.text
+    header = parts[0].text.split("\n", 1)[0]
+    bodies = [c.text.split("\n", 1)[1] if "\n" in c.text else "" for c in parts]
+    return header + "\n" + "\n".join(bodies)
+
+
+def _jd_payload(chunk: RetrievedChunk, generic: bool, role: str | None) -> dict:
+    m = chunk.metadata
+    return {"jd_text": full_text(chunk), "source_url": m.get("source_url", ""), "company": m.get("company"),
+            "role": m.get("role"), "generic": generic, "role_demand": role_demand(role or m.get("role")),
+            "note": "No company-specific JD found; this is a generic posting for the role." if generic else ""}
+
+
 class RetrieveJDArgs(BaseModel):
-    company: str = Field(description="company name")
-    role: str | None = Field(default=None, description="role title, e.g. 'SDE' or 'Data Analyst'")
+    company: str | None = Field(default=None, description="company name")
+    role: str | None = Field(default=None, description="role title, e.g. 'Software Engineer' or 'Data Analyst'")
 
 
 @tool("retrieve_jd", args_schema=RetrieveJDArgs)
-def retrieve_jd(company: str, role: str | None = None) -> dict:
-    """Find a job description for a company (and role) in the knowledge base.
-    Returns {jd_text, source_url, company, role}, or an error if none is stored."""
+def retrieve_jd(company: str | None = None, role: str | None = None) -> dict:
+    """Find a job description: the company's own JD if stored, otherwise a real generic posting for the role
+    (`generic: true`). Also returns `role_demand`: how often each skill appears across postings for that role."""
+    if not (company or role):
+        return tool_error("Give a company or a role.", "Ask which company and role the student is targeting.")
     try:
-        result = get_retriever().search(f"{company} {role or ''} job description skills",
-                                         {"company": company, "doc_type": "jd"}, k=3)
-        hits = [c for c in result.chunks if c.metadata.get("company", "").lower() == company.lower()]
-        if not hits:
-            return tool_error(f"No job description for {company} in the knowledge base.",
-                              "Ask the student to paste the JD, or score against a generic SDE JD for their role.")
-        best = hits[0]
-        return {"jd_text": best.text, "source_url": best.metadata.get("source_url", ""),
-                "company": best.metadata.get("company"), "role": best.metadata.get("role")}
+        return find_jd(company, role)
     except Exception as exc:  # noqa: BLE001
         return tool_error(f"JD retrieval failed: {exc}", "Run `make ingest` to build the knowledge base.")

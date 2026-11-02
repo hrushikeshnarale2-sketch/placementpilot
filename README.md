@@ -50,6 +50,17 @@ The first `make ingest` downloads `BAAI/bge-small-en-v1.5` (~130 MB) and the fir
 `EMBEDDING_MODEL=hash` and `RERANKER_MODEL=none` (test mode only: retrieval quality drops a lot).
 Set `GITHUB_TOKEN` (a classic token with no scopes is enough) to raise GitHub's limit from 60 to 5,000 requests/hour.
 
+### Generic job descriptions
+
+`data/raw/jd/generic/` holds 180 real job postings (12 roles, 61% Indian) picked from three job-posting CSVs,
+with fraudulent postings removed. They are used when a company has no JD of its own. `data/role_skills.json`
+records how often each skill appears across all 3,085 postings for a role. To rebuild them, put the CSVs in
+`data/external/` and run:
+
+```bash
+python scripts/import_jd_csv.py data/external/job_title_des.csv data/external/data.csv data/external/fake_job_postings.csv --per-role 15
+```
+
 ## Project layout
 
 See `CLAUDE.md` (sections A7 and A15) for the architecture and folder structure.
