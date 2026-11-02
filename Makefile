@@ -2,7 +2,7 @@
 # or copy the command after each target.
 PY ?= python
 
-.PHONY: setup ingest api ui test eval lint docker smoke validate
+.PHONY: setup ingest ingest-samples ask api ui test eval lint docker smoke validate
 
 setup:
 	$(PY) -m pip install --upgrade pip
@@ -17,7 +17,13 @@ validate:
 	$(PY) scripts/validate_data.py
 
 ingest:
+	$(PY) -m app.rag.ingest --rebuild --exclude-samples
+
+ingest-samples:
 	$(PY) -m app.rag.ingest --rebuild
+
+ask:
+	$(PY) scripts/ask.py "$(Q)"
 
 api:
 	$(PY) -m uvicorn app.api.main:app --reload --port 8000
