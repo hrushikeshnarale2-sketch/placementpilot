@@ -1,0 +1,51 @@
+# Core LLM + orchestration
+langchain>=1,<2
+langchain-core>=1,<2
+langgraph>=1,<2
+langgraph-checkpoint-sqlite>=3,<4
+langchain-groq>=1,<2
+langchain-google-genai>=3,<5
+langchain-ollama>=1,<2
+langchain-text-splitters>=1,<2
+
+# RAG
+langchain-chroma>=1,<2
+chromadb>=1,<2
+sentence-transformers>=5,<6
+rank-bm25>=0.2,<1
+python-frontmatter>=1,<2
+
+# Parsing
+pymupdf>=1.24,<2
+python-docx>=1,<2
+
+# Backend / frontend
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+sse-starlette>=2,<4
+python-multipart>=0.0.9
+streamlit>=1.40,<2
+httpx>=0.27,<1
+
+# Data / config
+pydantic>=2,<3
+pydantic-settings>=2,<3
+sqlalchemy>=2,<3
+diskcache>=5,<6
+ics>=0.7,<1
+python-dotenv>=1,<2
+pandas>=2,<3
+
+# Optional: Google Calendar (behind ENABLE_GOOGLE_CALENDAR)
+google-api-python-client>=2,<3
+google-auth-oauthlib>=1,<2
+
+# Eval / tracing
+ragas>=0.2,<1
+langsmith>=0.3,<1
+
+# Dev
+pytest>=8,<9
+pytest-mock>=3,<4
+respx>=0.21,<1
+ruff>=0.6,<1

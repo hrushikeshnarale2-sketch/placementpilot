@@ -1,0 +1,27 @@
+# Secrets
+.env
+credentials.json
+token.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Data produced at runtime
+data/uploads/*
+!data/uploads/.gitkeep
+data/chroma/
+data/.cache/
+data/chunks.jsonl
+data/*.db
+data/exports/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
