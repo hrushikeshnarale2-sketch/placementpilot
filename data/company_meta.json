@@ -1,48 +1,215 @@
 {
   "_doc": "market: india = Indian-origin company, international = foreign HQ. college_tier: which colleges the company mainly hires from on campus. tier2-3 = mass/regular recruiter at tier 2 and 3 colleges, all = visits every tier, tier1 = mostly tier 1 colleges.",
-  "TCS": {"market": "india", "college_tier": "tier2-3"},
-  "Infosys": {"market": "india", "college_tier": "tier2-3"},
-  "Wipro": {"market": "india", "college_tier": "tier2-3"},
-  "HCLTech": {"market": "india", "college_tier": "tier2-3"},
-  "Tech Mahindra": {"market": "india", "college_tier": "tier2-3"},
-  "LTIMindtree": {"market": "india", "college_tier": "tier2-3"},
-  "Persistent Systems": {"market": "india", "college_tier": "tier2-3"},
-  "Mphasis": {"market": "india", "college_tier": "tier2-3"},
-  "Zoho": {"market": "india", "college_tier": "all"},
-  "Freshworks": {"market": "india", "college_tier": "all"},
-  "Kotak Mahindra Bank": {"market": "india", "college_tier": "all"},
-  "Paytm": {"market": "india", "college_tier": "all"},
-  "Flipkart": {"market": "india", "college_tier": "tier1"},
-  "PhonePe": {"market": "india", "college_tier": "tier1"},
-  "Swiggy": {"market": "india", "college_tier": "tier1"},
-  "Zomato": {"market": "india", "college_tier": "tier1"},
-  "Myntra": {"market": "india", "college_tier": "tier1"},
-  "Juspay": {"market": "india", "college_tier": "tier1"},
-  "Accenture": {"market": "international", "college_tier": "tier2-3"},
-  "Cognizant": {"market": "international", "college_tier": "tier2-3"},
-  "Capgemini": {"market": "international", "college_tier": "tier2-3"},
-  "IBM": {"market": "international", "college_tier": "tier2-3"},
-  "Deloitte": {"market": "international", "college_tier": "tier2-3"},
-  "PwC": {"market": "international", "college_tier": "tier2-3"},
-  "EY": {"market": "international", "college_tier": "tier2-3"},
-  "KPMG": {"market": "international", "college_tier": "tier2-3"},
-  "Consilio": {"market": "international", "college_tier": "tier2-3"},
-  "Mettler Toledo": {"market": "international", "college_tier": "tier2-3"},
-  "SAP Labs": {"market": "international", "college_tier": "all"},
-  "Chubb": {"market": "international", "college_tier": "all"},
-  "Rystad Energy": {"market": "international", "college_tier": "all"},
-  "JPMorgan Chase": {"market": "international", "college_tier": "all"},
-  "Barclays": {"market": "international", "college_tier": "all"},
-  "Deutsche Bank": {"market": "international", "college_tier": "all"},
-  "American Express": {"market": "international", "college_tier": "all"},
-  "Amazon": {"market": "international", "college_tier": "all"},
-  "Microsoft": {"market": "international", "college_tier": "tier1"},
-  "Google": {"market": "international", "college_tier": "tier1"},
-  "Adobe": {"market": "international", "college_tier": "tier1"},
-  "Atlassian": {"market": "international", "college_tier": "tier1"},
-  "Goldman Sachs": {"market": "international", "college_tier": "tier1"},
-  "Morgan Stanley": {"market": "international", "college_tier": "tier1"},
-  "Visa": {"market": "international", "college_tier": "tier1"},
-  "Arcesium": {"market": "international", "college_tier": "tier1"},
-  "D. E. Shaw": {"market": "international", "college_tier": "tier1"}
+  "TCS": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Infosys": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Wipro": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "HCLTech": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Tech Mahindra": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "LTIMindtree": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Persistent Systems": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Mphasis": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Zoho": {
+    "market": "india",
+    "college_tier": "all"
+  },
+  "Freshworks": {
+    "market": "india",
+    "college_tier": "all"
+  },
+  "Kotak Mahindra Bank": {
+    "market": "india",
+    "college_tier": "all"
+  },
+  "Paytm": {
+    "market": "india",
+    "college_tier": "all"
+  },
+  "Flipkart": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "PhonePe": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Swiggy": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Zomato": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Myntra": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Juspay": {
+    "market": "india",
+    "college_tier": "tier1"
+  },
+  "Accenture": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "Cognizant": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "Capgemini": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "IBM": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "Deloitte": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "PwC": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "EY": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "KPMG": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "Consilio": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "Mettler Toledo": {
+    "market": "international",
+    "college_tier": "tier2-3"
+  },
+  "SAP Labs": {
+    "market": "international",
+    "college_tier": "all"
+  },
+  "Chubb": {
+    "market": "international",
+    "college_tier": "all"
+  },
+  "Rystad Energy": {
+    "market": "international",
+    "college_tier": "all"
+  },
+  "JPMorgan Chase": {
+    "market": "international",
+    "college_tier": "all"
+  },
+  "Barclays": {
+    "market": "international",
+    "college_tier": "all"
+  },
+  "Deutsche Bank": {
+    "market": "international",
+    "college_tier": "all"
+  },
+  "American Express": {
+    "market": "international",
+    "college_tier": "all"
+  },
+  "Amazon": {
+    "market": "international",
+    "college_tier": "all"
+  },
+  "Microsoft": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "Google": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "Adobe": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "Atlassian": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "Goldman Sachs": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "Morgan Stanley": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "Visa": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "Arcesium": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "D. E. Shaw": {
+    "market": "international",
+    "college_tier": "tier1"
+  },
+  "Hexaware": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Zensar Technologies": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Birlasoft": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Coforge": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "KPIT Technologies": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Sasken Technologies": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Happiest Minds": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "L&T Technology Services": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  }
 }
