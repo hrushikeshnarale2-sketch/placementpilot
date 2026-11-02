@@ -5,7 +5,7 @@ market: international
 college_tier: all
 role: Business Analyst
 original_title: "Murex Data Management Business Analyst"
-source_url: dataset:data.csv
+source_url: https://www.kaggle.com/datasets/shivamashokgupta/job-description
 generic: true
 ---
 

@@ -36,6 +36,14 @@ INDIA_MARKERS = re.compile(r"₹|\binr\b|\blpa\b|india|bangalore|bengaluru|pune|
 MIN_CHARS, MAX_CHARS = 400, 6000
 FRESHER_SLOTS = 4
 
+# Where each CSV comes from, so every JD file cites its dataset (licences are not stated on Kaggle,
+# so the raw CSVs are kept out of git).
+DATASET_URLS = {
+    "job_title_des.csv": "https://www.kaggle.com/datasets/kshitizregmi/jobs-and-job-description",
+    "data.csv": "https://www.kaggle.com/datasets/shivamashokgupta/job-description",
+    "fake_job_postings.csv": "https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction",
+}
+
 # Raw title -> canonical role. Titles not matched here are skipped.
 ROLE_RULES: list[tuple[str, str]] = [
     (r"business (intelligence|analyst)|\bbi analyst", "Business Analyst"),
@@ -125,7 +133,7 @@ def write_file(row: pd.Series, index: int) -> Path:
     path = OUT_DIR / f"{slug}_{index:02d}_{digest}.md"
     fm = ["---", "doc_type: jd", "company: Generic", f"market: {'india' if row['india'] else 'international'}",
           "college_tier: all", f"role: {row['role']}", f"original_title: {json.dumps(row['title'])}",
-          f"source_url: dataset:{row['source']}", "generic: true"]
+          f"source_url: {DATASET_URLS.get(row['source'], 'dataset:' + row['source'])}", "generic: true"]
     if row.get("level"):
         fm.append(f"level: {row['level']}")
     fm += ["---", ""]

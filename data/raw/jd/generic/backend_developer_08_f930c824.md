@@ -5,7 +5,7 @@ market: india
 college_tier: all
 role: Backend Developer
 original_title: "Django Developer"
-source_url: dataset:job_title_des.csv
+source_url: https://www.kaggle.com/datasets/kshitizregmi/jobs-and-job-description
 generic: true
 ---
 

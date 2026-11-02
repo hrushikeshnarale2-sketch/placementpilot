@@ -5,7 +5,7 @@ market: international
 college_tier: all
 role: DevOps Engineer
 original_title: "DevOps / DB Admin Engineer"
-source_url: dataset:fake_job_postings.csv
+source_url: https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction
 generic: true
 level: entry level
 ---

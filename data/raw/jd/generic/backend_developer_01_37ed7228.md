@@ -5,7 +5,7 @@ market: india
 college_tier: all
 role: Backend Developer
 original_title: "Entry Level Web Developer - Back End"
-source_url: dataset:fake_job_postings.csv
+source_url: https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction
 generic: true
 level: entry level
 ---

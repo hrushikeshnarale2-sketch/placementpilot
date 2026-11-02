@@ -53,7 +53,11 @@ Set `GITHUB_TOKEN` (a classic token with no scopes is enough) to raise GitHub's 
 ### Generic job descriptions
 
 `data/raw/jd/generic/` holds 180 real job postings (12 roles, 61% Indian) picked from three job-posting CSVs,
-with fraudulent postings removed. They are used when a company has no JD of its own. `data/role_skills.json`
+with fraudulent postings removed. Sources (Kaggle):
+[Job Title and Job Description](https://www.kaggle.com/datasets/kshitizregmi/jobs-and-job-description) (`job_title_des.csv`),
+[Job description](https://www.kaggle.com/datasets/shivamashokgupta/job-description) (`data.csv`) and
+[Real / Fake Job Posting Prediction](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction)
+(`fake_job_postings.csv`). The CSVs themselves are not committed. They are used when a company has no JD of its own. `data/role_skills.json`
 records how often each skill appears across all 3,085 postings for a role. To rebuild them, put the CSVs in
 `data/external/` and run:
 

@@ -5,7 +5,7 @@ market: india
 college_tier: all
 role: Business Analyst
 original_title: "Senior Analyst; Data Science; Business Intelligence | Engineer I"
-source_url: dataset:data.csv
+source_url: https://www.kaggle.com/datasets/shivamashokgupta/job-description
 generic: true
 ---
 

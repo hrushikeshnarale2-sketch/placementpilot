@@ -5,7 +5,7 @@ market: india
 college_tier: all
 role: Data Analyst
 original_title: "Product Data Analyst"
-source_url: dataset:data.csv
+source_url: https://www.kaggle.com/datasets/shivamashokgupta/job-description
 generic: true
 ---
 

@@ -5,7 +5,7 @@ market: international
 college_tier: all
 role: Mobile Developer
 original_title: "Android developer (internship)"
-source_url: dataset:fake_job_postings.csv
+source_url: https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction
 generic: true
 level: internship
 ---

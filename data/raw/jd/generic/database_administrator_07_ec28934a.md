@@ -5,7 +5,7 @@ market: international
 college_tier: all
 role: Database Administrator
 original_title: "Database Administrator"
-source_url: dataset:job_title_des.csv
+source_url: https://www.kaggle.com/datasets/kshitizregmi/jobs-and-job-description
 generic: true
 ---
 
