@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Juspay
+market: india
+college_tier: tier1
 role: SDE (6-month intern + FTE)
 year: 2026
 location: Allahabad

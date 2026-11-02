@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: TCS
+market: india
+college_tier: tier2-3
 role: Ninja (Graduate Engineer Trainee)
 year: 2026
 location: Ghaziabad

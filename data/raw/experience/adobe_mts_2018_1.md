@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Adobe
+market: international
+college_tier: tier1
 role: Member of Technical Staff
 year: 2018
 location: Noida

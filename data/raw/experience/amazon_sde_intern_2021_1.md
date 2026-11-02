@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Amazon
+market: international
+college_tier: all
 role: SDE Intern (6 months)
 year: 2021
 location: unknown

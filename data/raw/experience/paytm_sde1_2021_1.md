@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Paytm
+market: india
+college_tier: all
 role: SDE-1
 year: 2021
 location: Ranchi

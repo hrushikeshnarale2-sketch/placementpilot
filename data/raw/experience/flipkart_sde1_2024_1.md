@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Flipkart
+market: india
+college_tier: tier1
 role: SDE-1
 year: 2024
 location: Dhanbad

@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Zoho
+market: india
+college_tier: all
 role: Software Developer (pooled drive)
 year: 2024
 location: unknown

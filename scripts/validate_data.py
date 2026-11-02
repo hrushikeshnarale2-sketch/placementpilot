@@ -31,6 +31,8 @@ REQUIRED: dict[str, list[str]] = {
     "hr": ["doc_type", "topic_tags", "source_url"],
 }
 OFFER_VALUES = {"selected", "rejected", "unknown"}
+MARKETS = {"india", "international"}
+TIERS = {"tier1", "tier2-3", "all"}
 ROUND_VALUES = {"oa", "aptitude", "coding", "technical", "managerial", "communication", "group discussion", "hr"}
 
 
@@ -69,6 +71,11 @@ def check_file(folder_type: str, path: Path, canonical: set[str]) -> tuple[dict,
             warnings.append(f"unusual round names {bad_rounds}")
         if "## " not in post.content:
             errors.append("no '## Round' headings; ingestion chunks experiences by round")
+    if folder_type in ("experience", "jd"):
+        if meta.get("market") not in MARKETS:
+            warnings.append("market missing or invalid (run scripts/tag_companies.py)")
+        if meta.get("college_tier") not in TIERS:
+            warnings.append("college_tier missing or invalid (run scripts/tag_companies.py)")
     company = meta.get("company")
     if company and company not in canonical:
         warnings.append(f"company '{company}' not in company_aliases.json values (add it there)")
@@ -92,6 +99,24 @@ def print_coverage(coverage: dict[str, dict[str, int]]) -> None:
     print("Company".ljust(width) + "".join(c.rjust(12) for c in cols))
     for company in sorted(coverage):
         print(company.ljust(width) + "".join(str(coverage[company].get(c, 0)).rjust(12) for c in cols))
+
+
+def print_market_split(files: list[tuple[str, Path]]) -> None:
+    """Print how many companies are Indian vs international and by college tier."""
+    seen: dict[str, tuple[str, str]] = {}
+    for folder_type, path in files:
+        if folder_type != "experience":
+            continue
+        meta = frontmatter.load(path).metadata
+        if meta.get("company"):
+            seen[meta["company"]] = (str(meta.get("market")), str(meta.get("college_tier")))
+    if not seen:
+        return
+    n = len(seen)
+    india = sum(1 for m, _ in seen.values() if m == "india")
+    print(f"\nCompanies: {n} (india {india} = {100 * india // n}%, international {n - india})")
+    for tier in sorted(TIERS):
+        print(f"  {tier}: {sum(1 for _, t in seen.values() if t == tier)}")
 
 
 def main() -> int:
@@ -123,6 +148,7 @@ def main() -> int:
 
     print(f"\nChecked {len(files)} files: " + ", ".join(f"{dt}={per_type[dt]}" for dt in DOC_TYPES))
     print_coverage(coverage)
+    print_market_split(files)
     print(f"\n{n_err} errors, {n_warn} warnings")
     return 1 if n_err else 0
 

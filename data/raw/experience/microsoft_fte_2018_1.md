@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Microsoft
+market: international
+college_tier: tier1
 role: Software Engineer (Full-time)
 year: 2018
 location: Hyderabad

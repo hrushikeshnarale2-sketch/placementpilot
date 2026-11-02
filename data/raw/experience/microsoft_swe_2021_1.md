@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Microsoft
+market: international
+college_tier: tier1
 role: Software Engineer (Off-campus referral)
 year: 2021
 location: unknown

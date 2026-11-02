@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Cognizant
+market: international
+college_tier: tier2-3
 role: GenC Next
 year: 2026
 location: unknown

@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Atlassian
+market: international
+college_tier: tier1
 role: Software Engineer
 year: 2020
 location: Bengaluru

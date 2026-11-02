@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: PhonePe
+market: india
+college_tier: tier1
 role: Software Engineer
 year: 2022
 location: Chandigarh

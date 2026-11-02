@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Kotak Mahindra Bank
+market: india
+college_tier: all
 role: Associate III Software Developer (Intern)
 year: 2026
 location: unknown

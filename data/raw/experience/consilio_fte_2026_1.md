@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Consilio
+market: international
+college_tier: tier2-3
 role: Full-time Engineer
 year: 2026
 location: unknown

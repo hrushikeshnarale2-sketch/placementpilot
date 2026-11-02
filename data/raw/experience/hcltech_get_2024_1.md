@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: HCLTech
+market: india
+college_tier: tier2-3
 role: Graduate Engineer Trainee
 year: 2024
 location: unknown

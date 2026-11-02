@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Goldman Sachs
+market: international
+college_tier: tier1
 role: Analyst
 year: 2016
 location: Kanpur

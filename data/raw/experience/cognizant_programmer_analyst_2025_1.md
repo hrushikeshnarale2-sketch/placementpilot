@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Cognizant
+market: international
+college_tier: tier2-3
 role: Programmer Analyst (GenC Next)
 year: 2025
 location: unknown

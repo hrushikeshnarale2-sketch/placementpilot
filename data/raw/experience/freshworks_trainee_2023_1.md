@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Freshworks
+market: india
+college_tier: all
 role: Software Engineer Trainee
 year: 2023
 location: unknown

@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Rystad Energy
+market: international
+college_tier: all
 role: Data Analyst Intern
 year: 2024
 location: Manipal

@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Mettler Toledo
+market: international
+college_tier: tier2-3
 role: SDE Intern
 year: 2026
 location: Coimbatore

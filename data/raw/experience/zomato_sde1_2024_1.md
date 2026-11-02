@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Zomato
+market: india
+college_tier: tier1
 role: SDE-1 (Zomato x Blinkit)
 year: 2024
 location: unknown

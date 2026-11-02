@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Chubb
+market: international
+college_tier: all
 role: Software Engineer / Technology Intern
 year: 2026
 location: unknown

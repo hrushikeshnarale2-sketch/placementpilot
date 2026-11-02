@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Zoho
+market: india
+college_tier: all
 role: Member Technical Staff
 year: 2018
 location: Chennai

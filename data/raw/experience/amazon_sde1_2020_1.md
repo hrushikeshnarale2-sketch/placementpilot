@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Amazon
+market: international
+college_tier: all
 role: SDE-1
 year: 2020
 location: unknown

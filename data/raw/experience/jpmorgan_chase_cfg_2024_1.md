@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: JPMorgan Chase
+market: international
+college_tier: all
 role: Software Engineer (Code for Good)
 year: 2024
 location: unknown

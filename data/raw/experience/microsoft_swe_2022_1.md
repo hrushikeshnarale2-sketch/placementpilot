@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Microsoft
+market: international
+college_tier: tier1
 role: Software Engineer (SWE-1)
 year: 2022
 location: unknown

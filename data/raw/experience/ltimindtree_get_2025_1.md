@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: LTIMindtree
+market: india
+college_tier: tier2-3
 role: Graduate Engineer Trainee
 year: 2025
 location: unknown

@@ -1,6 +1,8 @@
 ---
 doc_type: experience
 company: Myntra
+market: india
+college_tier: tier1
 role: Software Engineer
 year: 2016
 location: unknown
