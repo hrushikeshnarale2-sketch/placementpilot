@@ -16,7 +16,10 @@ CANONICAL_TOPICS: list[str] = [
 ]
 
 # Non-DSA tags used in interview experiences (HR rounds, aptitude etc.).
-EXTRA_TAGS: list[str] = ["behavioural", "hr", "aptitude", "system design", "projects", "puzzles"]
+EXTRA_TAGS: list[str] = [
+    "behavioural", "hr", "aptitude", "system design", "projects", "puzzles",
+    "machine learning", "programming basics", "debugging", "concurrency",
+]
 
 ALL_TAGS: set[str] = set(CANONICAL_TOPICS) | set(EXTRA_TAGS)
 
