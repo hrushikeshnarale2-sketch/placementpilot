@@ -36,3 +36,84 @@ def retriever(kb_chunks):
     col.add(ids=[c.chunk_id for c in kb_chunks], documents=[c.text for c in kb_chunks],
             metadatas=[c.metadata for c in kb_chunks], embeddings=embedder.embed_documents([c.text for c in kb_chunks]))
     return HybridRetriever(chunks=kb_chunks, collection=col, embedder=embedder)
+
+
+@pytest.fixture(autouse=True)
+def isolated_env(tmp_path, monkeypatch):
+    """Every test gets its own cache dir and database, no retry sleeps, and no real .env keys."""
+    import app.core.cache as cache_mod
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("EMBEDDING_MODEL", "hash")
+    monkeypatch.setenv("RERANKER_MODEL", "none")
+    monkeypatch.setenv("GITHUB_TOKEN", "")
+    monkeypatch.setattr(cache_mod, "_cache", None)
+    monkeypatch.setattr("app.tools.common.time.sleep", lambda s: None)
+    get_settings.cache_clear()
+    from app.rag.embeddings import get_embedder
+
+    get_embedder.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+class FakeStructuredLLM:
+    """Stands in for a chat model: `.with_structured_output(X).invoke(prompt)` returns a canned object."""
+
+    def __init__(self, outputs):
+        self.outputs = list(outputs)
+        self.prompts: list[str] = []
+
+    def with_structured_output(self, _schema):
+        return self
+
+    def invoke(self, prompt):
+        self.prompts.append(str(prompt))
+        out = self.outputs.pop(0)
+        if isinstance(out, Exception):
+            raise out
+        return out
+
+
+@pytest.fixture
+def fake_llm(monkeypatch):
+    """Usage: llm = fake_llm(obj1, obj2); the next get_llm() calls return objects in order."""
+
+    def install(*outputs):
+        llm = FakeStructuredLLM(outputs)
+        monkeypatch.setattr("app.core.llm.get_llm", lambda purpose="agent", temperature=None: llm)
+        return llm
+
+    return install
+
+
+@pytest.fixture
+def resume_pdf(tmp_path):
+    """A one-page text PDF resume generated on the fly with reportlab."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    path = tmp_path / "resume.pdf"
+    c = canvas.Canvas(str(path), pagesize=A4)
+    lines = ["Asha Rao", "asha@example.com | +91 98765 43210", "Education: B.Tech CSE, 2026, CGPA 8.4",
+             "Skills: Python, Java, SQL, React, Git", "Projects: Campus Cart - built a REST API with FastAPI for 500 users",
+             "Worked on a chatbot using Python"]
+    for i, line in enumerate(lines):
+        c.drawString(72, 800 - 20 * i, line)
+    c.save()
+    return path
+
+
+@pytest.fixture
+def sample_resume():
+    from app.core.schemas import Experience, Project, ResumeData
+
+    return ResumeData(
+        name="Asha Rao", email="asha@example.com", phone="+91 98765 43210",
+        education=["B.Tech CSE, 2026"], skills=["Python", "JS", "Postgres", "Git"],
+        projects=[Project(name="Campus Cart", tech_stack=["FastAPI"],
+                          bullets=["Built a REST API with FastAPI serving 500 users", "Worked on the login page"])],
+        experience=[Experience(title="Intern", organization="Acme", bullets=["Helped the team with testing"])],
+        raw_text="Asha Rao Python JavaScript PostgreSQL Git REST API FastAPI", page_count=1)

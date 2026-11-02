@@ -36,6 +36,20 @@ make test         # pytest
 make validate     # python scripts/validate_data.py -> knowledge-base coverage
 ```
 
+## Build the knowledge base and try it
+
+```bash
+make ingest                          # python -m app.rag.ingest --rebuild --exclude-samples
+python scripts/ask.py "What is Zoho's interview process?"
+python scripts/seed_demo_user.py     # demo profile: Amazon SDE, placement in 45 days, 3 h/day
+python scripts/try_tools.py --github <user> --leetcode <user> --company Amazon --resume path/to/resume.pdf
+```
+
+The first `make ingest` downloads `BAAI/bge-small-en-v1.5` (~130 MB) and the first question downloads
+`BAAI/bge-reranker-base` (~1 GB) from Hugging Face; both are cached afterwards. Offline or in CI you can set
+`EMBEDDING_MODEL=hash` and `RERANKER_MODEL=none` (test mode only: retrieval quality drops a lot).
+Set `GITHUB_TOKEN` (a classic token with no scopes is enough) to raise GitHub's limit from 60 to 5,000 requests/hour.
+
 ## Project layout
 
 See `CLAUDE.md` (sections A7 and A15) for the architecture and folder structure.

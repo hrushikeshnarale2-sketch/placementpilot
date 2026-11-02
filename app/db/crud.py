@@ -1,0 +1,161 @@
+"""CRUD helpers. Every function takes an optional `db_url` so tests can use a temp database."""
+
+from datetime import UTC, datetime
+
+from sqlalchemy import select
+
+from app.core.schemas import Profile
+from app.db.base import session_scope
+from app.db.models import (
+    InterviewAnswerRow,
+    InterviewSessionRow,
+    PlanRow,
+    ProfileRow,
+    ReportRow,
+    ResumeRow,
+    User,
+)
+
+REPORT_KINDS = ("ats", "github", "coding")
+
+
+def ensure_user(user_id: str, name: str = "", db_url: str | None = None) -> None:
+    with session_scope(db_url) as s:
+        user = s.get(User, user_id)
+        if user is None:
+            s.add(User(id=user_id, name=name))
+        elif name and user.name != name:
+            user.name = name
+
+
+def upsert_profile(profile: Profile, db_url: str | None = None) -> dict:
+    ensure_user(profile.user_id, profile.name, db_url)
+    data = profile.model_dump(mode="json")
+    with session_scope(db_url) as s:
+        row = s.get(ProfileRow, profile.user_id)
+        if row is None:
+            s.add(ProfileRow(user_id=profile.user_id, json=data))
+        else:
+            row.json = data
+    return data
+
+
+def get_profile(user_id: str, db_url: str | None = None) -> dict | None:
+    with session_scope(db_url) as s:
+        row = s.get(ProfileRow, user_id)
+        return dict(row.json) if row else None
+
+
+def add_resume(user_id: str, file_path: str, parsed: dict | None = None, db_url: str | None = None) -> int:
+    ensure_user(user_id, db_url=db_url)
+    with session_scope(db_url) as s:
+        row = ResumeRow(user_id=user_id, file_path=file_path, parsed_json=parsed)
+        s.add(row)
+        s.flush()
+        return row.id
+
+
+def latest_resume(user_id: str, db_url: str | None = None) -> dict | None:
+    with session_scope(db_url) as s:
+        row = s.scalars(select(ResumeRow).where(ResumeRow.user_id == user_id)
+                        .order_by(ResumeRow.uploaded_at.desc(), ResumeRow.id.desc())).first()
+        return {"id": row.id, "file_path": row.file_path, "parsed": row.parsed_json} if row else None
+
+
+def add_report(user_id: str, kind: str, data: dict, db_url: str | None = None) -> int:
+    if kind not in REPORT_KINDS:
+        raise ValueError(f"kind must be one of {REPORT_KINDS}")
+    ensure_user(user_id, db_url=db_url)
+    with session_scope(db_url) as s:
+        row = ReportRow(user_id=user_id, kind=kind, json=data)
+        s.add(row)
+        s.flush()
+        return row.id
+
+
+def list_reports(user_id: str, kind: str | None = None, db_url: str | None = None) -> list[dict]:
+    """Reports oldest first (so the dashboard can draw a history line)."""
+    with session_scope(db_url) as s:
+        q = select(ReportRow).where(ReportRow.user_id == user_id)
+        if kind:
+            q = q.where(ReportRow.kind == kind)
+        rows = s.scalars(q.order_by(ReportRow.created_at, ReportRow.id)).all()
+        return [{"id": r.id, "kind": r.kind, "data": r.json, "created_at": r.created_at.isoformat()} for r in rows]
+
+
+def save_plan(user_id: str, plan: list[dict], approved: bool = False, db_url: str | None = None) -> int:
+    ensure_user(user_id, db_url=db_url)
+    with session_scope(db_url) as s:
+        row = PlanRow(user_id=user_id, json=plan, approved=approved)
+        s.add(row)
+        s.flush()
+        return row.id
+
+
+def set_plan_approved(plan_id: int, approved: bool = True, db_url: str | None = None) -> None:
+    with session_scope(db_url) as s:
+        row = s.get(PlanRow, plan_id)
+        if row is None:
+            raise ValueError(f"No plan with id {plan_id}")
+        row.approved = approved
+
+
+def update_plan_tasks(plan_id: int, plan: list[dict], db_url: str | None = None) -> None:
+    """Replace a plan's tasks (e.g. after the student ticks tasks as done)."""
+    with session_scope(db_url) as s:
+        row = s.get(PlanRow, plan_id)
+        if row is None:
+            raise ValueError(f"No plan with id {plan_id}")
+        row.json = plan
+
+
+def latest_plan(user_id: str, approved_only: bool = False, db_url: str | None = None) -> dict | None:
+    with session_scope(db_url) as s:
+        q = select(PlanRow).where(PlanRow.user_id == user_id)
+        if approved_only:
+            q = q.where(PlanRow.approved.is_(True))
+        row = s.scalars(q.order_by(PlanRow.created_at.desc(), PlanRow.id.desc())).first()
+        return {"id": row.id, "plan": row.json, "approved": row.approved,
+                "created_at": row.created_at.isoformat()} if row else None
+
+
+def start_interview(user_id: str, company: str, round: str, mode: str, db_url: str | None = None) -> int:
+    ensure_user(user_id, db_url=db_url)
+    with session_scope(db_url) as s:
+        row = InterviewSessionRow(user_id=user_id, company=company, round=round, mode=mode)
+        s.add(row)
+        s.flush()
+        return row.id
+
+
+def add_answer(session_id: int, question: str, answer: str, grade: dict, db_url: str | None = None) -> int:
+    with session_scope(db_url) as s:
+        row = InterviewAnswerRow(session_id=session_id, question=question, answer=answer, grade_json=grade)
+        s.add(row)
+        s.flush()
+        return row.id
+
+
+def finish_interview(session_id: int, summary: dict, db_url: str | None = None) -> None:
+    with session_scope(db_url) as s:
+        row = s.get(InterviewSessionRow, session_id)
+        if row is None:
+            raise ValueError(f"No interview session with id {session_id}")
+        row.summary_json, row.ended_at = summary, datetime.now(UTC)
+
+
+def list_interviews(user_id: str, db_url: str | None = None) -> list[dict]:
+    """Interview sessions oldest first, each with its graded answers."""
+    with session_scope(db_url) as s:
+        sessions = s.scalars(select(InterviewSessionRow).where(InterviewSessionRow.user_id == user_id)
+                             .order_by(InterviewSessionRow.started_at, InterviewSessionRow.id)).all()
+        out = []
+        for sess in sessions:
+            answers = s.scalars(select(InterviewAnswerRow).where(InterviewAnswerRow.session_id == sess.id)
+                                .order_by(InterviewAnswerRow.id)).all()
+            out.append({"id": sess.id, "company": sess.company, "round": sess.round, "mode": sess.mode,
+                        "started_at": sess.started_at.isoformat(),
+                        "ended_at": sess.ended_at.isoformat() if sess.ended_at else None,
+                        "summary": sess.summary_json,
+                        "answers": [{"question": a.question, "answer": a.answer, "grade": a.grade_json} for a in answers]})
+        return out
