@@ -211,5 +211,37 @@
   "L&T Technology Services": {
     "market": "india",
     "college_tier": "tier2-3"
+  },
+  "Tata Elxsi": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Mu Sigma": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Fractal Analytics": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Tiger Analytics": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Sonata Software": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Mastek": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "Argusoft": {
+    "market": "india",
+    "college_tier": "tier2-3"
+  },
+  "MakeMyTrip": {
+    "market": "india",
+    "college_tier": "all"
   }
 }
