@@ -35,6 +35,7 @@ test:
 	$(PY) -m pytest -q
 
 eval:
+	$(PY) -m pip install -r requirements-eval.txt
 	$(PY) eval/run_routing_eval.py
 	$(PY) eval/run_ragas.py
 

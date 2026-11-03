@@ -39,8 +39,7 @@ pandas>=2,<3
 google-api-python-client>=2,<3
 google-auth-oauthlib>=1,<2
 
-# Eval / tracing
-ragas>=0.2,<1
+# Tracing (eval extras such as ragas are in requirements-eval.txt)
 langsmith>=0.3,<1
 
 # Dev
