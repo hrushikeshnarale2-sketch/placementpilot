@@ -53,15 +53,37 @@ def extract_text(file_path: str) -> tuple[str, int]:
 
 
 def parse_resume_file(file_path: str) -> ResumeData:
-    """Extract text, then let the LLM structure it (prompt D9, temperature 0)."""
+    """Extract text, then let the LLM structure it (prompt D9, temperature 0).
+
+    Cached by file content hash, so the resume agent can pass a path to several tools
+    without paying for (or re-randomising) the LLM parse each time.
+    """
+    import hashlib
+
+    from app.core.cache import get_cache
     from app.core.llm import get_llm
 
     text, pages = extract_text(file_path)
+    key = "resume:" + hashlib.sha256(Path(file_path).read_bytes()).hexdigest()
+    cache = get_cache()
+    if (hit := cache.get(key)) is not None:
+        return ResumeData(**hit)
     if len(text.strip()) < 50:
         raise ValueError("The file has almost no extractable text (is it a scanned image?).")
     fields: ResumeFields = get_llm("cheap").with_structured_output(ResumeFields).invoke(
         render_prompt("resume_parser", resume_text=text[:15000]))
-    return ResumeData(**fields.model_dump(), raw_text=text, page_count=pages)
+    data = ResumeData(**fields.model_dump(), raw_text=text, page_count=pages)
+    cache.set(key, data.model_dump())
+    return data
+
+
+def load_resume(resume: dict | None, resume_path: str | None) -> ResumeData:
+    """Resume from a dict, or parse it from a path (agents pass the path to keep tool calls small)."""
+    if resume:
+        return ResumeData(**resume)
+    if resume_path:
+        return parse_resume_file(resume_path)
+    raise ValueError("Give either `resume` or `resume_path`.")
 
 
 # ---------- JD keywords ----------
@@ -193,9 +215,11 @@ class ParseResumeArgs(BaseModel):
 @tool("parse_resume", args_schema=ParseResumeArgs)
 def parse_resume(file_path: str) -> dict:
     """Parse an uploaded resume (PDF/DOCX) into structured JSON: contact, education, skills, projects,
-    experience, achievements, raw_text, page_count. Use this first whenever a resume file is available."""
+    experience, achievements, page_count. Use this first whenever a resume file is available; then pass the same
+    file path to ats_score and rewrite_bullets (the full text is not returned, to keep the conversation short)."""
     try:
-        return parse_resume_file(file_path).model_dump()
+        data = parse_resume_file(file_path)
+        return {**data.model_dump(exclude={"raw_text"}), "resume_path": file_path, "text_chars": len(data.raw_text)}
     except FileNotFoundError as exc:
         return tool_error(str(exc), "Ask the student to upload the resume again.")
     except ValueError as exc:
@@ -205,20 +229,22 @@ def parse_resume(file_path: str) -> dict:
 
 
 class ATSArgs(BaseModel):
-    resume: dict = Field(description="ResumeData JSON as returned by parse_resume")
+    resume_path: str | None = Field(default=None, description="path of the uploaded resume (preferred)")
+    resume: dict | None = Field(default=None, description="ResumeData JSON, only if no path is available")
     jd_text: str = Field(description="full job description text")
     jd_source: str | None = Field(default=None, description="where the JD came from (URL or 'pasted')")
 
 
 @tool("ats_score", args_schema=ATSArgs)
-def ats_score(resume: dict, jd_text: str, jd_source: str | None = None) -> dict:
+def ats_score(jd_text: str, resume_path: str | None = None, resume: dict | None = None,
+              jd_source: str | None = None) -> dict:
     """Score a parsed resume against a job description (0-100) with a transparent breakdown
     (keyword, semantic, section, impact, format), matched/missing keywords and suggestions.
     Report these numbers as they are; never recompute the score."""
     try:
-        data = ResumeData(**resume)
         if len(jd_text.strip()) < 30:
             return tool_error("The job description is too short to score against.", "Paste the full JD or call retrieve_jd.")
+        data = load_resume(resume, resume_path)
         keywords = get_jd_keywords(jd_text).keywords
         return compute_ats(data, jd_text, keywords, jd_source).model_dump()
     except Exception as exc:  # noqa: BLE001
@@ -226,17 +252,19 @@ def ats_score(resume: dict, jd_text: str, jd_source: str | None = None) -> dict:
 
 
 class RewriteArgs(BaseModel):
-    resume: dict = Field(description="ResumeData JSON")
+    resume_path: str | None = Field(default=None, description="path of the uploaded resume (preferred)")
+    resume: dict | None = Field(default=None, description="ResumeData JSON, only if no path is available")
     target_role: str = Field(default="Software Engineer")
     keywords: list[str] = Field(default_factory=list, description="JD keywords, e.g. missing_keywords from ats_score")
 
 
 @tool("rewrite_bullets", args_schema=RewriteArgs)
-def rewrite_bullets(resume: dict, target_role: str = "Software Engineer", keywords: list[str] | None = None) -> dict:
+def rewrite_bullets(resume_path: str | None = None, resume: dict | None = None, target_role: str = "Software Engineer",
+                    keywords: list[str] | None = None) -> dict:
     """Rewrite the 3 weakest resume bullets (action verb + what + how + result). Uses placeholders like [X%]
     instead of inventing numbers. Returns {"rewrites": [{original, improved, reason}]}."""
     try:
-        bullets = weakest_bullets(ResumeData(**resume))
+        bullets = weakest_bullets(load_resume(resume, resume_path))
         if not bullets:
             return {"rewrites": [], "note": "No weak bullets found."}
         from app.core.llm import get_llm

@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///data/placementpilot.db"
     chroma_dir: str = "data/chroma"
     cache_dir: str = "data/.cache"
+    checkpoint_db: str = "data/checkpoints.sqlite"  # LangGraph conversation memory
 
     # RAG
     embedding_model: str = "BAAI/bge-small-en-v1.5"

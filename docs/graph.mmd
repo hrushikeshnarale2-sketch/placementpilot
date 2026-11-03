@@ -1,0 +1,42 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	supervisor(supervisor)
+	resume(resume)
+	coding(coding)
+	company_qa(company_qa)
+	planner(planner)
+	planner_review(planner_review)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> supervisor;
+	coding --> supervisor;
+	company_qa --> supervisor;
+	interview\3asummarise --> supervisor;
+	planner --> planner_review;
+	planner_review -.-> planner;
+	planner_review -.-> supervisor;
+	resume --> supervisor;
+	supervisor -. &nbsp;FINISH&nbsp; .-> __end__;
+	supervisor -.-> coding;
+	supervisor -.-> company_qa;
+	supervisor -.-> interview\3aprepare;
+	supervisor -.-> planner;
+	supervisor -.-> resume;
+	subgraph interview
+	interview\3aprepare(prepare)
+	interview\3aask(ask)
+	interview\3agrade(grade)
+	interview\3asummarise(summarise)
+	interview\3aask -.-> interview\3agrade;
+	interview\3aask -.-> interview\3asummarise;
+	interview\3agrade -.-> interview\3aask;
+	interview\3agrade -.-> interview\3asummarise;
+	interview\3aprepare --> interview\3aask;
+	end
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

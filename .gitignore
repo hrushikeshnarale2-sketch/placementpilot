@@ -19,6 +19,7 @@ data/chroma/
 data/.cache/
 data/chunks.jsonl
 data/*.db
+data/*.sqlite*
 data/exports/
 
 # Editors / OS

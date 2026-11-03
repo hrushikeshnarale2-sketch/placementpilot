@@ -30,7 +30,17 @@ def test_extract_text_rejects_other_types(tmp_path):
 def test_parse_resume_tool_success(resume_pdf, fake_llm):
     fake_llm(ResumeFields(name="Asha Rao", email="asha@example.com", skills=["Python"]))
     out = rt.parse_resume.invoke({"file_path": str(resume_pdf)})
-    assert out["name"] == "Asha Rao" and out["page_count"] == 1 and "CGPA" in out["raw_text"]
+    assert out["name"] == "Asha Rao" and out["page_count"] == 1 and out["text_chars"] > 50
+    assert "raw_text" not in out and out["resume_path"] == str(resume_pdf)
+
+
+def test_ats_tool_accepts_resume_path_and_caches_parse(resume_pdf, fake_llm):
+    llm = fake_llm(ResumeFields(name="Asha", email="a@x.com", skills=["Python", "SQL"]), JDKeywords(keywords=["python"]),
+                   JDKeywords(keywords=["sql"]))
+    a = rt.ats_score.invoke({"resume_path": str(resume_pdf), "jd_text": JD})
+    b = rt.ats_score.invoke({"resume_path": str(resume_pdf), "jd_text": JD})
+    assert a["matched_keywords"] == ["python"] and b["matched_keywords"] == ["sql"]
+    assert len(llm.prompts) == 3  # one resume parse (then cached) + two keyword calls
 
 
 def test_parse_resume_tool_missing_file():

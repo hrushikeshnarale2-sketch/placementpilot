@@ -2,7 +2,7 @@
 # or copy the command after each target.
 PY ?= python
 
-.PHONY: setup ingest ingest-samples ask api ui test eval lint docker smoke validate
+.PHONY: setup ingest ingest-samples ask api ui test eval lint docker smoke validate chat graph
 
 setup:
 	$(PY) -m pip install --upgrade pip
@@ -43,3 +43,9 @@ lint:
 
 docker:
 	docker build -t placementpilot .
+
+chat:  ## terminal chat with the full agent graph
+	$(PY) scripts/chat_cli.py --user demo
+
+graph:  ## export the LangGraph diagram to docs/graph.mmd
+	$(PY) scripts/draw_graph.py
