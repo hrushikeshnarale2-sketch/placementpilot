@@ -39,8 +39,14 @@ def _groq_class():
     from langchain_groq import ChatGroq
 
     class StructuredChatGroq(ChatGroq):
-        def with_structured_output(self, schema=None, *, method="json_schema", **kwargs):
-            return super().with_structured_output(schema, method=method, **kwargs)
+        def with_structured_output(self, schema=None, *, method=None, **kwargs):
+            if method:
+                return super().with_structured_output(schema, method=method, **kwargs)
+            # gpt-oss occasionally returns an empty or invalid reply in one mode but not another,
+            # so try JSON-schema first, then a forced tool call, then plain JSON mode.
+            first, *rest = (super(StructuredChatGroq, self).with_structured_output(schema, method=m, **kwargs)
+                            for m in ("json_schema", "function_calling", "json_mode"))
+            return first.with_fallbacks(rest)
 
     return StructuredChatGroq
 
@@ -58,8 +64,13 @@ def get_llm(purpose: Purpose = "agent", temperature: float | None = None) -> Bas
     if settings.llm_provider == "groq":
         if not settings.groq_api_key:
             raise RuntimeError("GROQ_API_KEY is not set. Add it to .env (free key: console.groq.com).")
+        extra = {}
+        if "gpt-oss" in model:
+            # Small structured calls don't need long hidden reasoning; it also avoids empty replies
+            # when the reasoning uses up the output budget.
+            extra["reasoning_effort"] = "low" if purpose in ("router", "cheap") else "medium"
         return _groq_class()(model=model, temperature=temp, api_key=settings.groq_api_key,
-                        timeout=30, max_retries=2)
+                             timeout=30, max_retries=2, **extra)
 
     if settings.llm_provider == "gemini":
         if not settings.google_api_key:
