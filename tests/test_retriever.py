@@ -42,7 +42,7 @@ def test_round_filter_relaxed_before_company(retriever):
     assert res.filters_used == {"company": "Globex"}
 
 
-@pytest.mark.parametrize("mode", ["dense", "hybrid", "hybrid_rerank"])
+@pytest.mark.parametrize("mode", ["bm25", "dense", "hybrid", "hybrid_rerank"])
 def test_all_modes_return_results(retriever, mode):
     assert retriever.search("graph shortest path", {}, k=2, mode=mode).chunks
 

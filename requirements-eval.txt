@@ -1,4 +1,4 @@
 # Evaluation only (Phase 10). Needs Python 3.11-3.13: ragas pulls scikit-network, which has no
 # prebuilt wheel for newer Pythons on Windows.
 -r requirements.txt
-ragas>=0.2,<1
+ragas>=0.2,<0.5  # tested API: evaluate() + legacy metric classes (still in 0.4.x)

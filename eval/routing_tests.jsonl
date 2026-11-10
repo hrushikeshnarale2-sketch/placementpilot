@@ -1,0 +1,30 @@
+{"message": "What is Zoho's interview process?", "expected": "company_qa"}
+{"message": "Which DBMS questions does Deloitte usually ask?", "expected": "company_qa"}
+{"message": "How many rounds are there in the Infosys hiring drive?", "expected": "company_qa"}
+{"message": "Explain the difference between a process and a thread.", "expected": "company_qa"}
+{"message": "What does Amazon look for in the bar raiser round?", "expected": "company_qa"}
+{"message": "Is the TCS NQT hard? What topics come in it?", "expected": "company_qa"}
+{"message": "How should I answer 'why should we hire you'?", "expected": "company_qa"}
+{"message": "Score my resume against the TCS job description.", "expected": "resume"}
+{"message": "Here is my CV, how ATS friendly is it?", "expected": "resume"}
+{"message": "Rewrite my project bullets so they sound stronger.", "expected": "resume"}
+{"message": "Which of my GitHub repos should I show recruiters?", "expected": "resume"}
+{"message": "What keywords am I missing for a data analyst role at Accenture?", "expected": "resume"}
+{"message": "Is my resume good enough for product companies?", "expected": "resume"}
+{"message": "Check my LeetCode profile and tell me my weak topics.", "expected": "coding"}
+{"message": "Which DSA topics should I practise for Amazon given what I've solved?", "expected": "coding"}
+{"message": "Analyse my Codeforces handle.", "expected": "coding"}
+{"message": "Am I solving enough graph problems compared to what Google asks?", "expected": "coding"}
+{"message": "Compare my coding practice with what Microsoft asks.", "expected": "coding"}
+{"message": "Make me a study plan until my placement date.", "expected": "planner"}
+{"message": "Create a 30 day timetable for DSA and aptitude.", "expected": "planner"}
+{"message": "I have 2 hours a day, how should I schedule my preparation?", "expected": "planner"}
+{"message": "Build a roadmap for the next month to crack Zoho.", "expected": "planner"}
+{"message": "Put my preparation into a calendar I can import.", "expected": "planner"}
+{"message": "Take a mock interview for TCS.", "expected": "interview"}
+{"message": "Interview me for an HR round, 3 questions.", "expected": "interview"}
+{"message": "Can you quiz me like a Goldman Sachs technical interviewer?", "expected": "interview"}
+{"message": "Start a practice technical interview on OS and DBMS.", "expected": "interview"}
+{"message": "Let's do a company specific mock for Infosys with 5 questions.", "expected": "interview"}
+{"message": "Score my resume against the Infosys JD.", "expected": "FINISH", "history": [["agent", "resume", "Your ATS score is 72/100. Missing keywords: java, sql."]]}
+{"message": "What is the Wipro interview process?", "expected": "FINISH", "history": [["agent", "company_qa", "Wipro has an online test, a technical round and HR [1]."]]}

@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.git/
+data/chroma/
+data/uploads/*
+data/exports/
+data/*.db
+data/*.sqlite*
+data/external/
+eval/results/*.json

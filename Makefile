@@ -2,7 +2,7 @@
 # or copy the command after each target.
 PY ?= python
 
-.PHONY: setup ingest ingest-samples ask api ui test eval lint docker smoke validate chat graph
+.PHONY: setup ingest ingest-samples ask api ui test eval eval-quick lint docker smoke validate chat graph
 
 setup:
 	$(PY) -m pip install --upgrade pip
@@ -34,13 +34,20 @@ ui:  ## the pages are served by the API itself; this just reminds you where
 test:
 	$(PY) -m pytest -q
 
-eval:
+eval:  ## full evaluation; writes eval/results/summary.md (needs an LLM key for routing and RAGAS)
 	$(PY) -m pip install -r requirements-eval.txt
+	$(PY) eval/run_retrieval_ablation.py
 	$(PY) eval/run_routing_eval.py
 	$(PY) eval/run_ragas.py
+	$(PY) eval/make_summary.py
+
+eval-quick:  ## no LLM judge: retrieval ablation + deterministic answer checks only
+	$(PY) eval/run_retrieval_ablation.py
+	$(PY) eval/run_ragas.py --no-ragas
+	$(PY) eval/make_summary.py
 
 lint:
-	$(PY) -m ruff check app tests scripts
+	$(PY) -m ruff check app tests scripts eval
 
 docker:
 	docker build -t placementpilot .

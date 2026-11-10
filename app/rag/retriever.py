@@ -3,6 +3,7 @@
     HybridRetriever().search("Zoho round 2 questions", {"company": "Zoho"}, k=5)
 
 Modes (for the ablation study in eval/):
+- "bm25":           keyword search only
 - "dense":          Chroma vector search only
 - "hybrid":         dense + BM25 fused with RRF
 - "hybrid_rerank":  hybrid, then rerank the fused top-20 with the cross-encoder (default)
@@ -26,7 +27,7 @@ from app.rag.rrf import reciprocal_rank_fusion
 
 log = get_logger(__name__)
 
-Mode = Literal["dense", "hybrid", "hybrid_rerank"]
+Mode = Literal["bm25", "dense", "hybrid", "hybrid_rerank"]
 CANDIDATES = 20
 FILTER_KEYS = ("company", "round", "topic", "doc_type")
 
@@ -151,6 +152,11 @@ class HybridRetriever:
 
     # -- main entry point --
     def _search_once(self, query: str, filters: dict, k: int, mode: Mode) -> list[RetrievedChunk]:
+        if mode == "bm25":
+            ranked = self.bm25_search(query, filters)
+            fused = [(cid, 1.0 / (60 + r)) for r, cid in enumerate(ranked, start=1)]
+            return [RetrievedChunk(chunk_id=cid, text=self.by_id[cid].text, metadata=self.by_id[cid].metadata,
+                                   rrf_score=score) for cid, score in fused[:k]]
         dense = self.dense_search(query, filters)
         if mode == "dense":
             fused = [(cid, 1.0 / (60 + r)) for r, cid in enumerate(dense, start=1)]

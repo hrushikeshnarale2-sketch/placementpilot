@@ -132,6 +132,8 @@ def answer_with_citations(question: str, history=None, target_companies: list[st
         "fallback_used": result.fallback_used,
         "rewrite": rewrite.model_dump(),
         "filters_used": result.filters_used,
+        # Raw context for evaluation (RAGAS needs the exact passages the answer was written from).
+        "contexts": [{"text": c.text, "path": c.metadata.get("path", "")} for c in chunks],
     }
 
 
