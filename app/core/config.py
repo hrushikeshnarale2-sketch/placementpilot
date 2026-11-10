@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     # RAG
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     reranker_model: str = "BAAI/bge-reranker-base"
+    rerank_top_n: int = 20  # fused candidates scored by the cross-encoder; lower (e.g. 10) is faster on CPU
     rag_min_score: float = 0.3  # reranker scores are 0..1 (sigmoid); tune on eval/rag_testset.jsonl
 
     # Calendar

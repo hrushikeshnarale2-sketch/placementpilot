@@ -66,9 +66,9 @@ def get_llm(purpose: Purpose = "agent", temperature: float | None = None) -> Bas
             raise RuntimeError("GROQ_API_KEY is not set. Add it to .env (free key: console.groq.com).")
         extra = {}
         if "gpt-oss" in model:
-            # Small structured calls don't need long hidden reasoning; it also avoids empty replies
-            # when the reasoning uses up the output budget.
-            extra["reasoning_effort"] = "low" if purpose in ("router", "cheap") else "medium"
+            # Low hidden reasoning keeps replies fast and avoids empty replies when reasoning uses up the
+            # output budget; the judge gets a little more because grading needs careful comparison.
+            extra["reasoning_effort"] = "medium" if purpose == "judge" else "low"
         return _groq_class()(model=model, temperature=temp, api_key=settings.groq_api_key,
                              timeout=30, max_retries=2, **extra)
 

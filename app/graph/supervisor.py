@@ -18,6 +18,9 @@ from app.graph.state import AGENTS, MAX_HOPS, PilotState
 
 log = get_logger(__name__)
 
+# After these agents reply there is nothing left to route (resume/coding may still lead to the planner).
+FINAL_AGENTS = {"company_qa", "interview", "planner"}
+
 KEYWORD_ROUTES: list[tuple[str, str]] = [
     (r"\b(mock|interview me|take my interview|practice interview|hr round)\b", "interview"),
     (r"\b(plan|schedule|timetable|calendar|roadmap)\b", "planner"),
@@ -71,6 +74,10 @@ def supervisor_node(state: PilotState, router=None) -> dict:
     hops = 0 if messages and isinstance(messages[-1], HumanMessage) else state.get("hops", 0)
     if hops >= MAX_HOPS:
         return {"next_agent": "FINISH", "route_reason": f"Hop limit ({MAX_HOPS}) reached.", "hops": hops}
+    last = _last_agent(messages)
+    if last in FINAL_AGENTS:
+        # These agents fully answer the request on their own; skipping the router saves an LLM call.
+        return {"next_agent": "FINISH", "route_reason": f"{last} answered the request.", "hops": hops + 1}
     decision = route(state, router)
     nxt, reason = decision.next_agent, decision.reasoning
     if nxt != "FINISH" and nxt == _last_agent(messages):

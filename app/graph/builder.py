@@ -8,12 +8,14 @@ separate chats), so a paused plan approval or interview survives an API restart.
 """
 
 import sqlite3
-from functools import partial
+import time
+from functools import partial, wraps
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
 from app.core.config import get_settings
+from app.core.logging import get_logger
 from app.graph.agents.coding_agent import coding_node
 from app.graph.agents.company_qa import company_qa_node
 from app.graph.agents.interview_graph import build_interview_graph
@@ -21,6 +23,20 @@ from app.graph.agents.planner_agent import after_review, planner_node, planner_r
 from app.graph.agents.resume_agent import resume_node
 from app.graph.state import AGENTS, PilotState
 from app.graph.supervisor import next_node, supervisor_node
+
+log = get_logger(__name__)
+
+
+def timed(name: str, fn):
+    """Log how long a node takes, so slow steps (LLM, reranker) are easy to spot."""
+    @wraps(fn)
+    def wrapper(state):
+        start = time.perf_counter()
+        try:
+            return fn(state)
+        finally:
+            log.info("node %s took %.1fs", name, time.perf_counter() - start)
+    return wrapper
 
 
 def default_checkpointer() -> SqliteSaver:
@@ -48,7 +64,8 @@ def build_graph(checkpointer=None, router=None, agent_model=None, grader=None, n
     }
     impl.update(nodes or {})
     for name, fn in impl.items():
-        g.add_node(name, fn)
+        # The interview subgraph is a compiled graph, not a function; it is added as-is.
+        g.add_node(name, fn if name == "interview" else timed(name, fn))
     g.add_edge(START, "supervisor")
     g.add_conditional_edges("supervisor", next_node, {**{a: a for a in AGENTS}, "FINISH": END})
     for agent in ("resume", "coding", "company_qa", "interview"):

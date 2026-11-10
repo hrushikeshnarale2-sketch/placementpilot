@@ -2,11 +2,14 @@
 
     python scripts/chat_cli.py --user demo            # thread = user id, remembered across runs
     python scripts/chat_cli.py --user demo --new      # start a fresh thread
+    python scripts/chat_cli.py --user demo --verbose  # also log time per agent step
 """
 
 import argparse
 import json
+import logging
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -15,8 +18,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from langchain_core.messages import AIMessage, HumanMessage  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 
+from app.core.logging import setup_logging  # noqa: E402
 from app.db import crud  # noqa: E402
 from app.graph.builder import build_graph  # noqa: E402
+from app.rag.reranker import rerank_scores, reranker_enabled  # noqa: E402
+from app.rag.retriever import get_retriever  # noqa: E402
+
+
+def warm_up() -> None:
+    """Load the embedding and reranker models now, so the first question isn't slow."""
+    out("Loading models (first start only takes a while)...")
+    get_retriever().embedder.embed_query("warm up")
+    if reranker_enabled():
+        rerank_scores("warm up", ["warm up"])
 
 
 def out(text: str = "") -> None:
@@ -64,7 +78,12 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--user", default="demo")
     p.add_argument("--new", action="store_true", help="start a new conversation thread")
+    p.add_argument("--verbose", action="store_true", help="log how long each agent step takes")
     a = p.parse_args()
+    if a.verbose:
+        setup_logging()
+        logging.getLogger("groq").setLevel(logging.WARNING)
+    warm_up()
     graph = build_graph()
     thread = f"{a.user}:{uuid.uuid4().hex[:6]}" if a.new else a.user
     config = {"configurable": {"thread_id": thread}, "recursion_limit": 60}
@@ -76,13 +95,17 @@ def main() -> None:
         if not text:
             continue
         inputs = {"messages": [HumanMessage(text)], "user_id": a.user, "user_profile": profile}
+        start = time.perf_counter()
         result = graph.invoke(inputs, config)
         while True:
             seen = show_new_messages(result, seen)
+            out(f"({time.perf_counter() - start:.1f}s)")
             pending = result.get("__interrupt__")
             if not pending:
                 break
-            result = graph.invoke(Command(resume=ask_interrupt(pending[0].value)), config)
+            value = ask_interrupt(pending[0].value)
+            start = time.perf_counter()
+            result = graph.invoke(Command(resume=value), config)
 
 
 if __name__ == "__main__":

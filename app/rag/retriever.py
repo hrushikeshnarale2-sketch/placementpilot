@@ -162,6 +162,8 @@ class HybridRetriever:
             from app.rag.reranker import rerank_scores, reranker_enabled
 
             if reranker_enabled():
+                # The cross-encoder is the slowest step on a laptop CPU, so only the top RERANK_TOP_N go through it.
+                candidates = candidates[:get_settings().rerank_top_n]
                 for chunk, score in zip(candidates, rerank_scores(query, [c.text for c in candidates]), strict=True):
                     chunk.rerank_score = score
                 candidates.sort(key=lambda c: -(c.rerank_score or 0.0))

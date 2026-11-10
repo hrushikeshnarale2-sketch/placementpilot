@@ -201,3 +201,12 @@ def test_interview_stop_early_and_compare(interview_setup):
     summary = result["interview_session"]["summary"]
     assert summary["answered"] == 1 and summary["previous_average"] == 4.0 and summary["change"] == -3.0
     assert "down 3.0" in result["messages"][-1].content
+
+
+def test_final_agents_finish_without_router_call():
+    calls: list[str] = []
+    router = FnRouter(lambda p, n: "company_qa")
+    graph = build_graph(InMemorySaver(), router=router, nodes={"company_qa": fake_agent("company_qa", calls)})
+    result, _ = run(graph, "What does Zoho ask?")
+    assert calls == ["company_qa"] and router.calls == 1  # only the first routing decision used the LLM
+    assert result["next_agent"] == "FINISH"
