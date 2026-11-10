@@ -9,7 +9,9 @@
   let plan = null;
   const status = (t) => { $("#status").textContent = t; };
   const today = new Date().toISOString().slice(0, 10);
-  const filter = UI.segmented($("#filter"), () => drawDays());
+  // The Upcoming/All/Done tab is kept in the URL (?view=all) so reloads and links keep it.
+  if (["all", "done"].includes(UI.param("view"))) $("#filter").dataset.value = UI.param("view");
+  const filter = UI.segmented($("#filter"), (v) => { UI.param("view", v === "upcoming" ? null : v); drawDays(); });
 
   function drawDays() {
     const tasks = plan.plan.map((t, i) => ({ ...t, i }));
@@ -26,7 +28,7 @@
         plan.plan[index].done = done;
         drawCompletion(r.completion);
         if (done) toast("Nice, one more done");
-      } catch (e) { row.classList.toggle("done", !done); row.querySelector(".check").checked = !done; toast("Could not save: " + e.message, "bad"); }
+      } catch (e) { row.classList.toggle("done", !done); row.querySelector(".check").checked = !done; toast(`Could not save (${e.message}). Tick it again in a moment.`, "bad"); }
     } });
     days.append(view);
   }
@@ -51,7 +53,7 @@
     drawCompletion(plan.plan.length ? done / plan.plan.length : 0);
     const summary = $("#summary");
     summary.innerHTML = "";
-    summary.append(UI.el("div", { class: "card-head" }, UI.el("h3", { text: "This plan" }),
+    summary.append(UI.el("div", { class: "card-head" }, UI.el("h2", { class: "h3", text: "This Plan" }),
       UI.el("span", { class: "caption", text: "approved " + UI.fmtDate(plan.created_at) })), Views.planSummary({}, plan.plan));
     drawDays();
   }
@@ -85,8 +87,8 @@
     try {
       const { messages, interrupts } = await UI.runTurn("Make me a study plan until my placement date.", status);
       status("");
-      if (!(await handlePauses(interrupts, btn))) toast(messages.at(-1)?.content?.slice(0, 140) || "The planner did not return a plan.", "bad");
-    } catch (err) { status(""); toast("Planning failed: " + err.message, "bad"); }
+      if (!(await handlePauses(interrupts, btn))) toast(messages.at(-1)?.content?.slice(0, 140) || "The planner did not return a plan. Check your profile’s placement date and try again.", "bad");
+    } catch (err) { status(""); toast(`Planning failed (${err.message}). Try again; if it repeats, check the API terminal.`, "bad"); }
     finally { UI.busy(btn, false); }
   });
 

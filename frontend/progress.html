@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Progress · PlacementPilot</title>
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="page">
+  <main id="main" tabindex="-1" class="page">
     <div class="page-head">
       <p class="eyebrow">Progress</p>
       <h1 class="display">How far you have come.</h1>
@@ -18,19 +20,19 @@
 
     <div class="grid grid-2">
       <section class="card">
-        <div class="card-head"><h2>ATS score</h2><span class="caption">out of 100</span></div>
+        <div class="card-head"><h2>ATS Score</h2><span class="caption">out of 100</span></div>
         <div class="chart-box" id="ats-chart"></div>
-        <details class="sources"><summary>Show as table</summary><div id="ats-table"></div></details>
+        <details class="sources"><summary>Show as Table</summary><div id="ats-table"></div></details>
       </section>
       <section class="card">
-        <div class="card-head"><h2>Interview scores</h2><span class="caption">average out of 5</span></div>
+        <div class="card-head"><h2>Interview Scores</h2><span class="caption">average out of 5</span></div>
         <div class="chart-box" id="int-chart"></div>
-        <details class="sources"><summary>Show as table</summary><div id="int-table"></div></details>
+        <details class="sources"><summary>Show as Table</summary><div id="int-table"></div></details>
       </section>
     </div>
 
     <section class="card" style="margin-top:1rem">
-      <div class="card-head"><h2>Weak topics</h2><span class="caption" id="weak-caption">asked often by your company, solved little by you</span>
+      <div class="card-head"><h2>Weak Topics</h2><span class="caption" id="weak-caption">asked often by your company, solved little by you</span>
         <a class="btn btn-sm" href="chat.html?q=Find%20my%20weak%20DSA%20topics%20from%20my%20LeetCode%20profile">Refresh</a></div>
       <div id="weak"></div>
     </section>

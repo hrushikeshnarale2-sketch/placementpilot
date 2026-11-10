@@ -55,10 +55,13 @@ const UI = (() => {
     const id = userId();
     const bar = el("nav", { class: "nav", "aria-label": "Main" },
       el("div", { class: "nav-inner" },
-        el("a", { class: "brand", href: "index.html" }, el("span", { class: "brand-mark", text: "P" }), "PlacementPilot"),
+        el("a", { class: "brand", href: "index.html", translate: "no" }, el("span", { class: "brand-mark", "aria-hidden": "true", text: "P" }), "PlacementPilot"),
         el("div", { class: "nav-links" }, links),
-        id ? el("span", { class: "chip user-pill", title: "Signed in as", text: id }) : null));
+        id ? el("span", { class: "chip user-pill", title: "Signed in as", translate: "no", text: id }) : null));
     document.body.prepend(bar);
+    const skip = el("a", { class: "skip", href: "#main", text: "Skip to Content" });
+    skip.addEventListener("click", (e) => { e.preventDefault(); const m = $("#main"); if (m) { m.focus(); m.scrollIntoView(); } });
+    document.body.prepend(skip);
   }
 
   // ---------- toast ----------
@@ -110,7 +113,8 @@ const UI = (() => {
     function onKey(e) { if (e.key === "Escape" && dismissable) close(); }
     document.addEventListener("keydown", onKey);
     if (dismissable) { scrim.addEventListener("click", close); closeBtn.addEventListener("click", close); }
-    setTimeout(() => (sheet.querySelector("textarea, input, .btn-primary") || sheet).focus?.(), 50);
+    // Move focus into the sheet; only jump to a text box on desktop so phones don't pop the keyboard.
+    setTimeout(() => (sheet.querySelector(canAutofocus() ? "textarea:not(.hidden *), .btn-primary" : ".btn-primary") || sheet).focus?.(), 50);
     return close;
   }
 
@@ -132,7 +136,14 @@ const UI = (() => {
     buttons.forEach((b) => {
       b.type = "button"; b.setAttribute("role", "radio");
       b.addEventListener("pointerdown", () => select(b.dataset.value)); // respond on press, not release
-      b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") select(b.dataset.value); });
+      b.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") select(b.dataset.value);
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {  // radio-group keyboard pattern
+          const i = buttons.indexOf(b) + (e.key === "ArrowRight" ? 1 : -1);
+          const next = buttons[(i + buttons.length) % buttons.length];
+          next.focus(); select(next.dataset.value); e.preventDefault();
+        }
+      });
     });
     requestAnimationFrame(() => select(root.dataset.value || buttons[0].dataset.value, false));
     addEventListener("resize", () => select(root.dataset.value, false));
@@ -192,8 +203,13 @@ const UI = (() => {
   }
 
   // ---------- formatting ----------
-  const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-  const fmtDay = (d) => new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  // Intl formatters follow the browser's language (navigator.languages), so dates read naturally everywhere.
+  const DATE = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+  const DAY = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const DATETIME = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const fmtDate = (d) => DATE.format(new Date(d));
+  const fmtDay = (d) => DAY.format(new Date(d + "T00:00:00"));
+  const fmtDateTime = (d) => DATETIME.format(new Date(d));
   const agentLabel = (a) => AGENT_LABELS[a] || a;
   const TYPE_LABELS = { dsa: "DSA", cs_fundamentals: "CS fundamentals", resume: "Resume", project: "Project",
     mock_interview: "Mock interview", revision: "Revision", aptitude: "Aptitude" };
@@ -248,7 +264,7 @@ const UI = (() => {
         el("span", { class: "bar-label", text: it.label }),
         el("span", { class: "bar-track" }, fill),
         el("span", { class: "bar-value", text: it.text })));
-      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = `${Math.max(0, Math.min(1, it.value)) * 100}%`; }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.transform = `scaleX(${Math.max(0, Math.min(1, it.value))})`; }));
     }
   }
 
@@ -292,13 +308,44 @@ const UI = (() => {
     return { messages, interrupts };
   }
 
+  /** Text boxes get focus automatically only with a mouse/trackpad, never on touch screens. */
+  const canAutofocus = () => matchMedia("(pointer: fine)").matches;
+
+  /**
+   * Two-step confirm for destructive buttons: the first press turns the button red and asks again,
+   * the second press within 3 s runs action(). Nothing is lost by an accidental tap.
+   */
+  function confirmTap(button, question, action) {
+    const label = button.textContent;
+    let timer = null;
+    button.addEventListener("click", () => {
+      if (timer) { clearTimeout(timer); timer = null; button.classList.remove("confirm"); button.textContent = label; action(); return; }
+      button.classList.add("confirm"); button.textContent = question;
+      timer = setTimeout(() => { timer = null; button.classList.remove("confirm"); button.textContent = label; }, 3000);
+    });
+  }
+
+  /** Read and write one query-string value so filters and tabs survive reloads and can be shared. */
+  function param(name, value) {
+    const url = new URL(location.href);
+    if (value === undefined) return url.searchParams.get(name);
+    value ? url.searchParams.set(name, value) : url.searchParams.delete(name);
+    history.replaceState(null, "", url);
+    return value;
+  }
+
+  /** Warn before leaving the page while unsent work exists. dirty() returns true when there is some. */
+  function guardUnsaved(dirty) {
+    addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+  }
+
   const scoreTone = (score) => (score >= 75 ? "good" : score >= 50 ? "warn" : "bad");
 
   /** Press feedback for elements made clickable in JS (CSS :active covers real buttons). */
   function busy(button, on, text) {
     if (on) {
       button.dataset.label = button.innerHTML;
-      button.innerHTML = `<span class="spin"></span>${text ? esc(text) : ""}`;
+      button.innerHTML = `<span class="spin" aria-hidden="true"></span>${text ? esc(text) + "…" : ""}`;
       button.disabled = true;
     } else {
       button.innerHTML = button.dataset.label || button.innerHTML;
@@ -307,5 +354,5 @@ const UI = (() => {
   }
 
   return { userId, setUserId, requireUser, store, el, $, esc, nav, toast, openSheet, segmented, md, inline,
-    fmtDate, fmtDay, agentLabel, logToChat, runTurn, TYPE_LABELS, lineChart, barList, ring, scoreTone, busy };
+    fmtDate, fmtDay, fmtDateTime, agentLabel, logToChat, runTurn, canAutofocus, confirmTap, param, guardUnsaved, TYPE_LABELS, lineChart, barList, ring, scoreTone, busy };
 })();

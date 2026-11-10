@@ -20,8 +20,8 @@
 
   function showQuestion(p) {
     if (p.intro) feedCard(null, el("div", { class: "md", html: md(p.intro) }));
-    if (p.last_grade) feedCard(`Feedback on question ${p.index - 1}`, Views.gradeCard(p.last_grade));
-    else if (p.feedback) feedCard(`Feedback on question ${p.index - 1}`, el("div", { class: "md", html: md(p.feedback) }));
+    if (p.last_grade) feedCard(`Feedback on Question ${p.index - 1}`, Views.gradeCard(p.last_grade));
+    else if (p.feedback) feedCard(`Feedback on Question ${p.index - 1}`, el("div", { class: "md", html: md(p.feedback) }));
     $("#ask").classList.remove("hidden");
     $("#q-meta").textContent = `Question ${p.index} of ${p.total} · ${p.topic}${p.generated ? " · practice question" : ""}`;
     $("#q-text").textContent = p.question;
@@ -30,14 +30,14 @@
     $("#answer").value = ""; $("#answer").disabled = false;
     $("#submit").disabled = $("#stop").disabled = false;
     $("#ask").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    setTimeout(() => $("#answer").focus(), 150);
+    if (UI.canAutofocus()) setTimeout(() => $("#answer").focus(), 150);
   }
 
   function finish(msg) {
     $("#ask").classList.add("hidden");
-    if (msg.last_grade) feedCard("Feedback on the last question", Views.gradeCard(msg.last_grade));
-    feedCard("Interview report", msg.interview_summary ? Views.interviewReport(msg.interview_summary) : el("div", { class: "md", html: md(msg.content) }));
-    const again = el("button", { class: "btn btn-primary", type: "button", text: "Start another", onclick: () => {
+    if (msg.last_grade) feedCard("Feedback on the Last Question", Views.gradeCard(msg.last_grade));
+    feedCard("Interview Report", msg.interview_summary ? Views.interviewReport(msg.interview_summary) : el("div", { class: "md", html: md(msg.content) }));
+    const again = el("button", { class: "btn btn-primary", type: "button", text: "Start Another", onclick: () => {
       $("#session").classList.add("hidden"); $("#setup").classList.remove("hidden"); $("#feed").innerHTML = "";
     } });
     $("#feed").append(el("div", { class: "row row-end" }, again));
@@ -71,18 +71,18 @@
     try {
       await step((h) => PP.chat(uid, `Start a ${count.value} question ${roundWord} round mock interview for ${company}.`, h, thread));
       $("#setup").classList.add("hidden"); $("#session").classList.remove("hidden");
-    } catch (err) { toast("Could not start: " + err.message, "bad"); }
+    } catch (err) { toast(`Could not start (${err.message}). Check that the API is running and try again.`, "bad"); }
     finally { UI.busy(btn, false); }
   });
 
   async function answer(value) {
     $("#answer").disabled = $("#submit").disabled = $("#stop").disabled = true;
-    if (value !== "stop") feedCard("Your answer", el("p", { style: "margin:0;white-space:pre-wrap", text: value }))
+    if (value !== "stop") feedCard("Your Answer", el("p", { style: "margin:0;white-space:pre-wrap", text: value }))
       .prepend(el("p", { class: "caption", style: "margin:0 0 .25rem", text: $("#q-text").textContent }));
     status(value === "stop" ? "Writing your report…" : "Grading your answer…");
     try { await step((h) => PP.resume(uid, value, h, thread)); }
     catch (err) {
-      toast(err.message, "bad");
+      toast(`${err.message} Your answer is still in the box; submit it again.`, "bad");
       $("#answer").disabled = $("#submit").disabled = $("#stop").disabled = false;
     }
   }
@@ -91,7 +91,8 @@
     if (!v) { $("#answer").focus(); return; }
     answer(v);
   });
-  $("#stop").addEventListener("click", () => answer("stop"));
+  UI.confirmTap($("#stop"), "Tap Again to End", () => answer("stop"));
+  UI.guardUnsaved(() => !$("#session").classList.contains("hidden") && !$("#ask").classList.contains("hidden"));
   $("#answer").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#submit").click(); });
 
   async function loadHistory() {
@@ -114,7 +115,7 @@
               Views.gradeCard(a.grade)))));
         box.append(details);
       }
-    } catch (e) { box.textContent = "Could not load history: " + e.message; }
+    } catch (e) { box.textContent = `Could not load history (${e.message}). Reload the page to try again.`; }
   }
 
   PP.companies().then((n) => $("#companies").append(...n.map((c) => el("option", { value: c })))).catch(() => {});

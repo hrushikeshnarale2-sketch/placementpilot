@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Plan · PlacementPilot</title>
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="page">
+  <main id="main" tabindex="-1" class="page">
     <div class="page-head row" style="align-items:flex-end">
       <div style="margin-right:auto">
         <p class="eyebrow">Study plan</p>
@@ -17,14 +19,14 @@
     </div>
 
     <div class="row" style="margin-bottom:1.5rem">
-      <button class="btn btn-primary" id="make" type="button">Make a new plan</button>
-      <a class="btn hidden" id="ics" href="#" download>Download calendar (.ics)</a>
+      <button class="btn btn-primary" id="make" type="button">Make a New Plan</button>
+      <a class="btn hidden" id="ics" href="#" download>Download Calendar (.ics)</a>
       <span class="small muted" id="status" aria-live="polite"></span>
     </div>
 
     <section id="empty" class="card empty hidden">
-      <span class="icon">🗓️</span>
-      <h2>No approved plan yet</h2>
+      <span class="icon" aria-hidden="true">🗓️</span>
+      <h2>No Approved Plan Yet</h2>
       <p>Make one and approve it. It then shows up here, ready to tick off.</p>
     </section>
 

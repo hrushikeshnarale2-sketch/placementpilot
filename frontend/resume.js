@@ -10,22 +10,25 @@
     ["impact", "Numbers in bullets", 10], ["format", "Format", 10]];
   let profile = {}, uploadedNow = false;
   const status = (t) => { $("#status").textContent = t; };
-  const mode = UI.segmented($("#jd-mode"), (v) => {
+  const showMode = (v) => {
     $("#jd-kb").classList.toggle("hidden", v !== "kb");
     $("#jd-paste").classList.toggle("hidden", v !== "paste");
-  });
+  };
+  // The JD source tab lives in the URL (?jd=paste) so a reload or shared link keeps it.
+  if (UI.param("jd") === "paste") { $("#jd-mode").dataset.value = "paste"; showMode("paste"); }
+  const mode = UI.segmented($("#jd-mode"), (v) => { showMode(v); UI.param("jd", v === "paste" ? "paste" : null); });
 
   // ---------- upload ----------
   const drop = $("#drop"), file = $("#file");
   async function upload(f) {
-    if (!/\.(pdf|docx)$/i.test(f.name)) return toast("Please choose a PDF or DOCX file", "bad");
+    if (!/\.(pdf|docx)$/i.test(f.name)) return toast("That file type isn’t supported. Choose a PDF or DOCX file.", "bad");
     $("#file-label").textContent = "Uploading " + f.name + "…";
     try {
       await PP.uploadResume(uid, f);
       uploadedNow = true;
       $("#file-label").textContent = "✓ " + f.name;
       toast("Resume uploaded");
-    } catch (e) { $("#file-label").textContent = "Choose a PDF or DOCX"; toast("Upload failed: " + e.message, "bad"); }
+    } catch (e) { $("#file-label").textContent = "Choose a PDF or DOCX"; toast(`Upload failed (${e.message}). Check the file is under 5\u00a0MB and try again.`, "bad"); }
   }
   file.addEventListener("change", () => file.files[0] && upload(file.files[0]));
   ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
@@ -54,8 +57,8 @@
         el("div", { class: "caption", text: "Before" }), el("p", { class: "muted", style: "margin:.125rem 0 .5rem;text-decoration:line-through;text-decoration-color:var(--text-3)", text: b.original }),
         el("div", { class: "caption", text: "After" }), el("p", { style: "margin:.125rem 0 .375rem;font-weight:500", text: b.improved }),
         b.reason ? el("p", { class: "caption", style: "margin:0", text: b.reason }) : null,
-        el("div", { class: "row row-end" }, el("button", { class: "btn btn-sm", type: "button", text: "Copy",
-          onclick: () => navigator.clipboard.writeText(b.improved).then(() => toast("Copied"), () => toast("Copy failed", "bad")) }))));
+        el("div", { class: "row row-end" }, el("button", { class: "btn btn-sm", type: "button", text: "Copy", "aria-label": "Copy improved bullet",
+          onclick: () => navigator.clipboard.writeText(b.improved).then(() => toast("Copied"), () => toast("Copy failed. Select the text and copy it by hand.", "bad")) }))));
     }
     const sugg = r.suggestions || [];
     $("#suggestions-card").classList.toggle("hidden", !sugg.length);
@@ -85,7 +88,7 @@
       renderAts(p.latest_ats, notes);
       renderGithub(p.latest_github);
       return p;
-    } catch (e) { toast("Could not load reports: " + e.message, "bad"); }
+    } catch (e) { toast(`Could not load reports (${e.message}). Check that the API is running, then reload.`, "bad"); }
   }
 
   // ---------- actions ----------
@@ -94,7 +97,7 @@
     let message;
     if (mode.value === "paste") {
       const jd = $("#jd-text").value.trim();
-      if (jd.length < 80) { $("#jd-text").focus(); return toast("Paste the full job description first"); }
+      if (jd.length < 80) { $("#jd-text").focus(); return toast("Paste the full job description first (at least a few lines)"); }
       message = `Score my resume against this job description:\n\n${jd}`;
     } else {
       const company = $("#company").value.trim() || profile.target_companies?.[0] || "";
@@ -116,20 +119,20 @@
         $("#report").classList.remove("hidden");
         $("#notes-card").classList.remove("hidden"); $("#notes-card").open = true;
         $("#notes").innerHTML = md(notes || messages.map((m) => m.content).join("\n\n") || "No reply.");
-        toast("No new score this time. See the coach's notes.");
+        toast("No new score this time. Open “Coach’s Notes” to see why.");
       }
-    } catch (err) { status(""); toast("Scoring failed: " + err.message, "bad"); }
+    } catch (err) { status(""); toast(`Scoring failed (${err.message}). Upload your resume and try again.`, "bad"); }
     finally { UI.busy(btn, false); }
   });
 
   $("#github").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
-    if (!profile.github_username) { toast("Add your GitHub username on the Home page first"); return; }
+    if (!profile.github_username) { toast("Add your GitHub username on the Home page (Edit Profile) first"); return; }
     UI.busy(btn, true, " Analyzing");
     try {
       await UI.runTurn(`Analyze my GitHub profile (${profile.github_username}) and tell me which projects to highlight for ${profile.target_roles?.[0] || "my target role"}.`, status);
       status(""); await refresh();
-    } catch (err) { status(""); toast("GitHub analysis failed: " + err.message, "bad"); }
+    } catch (err) { status(""); toast(`GitHub analysis failed (${err.message}). Check the username on your profile and try again.`, "bad"); }
     finally { UI.busy(btn, false); }
   });
 

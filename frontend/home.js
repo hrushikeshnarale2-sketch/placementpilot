@@ -43,7 +43,7 @@
     $("#cancel-edit").classList.toggle("hidden", !editing);
     $("#load-existing").classList.toggle("hidden", !!editing);
     form.elements.user_id.readOnly = !!editing;
-    $("#save").textContent = editing ? "Save changes" : "Continue";
+    $("#save").textContent = editing ? "Save Changes" : "Create Profile";
     if (!editing && !form.elements.grad_year.value) {
       form.elements.grad_year.value = new Date().getFullYear() + 1;
       const d = new Date(); d.setDate(d.getDate() + 45);
@@ -66,7 +66,7 @@
       showHome(saved);
       toast("Profile saved");
     } catch (err) {
-      toast("Could not save: " + err.message, "bad");
+      toast(`Could not save (${err.message}). Check the highlighted fields and try again.`, "bad");
     } finally { UI.busy(btn, false); }
   });
 
@@ -77,12 +77,12 @@
   });
   $("#load-existing").addEventListener("click", async (e) => {
     const id = form.elements.user_id.value.trim();
-    if (!id) { form.elements.user_id.focus(); toast("Type your username first"); return; }
+    if (!id) { form.elements.user_id.focus(); toast("Type your username first, then load it"); return; }
     UI.busy(e.currentTarget, true);
     try {
       const p = await PP.getProfile(id);
       UI.setUserId(p.user_id); document.querySelector(".nav")?.remove(); UI.nav(); showHome(p);
-    } catch { toast(`No profile called "${id}" yet`, "bad"); }
+    } catch { toast(`No profile called “${id}” yet. Fill in the form to create it.`, "bad"); }
     finally { UI.busy(e.currentTarget, false); }
   });
 
@@ -90,6 +90,11 @@
   PP.companies().then((names) => {
     $("#companies").append(...names.map((n) => el("option", { value: n })));
   }).catch(() => {});
+
+  let dirty = false;
+  form.addEventListener("input", () => { dirty = true; });
+  form.addEventListener("submit", () => { dirty = false; });
+  UI.guardUnsaved(() => dirty && !$("#onboarding").classList.contains("hidden"));
 
   UI.nav();
   const id = UI.userId();

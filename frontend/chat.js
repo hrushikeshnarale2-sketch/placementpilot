@@ -28,7 +28,7 @@
     let company = "TCS";
     try { company = (await PP.getProfile(uid)).target_companies?.[0] || company; } catch { /* profile optional here */ }
     const ideas = [
-      `What is ${company}'s interview process?`,
+      `What is ${company}’s interview process?`,
       `Score my resume against the ${company} job description`,
       "Find my weak DSA topics from my LeetCode profile",
       "Make me a study plan until my placement date",
@@ -36,7 +36,7 @@
       "Which DBMS questions are asked most often?",
     ];
     list.append(el("div", { class: "welcome" },
-      el("h1", { class: "display", text: "How can I help you prepare?" }),
+      el("h1", { class: "display", text: "What do you want to prepare today?" }),
       el("p", { class: "lede", text: "Ask about a company, your resume, your coding profile, a study plan or a mock interview." }),
       el("div", { class: "suggestions" }, ideas.map((t) =>
         el("button", { class: "suggestion", type: "button", text: t, onclick: () => send(t) })))));
@@ -84,7 +84,7 @@
   }
 
   function toolChips(meta, tools) {
-    for (const t of tools || []) meta.append(el("span", { class: "chip", text: "⚙ " + t }));
+    for (const t of tools || []) meta.append(el("span", { class: "chip", translate: "no" }, el("span", { "aria-hidden": "true", text: "⚙" }), t));
   }
 
   /** Render a stored or finished message. */
@@ -95,8 +95,8 @@
     fill(r.bubble, m.content, m.citations);
     if (m.low_confidence) r.bubble.append(el("p", { class: "caption", text: "Not enough company data was found, so parts of this are general guidance." }));
     if (m.ics_path) r.bubble.append(el("div", { class: "row", style: "margin-top:.75rem" },
-      el("a", { class: "btn btn-sm", href: PP.planIcsUrl(uid), text: "Download calendar (.ics)" }),
-      el("a", { class: "btn btn-sm btn-plain", href: "plan.html", text: "Open plan" })));
+      el("a", { class: "btn btn-sm", href: PP.planIcsUrl(uid), text: "Download Calendar (.ics)" }),
+      el("a", { class: "btn btn-sm btn-plain", href: "plan.html", text: "Open Plan" })));
     if (m.interview_summary) {
       if (m.last_grade) r.bubble.prepend(el("div", { class: "inline-card", style: "margin:0 0 .75rem" }, Views.gradeCard(m.last_grade)));
       r.bubble.append(el("div", { class: "inline-card" }, Views.interviewReport(m.interview_summary)));
@@ -108,7 +108,7 @@
   // ---------- pauses ----------
   function planPause(payload) {
     const r = botRow("planner");
-    const review = el("button", { class: "btn btn-primary btn-sm", text: "Review plan" });
+    const review = el("button", { class: "btn btn-primary btn-sm", text: "Review Plan" });
     r.bubble.append(el("p", { style: "margin:0 0 .75rem", text: `Your plan is ready: ${payload.plan.length} sessions. Approve it to save it and get the calendar file.` }), review);
     const open = () => Views.planApprovalSheet(payload, review, (value) => {
       review.disabled = true; review.textContent = value.action === "approve" ? "Approved" : value.action === "edit" ? "Changes requested" : "Discarded";
@@ -127,20 +127,22 @@
       transcript.push({ role: "bot", agent: "interview", content: p.feedback || "" }); save();
     }
     const r = botRow("interview");
-    const answer = el("textarea", { class: "field", rows: 4, placeholder: "Type your answer as you would say it in the interview…" });
-    const submit = el("button", { class: "btn btn-primary", text: "Submit answer" });
-    const stop = el("button", { class: "btn btn-plain", text: "End interview" });
+    const qid = "q" + Date.now().toString(36);
+    const answer = el("textarea", { class: "field", rows: 4, name: "answer", autocomplete: "off", "aria-labelledby": qid,
+      placeholder: "Type your answer as you would say it in the interview…" });
+    const submit = el("button", { class: "btn btn-primary", text: "Submit Answer" });
+    const stop = el("button", { class: "btn btn-plain", text: "End Interview" });
     r.bubble.append(
       el("div", { class: "row" }, el("span", { class: "caption", text: `Question ${p.index} of ${p.total} · ${p.topic}${p.company ? " · " + p.company : ""}` }),
         el("span", { class: "spacer" }), el("div", { class: "progress-dots" }, Array.from({ length: p.total }, (_, i) => el("i", { class: i < p.index ? "on" : "" })))),
-      el("p", { class: "question-text", text: p.question }), answer,
+      el("p", { class: "question-text", id: qid, text: p.question }), answer,
       el("div", { class: "row row-end", style: "margin-top:.75rem" }, stop, submit));
     transcript.push({ role: "bot", agent: "interview", content: `**Question ${p.index}/${p.total}:** ${p.question}` }); save();
     const done = (value) => { answer.disabled = submit.disabled = stop.disabled = true; resume(value, value === "stop" ? "End the interview" : value); };
     submit.addEventListener("click", () => { if (answer.value.trim()) done(answer.value.trim()); else answer.focus(); });
-    stop.addEventListener("click", () => done("stop"));
+    UI.confirmTap(stop, "Tap Again to End", () => done("stop"));
     answer.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit.click(); });
-    setTimeout(() => answer.focus(), 100);
+    if (UI.canAutofocus()) setTimeout(() => answer.focus(), 100);
   }
 
   // ---------- running a turn ----------
@@ -175,7 +177,8 @@
         used = true;
         target.badge.className = "agent-badge"; target.badge.textContent = "Something went wrong";
         target.bubble.innerHTML = "";
-        target.bubble.append(el("div", { class: "banner banner-bad" }, el("span", { text: "!" }), el("span", { text: d.message })));
+        target.bubble.append(el("div", { class: "banner banner-bad" }, el("span", { "aria-hidden": "true", text: "!" }),
+          el("span", { text: `${d.message} Try sending it again; if it keeps failing, check the API terminal for details.` })));
       },
       final: () => { if (!used) current.row.remove(); },
     };
@@ -183,13 +186,14 @@
 
   async function run(call) {
     busy = true; sendBtn.disabled = true;
-    try { await call(handlers()); } catch (e) { toast("Could not reach the server: " + e.message, "bad"); }
-    busy = false; sendBtn.disabled = !input.value.trim();
-    input.focus();
+    try { await call(handlers()); } catch (e) { toast(`Could not reach the server (${e.message}). Start it with “make api” and try again.`, "bad"); }
+    busy = false; sendBtn.disabled = false;
+    if (UI.canAutofocus()) input.focus();
   }
 
   function send(text) {
-    if (busy || !text.trim()) return;
+    if (busy) return;
+    if (!text.trim()) { input.focus(); return; }
     userBubble(text.trim());
     input.value = ""; autosize();
     run((h) => PP.chat(uid, text.trim(), h, threadId()));
@@ -201,7 +205,7 @@
   }
 
   // ---------- composer ----------
-  function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; sendBtn.disabled = busy || !input.value.trim(); }
+  function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; }
   input.addEventListener("input", autosize);
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } });
   form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
@@ -216,4 +220,5 @@
   load();
   if (q) { history.replaceState(null, "", "chat.html"); send(q); }
   autosize();
+  UI.guardUnsaved(() => !!input.value.trim() || !!document.querySelector(".msg-bot textarea:not(:disabled)")?.value.trim());
 })();

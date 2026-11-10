@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mock interview · PlacementPilot</title>
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="page page-narrow">
+  <main id="main" tabindex="-1" class="page page-narrow">
     <div class="page-head">
       <p class="eyebrow">Mock interview</p>
       <h1 class="display">Practise with questions your company really asks.</h1>
@@ -15,18 +17,18 @@
     </div>
 
     <section id="setup" class="card form">
-      <label class="lbl">Company <input class="field" id="company" list="companies" placeholder="TCS"></label>
+      <label class="lbl">Company <input class="field" id="company" name="company" list="companies" autocomplete="off" placeholder="e.g. TCS…"></label>
       <datalist id="companies"></datalist>
-      <div class="lbl">Round
-        <div class="seg" id="round" data-value="technical">
+      <div class="lbl" id="round-label">Round
+        <div class="seg" id="round" data-value="technical" aria-labelledby="round-label">
           <button data-value="technical">Technical</button><button data-value="hr">HR</button>
           <button data-value="coding">Coding</button><button data-value="managerial">Managerial</button>
         </div>
       </div>
-      <div class="lbl">Questions
-        <div class="seg" id="count" data-value="3"><button data-value="3">3</button><button data-value="5">5</button><button data-value="7">7</button></div>
+      <div class="lbl" id="count-label">Questions
+        <div class="seg" id="count" data-value="3" aria-labelledby="count-label"><button data-value="3">3</button><button data-value="5">5</button><button data-value="7">7</button></div>
       </div>
-      <div class="row row-end"><button class="btn btn-primary btn-lg" id="start" type="button">Start interview</button></div>
+      <div class="row row-end"><button class="btn btn-primary btn-lg" id="start" type="button">Start Interview</button></div>
     </section>
 
     <section id="session" class="hidden stack">
@@ -34,17 +36,17 @@
       <div class="card" id="ask">
         <div class="row"><span class="caption" id="q-meta"></span><span class="spacer"></span><div class="progress-dots" id="dots"></div></div>
         <p class="question-text" id="q-text"></p>
-        <textarea class="field" id="answer" rows="6" placeholder="Answer as you would out loud. Ctrl + Enter to submit."></textarea>
+        <textarea class="field" id="answer" name="answer" autocomplete="off" rows="6" aria-labelledby="q-text" placeholder="Answer as you would out loud. Ctrl&nbsp;+&nbsp;Enter submits…"></textarea>
         <div class="row" style="margin-top:.75rem">
           <span class="small muted" id="status" aria-live="polite"></span><span class="spacer"></span>
-          <button class="btn btn-plain" id="stop" type="button">End interview</button>
-          <button class="btn btn-primary" id="submit" type="button">Submit answer</button>
+          <button class="btn btn-plain" id="stop" type="button">End Interview</button>
+          <button class="btn btn-primary" id="submit" type="button">Submit Answer</button>
         </div>
       </div>
     </section>
 
     <section class="card" style="margin-top:2rem">
-      <div class="card-head"><h2>Past sessions</h2></div>
+      <div class="card-head"><h2>Past Sessions</h2></div>
       <div id="history"></div>
     </section>
   </main>

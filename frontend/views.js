@@ -26,7 +26,8 @@ const Views = (() => {
       for (const t of tasks) {
         const check = checkable ? el("input", { type: "checkbox", class: "check", "aria-label": `Done: ${t.title}` }) : el("span");
         if (checkable) check.checked = !!t.done;
-        const row = el("div", { class: "task" + (t.done ? " done" : "") }, check,
+        // With a checkbox the whole row is its label, so the tap target is the full row.
+        const row = el(checkable ? "label" : "div", { class: "task" + (t.done ? " done" : "") }, check,
           el("span", { class: "task-time" }, String(t.start_time).slice(0, 5), el("span", { class: "caption", text: `${t.duration_min} min` })),
           el("div", {}, el("div", { class: "task-title", text: t.title }),
             t.details ? el("div", { class: "task-details", text: t.details }) : null,
@@ -71,23 +72,23 @@ const Views = (() => {
     const body = el("div", {}, planSummary(payload.summary, plan));
     if ((payload.missing_reports || []).length) {
       body.append(el("div", { class: "banner banner-warn", style: "margin-bottom:1rem" },
-        el("span", { text: "ⓘ" }),
+        el("span", { "aria-hidden": "true", text: "ⓘ" }),
         el("span", { text: `Made without your ${joinNames(payload.missing_reports.map((r) => REPORT_NAMES[r] || r))} report${payload.missing_reports.length > 1 ? "s" : ""}. Run ${payload.missing_reports.length > 1 ? "those" : "it"} first for a sharper plan.` })));
     }
     body.append(planDays(plan, { limitDays: 14 }));
-    const editBox = el("textarea", { class: "field", placeholder: "e.g. More DP, no sessions on Sunday, start at 7 pm", rows: 3 });
+    const editBox = el("textarea", { class: "field", name: "changes", autocomplete: "off", placeholder: "e.g. More DP, no sessions on Sunday, start at 7\u00a0pm…", rows: 3 });
     const editArea = el("div", { class: "hidden", style: "margin-top:1rem" },
       el("label", { class: "lbl" }, "What should change?", editBox));
     body.append(editArea);
 
-    const approve = el("button", { class: "btn btn-primary", text: "Approve plan" });
-    const edit = el("button", { class: "btn", text: "Ask for changes" });
+    const approve = el("button", { class: "btn btn-primary", text: "Approve Plan" });
+    const edit = el("button", { class: "btn", text: "Ask for Changes" });
     const reject = el("button", { class: "btn btn-danger", text: "Discard" });
-    const close = UI.openSheet({ title: "Review your study plan", body, actions: [reject, UI.el("span", { class: "spacer" }), edit, approve], origin });
+    const close = UI.openSheet({ title: "Review Your Study Plan", body, actions: [reject, UI.el("span", { class: "spacer" }), edit, approve], origin });
     approve.addEventListener("click", () => { close(); decide({ action: "approve" }); });
-    reject.addEventListener("click", () => { close(); decide({ action: "reject" }); });
+    UI.confirmTap(reject, "Tap Again to Discard", () => { close(); decide({ action: "reject" }); });
     edit.addEventListener("click", () => {
-      if (editArea.classList.contains("hidden")) { editArea.classList.remove("hidden"); editBox.focus(); edit.textContent = "Send changes"; return; }
+      if (editArea.classList.contains("hidden")) { editArea.classList.remove("hidden"); editBox.focus(); edit.textContent = "Send Changes"; return; }
       if (!editBox.value.trim()) { editBox.focus(); return; }
       close(); decide({ action: "edit", instructions: editBox.value.trim() });
     });
@@ -107,13 +108,13 @@ const Views = (() => {
       ? el("div", { style: "margin-top:.5rem" }, el("h3", { class: "small", text: title }),
         el("ul", { class: "small", style: "margin:.25rem 0 0;padding-left:1.1rem" }, items.map((i) => el("li", { text: i }))))
       : null;
-    box.append(...[list("What went well", grade.strengths), list("What to improve", grade.improvements)].filter(Boolean));
+    box.append(...[list("What Went Well", grade.strengths), list("What to Improve", grade.improvements)].filter(Boolean));
     if (grade.model_answer) {
-      box.append(el("details", { class: "sources" }, el("summary", { text: "Model answer" }),
+      box.append(el("details", { class: "sources" }, el("summary", { text: "Model Answer" }),
         el("div", { class: "md small", style: "margin-top:.5rem", html: md(grade.model_answer) })));
     }
     if (grade.reasoning) {
-      box.append(el("details", { class: "sources" }, el("summary", { text: "How it was graded" }),
+      box.append(el("details", { class: "sources" }, el("summary", { text: "How It Was Graded" }),
         el("p", { class: "small muted", style: "margin:.5rem 0 0", text: grade.reasoning })));
     }
     return box;
@@ -133,13 +134,13 @@ const Views = (() => {
     const bars = el("div");
     UI.barList(bars, Object.entries(summary.topic_averages || {}).map(([t, v]) => ({
       label: t, value: v / 5, text: `${v}/5`, tone: v >= 4 ? "good" : v >= 3 ? "warn" : "bad" })));
-    box.append(head, el("h3", { class: "small", text: "By topic", style: "margin-bottom:.25rem" }), bars);
+    box.append(head, el("h3", { class: "small", text: "By Topic", style: "margin-bottom:.25rem" }), bars);
     const chips = (title, items, tone) => items && items.length
       ? el("div", { style: "margin-top:.75rem" }, el("h3", { class: "small", text: title, style: "margin-bottom:.375rem" }),
         el("div", { class: "chips" }, items.map((i) => el("span", { class: "chip " + tone, text: i })))) : null;
     box.append(...[chips("Strong", summary.strengths, "chip-good"), chips("Revise", summary.revise, "chip-bad")].filter(Boolean));
     if ((summary.improvements || []).length) {
-      box.append(el("h3", { class: "small", text: "Top fixes", style: "margin-top:.75rem" }),
+      box.append(el("h3", { class: "small", text: "Top Fixes", style: "margin-top:.75rem" }),
         el("ul", { class: "small", style: "margin:.25rem 0 0;padding-left:1.1rem" }, summary.improvements.map((i) => el("li", { text: i }))));
     }
     return box;

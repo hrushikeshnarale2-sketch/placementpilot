@@ -31,9 +31,9 @@
       stat(last(ints, "avg") != null ? `${last(ints, "avg")}/5` : "–", "last interview", `${ints.length} graded session${ints.length === 1 ? "" : "s"}`));
 
     UI.lineChart($("#ats-chart"), ats.map((a) => ({ x: UI.fmtDate(a.date), y: a.score })), { min: 0, max: 100, label: "ATS score over time" });
-    table($("#ats-table"), ["Date", "Score"], ats.map((a) => [new Date(a.date).toLocaleString(), String(a.score)]));
+    table($("#ats-table"), ["Date", "Score"], ats.map((a) => [UI.fmtDateTime(a.date), String(a.score)]));
     UI.lineChart($("#int-chart"), ints.map((i) => ({ x: UI.fmtDate(i.date), y: i.avg, note: i.company })), { min: 0, max: 5, ticks: [0, 1, 2, 3, 4, 5], label: "Interview average over time" });
-    table($("#int-table"), ["Date", "Company", "Average"], ints.map((i) => [new Date(i.date).toLocaleString(), i.company, `${i.avg}/5`]));
+    table($("#int-table"), ["Date", "Company", "Average"], ints.map((i) => [UI.fmtDateTime(i.date), i.company, `${i.avg}/5`]));
 
     const weak = p.weak_topics || [];
     const top = Math.max(...weak.map((w) => w.weakness), 0.01);
@@ -46,5 +46,5 @@
       $("#weak").append(el("div", { class: "stack", style: "margin-top:1rem" }, weak.map((w) =>
         el("div", { class: "small" }, el("strong", { text: w.topic + ": " }), el("span", { class: "muted", text: `${w.reason} You have solved ${w.solved}.` })))));
     }
-  }).catch((e) => { $("#stats").append(el("div", { class: "banner banner-bad", text: "Could not load progress: " + e.message })); });
+  }).catch((e) => { $("#stats").append(el("div", { class: "banner banner-bad", text: `Could not load progress (${e.message}). Check that the API is running, then reload.` })); });
 })();
