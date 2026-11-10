@@ -55,3 +55,9 @@ def test_low_confidence_when_rerank_score_below_threshold(retriever, monkeypatch
     monkeypatch.setattr(rr, "rerank_scores", lambda q, passages: [0.01] * len(passages))
     res = retriever.search("graphs", {"company": "Globex"}, k=2)
     assert res.low_confidence and res.chunks[0].rerank_score == 0.01
+
+
+def test_wrong_topic_without_company_still_answers(retriever):
+    # A topic the rewriter guessed but no chunk has: relax it instead of returning nothing.
+    res = retriever.search("reverse a linked list", {"topic": "segment tree", "doc_type": "experience"}, k=3)
+    assert res.chunks and res.fallback_used and not res.low_confidence

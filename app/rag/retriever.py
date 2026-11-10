@@ -9,8 +9,8 @@ Modes (for the ablation study in eval/):
 - "hybrid_rerank":  hybrid, then rerank the fused top-20 with the cross-encoder (default)
 
 Filters: company, round, doc_type (exact match) and topic (must be in the chunk's tags).
-If a company filter finds nothing we retry without round/topic, then without company,
-and set `fallback_used` so the answer can say the data is not company-specific.
+If the filters find nothing we retry without round/topic, then without doc_type, then without company,
+and set `fallback_used`; losing the company also sets `low_confidence` so the answer says it is general.
 """
 
 import re
@@ -178,12 +178,17 @@ class HybridRetriever:
     def search(self, query: str, filters: dict | None = None, k: int = 5, mode: Mode = "hybrid_rerank") -> SearchResult:
         """Retrieve the k best chunks, applying the fallback cascade if a company filter finds nothing."""
         wanted = clean_filters(filters)
+        # Relax the narrowest filters first: 1) drop round/topic, 2) drop doc_type, 3) drop the company.
+        # A wrong guess by the query rewriter (e.g. a topic tag no chunk has) then costs precision, not the answer.
+        relaxed = [
+            {key: v for key, v in wanted.items() if key in ("company", "doc_type")},
+            {key: v for key, v in wanted.items() if key == "company"},
+            {},
+        ]
         attempts = [wanted]
-        if "company" in wanted:
-            # 1) drop round/topic but keep the company, 2) drop the company too.
-            keep_company = {key: v for key, v in wanted.items() if key in ("company", "doc_type")}
-            no_company = {key: v for key, v in wanted.items() if key == "doc_type"}
-            attempts += [f for f in (keep_company, no_company) if f != wanted]
+        for f in relaxed:
+            if f not in attempts:
+                attempts.append(f)
 
         for i, used in enumerate(attempts):
             chunks = self._search_once(query, used, k, mode)

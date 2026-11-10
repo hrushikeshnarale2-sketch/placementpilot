@@ -95,9 +95,14 @@ def format_context(chunks: list[RetrievedChunk]) -> str:
     return "\n\n".join(blocks)
 
 
+def cited_numbers(answer: str) -> set[int]:
+    """Source numbers the answer cites: [2], [1][3] and the occasional [1, 3] all count."""
+    return {int(n) for group in re.findall(r"\[(\d+(?:\s*,\s*\d+)*)\]", answer) for n in group.split(",")}
+
+
 def build_citations(chunks: list[RetrievedChunk], answer: str) -> list[dict]:
     """Citations for the [n] markers actually used in the answer (all chunks if none are used)."""
-    used = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
+    used = cited_numbers(answer)
     out = []
     for n, c in enumerate(chunks, start=1):
         if not used or n in used:

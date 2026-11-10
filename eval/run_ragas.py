@@ -20,14 +20,15 @@ Results: eval/results/ragas.json. Groq's free tier is rate limited, so RAGAS run
 
 import argparse
 import math
-import re
+import sys
 import time
+import types
 
 from common import load_jsonl, save_result, source_hit
 from langchain_core.embeddings import Embeddings
 
 from app.core.logging import get_logger
-from app.rag.chains import NOT_ENOUGH_DATA, answer_with_citations
+from app.rag.chains import NOT_ENOUGH_DATA, answer_with_citations, cited_numbers
 
 log = get_logger("eval.ragas")
 RAGAS_METRICS = ["faithfulness", "answer_relevancy", "context_precision", "context_recall"]
@@ -53,7 +54,7 @@ def run_pipeline(item: dict) -> dict:
     out = answer_with_citations(item["question"])
     seconds = time.perf_counter() - start
     contexts = out.get("contexts", [])
-    cited = {int(n) for n in re.findall(r"\[(\d+)\]", out["answer"])}
+    cited = cited_numbers(out["answer"])
     expected = item["expected_sources"]
     return {
         "id": item["id"], "category": item["category"], "question": item["question"],
@@ -63,11 +64,36 @@ def run_pipeline(item: dict) -> dict:
         "citation_valid": (bool(cited) and all(1 <= n <= len(contexts) for n in cited)) if expected else None,
         "abstained": (NOT_ENOUGH_DATA.lower()[:30] in out["answer"].lower() or not contexts) if not expected else None,
         "error": out.get("error"),
+        # Why a question missed: the filters the rewriter chose and the ones retrieval ended up using.
+        "rewrite": out.get("rewrite"), "filters_used": out.get("filters_used"),
+        "sources": [c["path"] for c in contexts],
     }
+
+
+def patch_langchain_community() -> None:
+    """ragas 0.4 imports `langchain_community.chat_models.vertexai`, which newer langchain-community
+    releases removed. ragas only uses the class in an isinstance() check, so an empty stand-in is enough."""
+    for module, name in [("langchain_community.chat_models.vertexai", "ChatVertexAI"),
+                         ("langchain_community.llms.vertexai", "VertexAI")]:
+        try:
+            __import__(module)
+        except ImportError:
+            stub = types.ModuleType(module)
+            setattr(stub, name, type(name, (), {}))
+            sys.modules[module] = stub
+    try:
+        from langchain_community import llms
+
+        llms.VertexAI  # noqa: B018 - lazy attribute; raises if the module behind it is gone
+    except Exception:  # noqa: BLE001
+        import langchain_community.llms as llms_module
+
+        llms_module.VertexAI = sys.modules["langchain_community.llms.vertexai"].VertexAI
 
 
 def ragas_scores(rows: list[dict]) -> list[dict]:
     """Score answerable rows with RAGAS; returns one dict of metric -> value per row."""
+    patch_langchain_community()
     from ragas import EvaluationDataset, RunConfig, SingleTurnSample, evaluate
     from ragas.metrics import Faithfulness, LLMContextPrecisionWithReference, LLMContextRecall, ResponseRelevancy
 
@@ -113,7 +139,8 @@ def main() -> None:
         row = run_pipeline(item)
         rows.append(row)
         print(f"{row['id']:<20} {row['seconds']:>5}s  source_hit={row['source_hit']}  cited_ok={row['citation_valid']}"
-              + (f"  abstained={row['abstained']}" if row["abstained"] is not None else ""))
+              + (f"  abstained={row['abstained']}" if row["abstained"] is not None else "")
+              + (f"  filters={row['filters_used']}" if row["source_hit"] is False else ""))
 
     answerable = [r for r in rows if r["source_hit"] is not None and not r["error"]]
     if not args.no_ragas and answerable:
