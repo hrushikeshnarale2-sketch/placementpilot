@@ -29,6 +29,22 @@ def _model_name(settings: Settings, purpose: Purpose) -> str:
     }[purpose]
 
 
+def _groq_class():
+    """ChatGroq whose structured output uses Groq's JSON-schema mode by default.
+
+    The default ("function_calling") forces a tool call, and gpt-oss models sometimes answer with
+    plain JSON text instead, which Groq rejects with `tool_use_failed`. JSON-schema mode
+    constrains the reply itself, so it works reliably on these models.
+    """
+    from langchain_groq import ChatGroq
+
+    class StructuredChatGroq(ChatGroq):
+        def with_structured_output(self, schema=None, *, method="json_schema", **kwargs):
+            return super().with_structured_output(schema, method=method, **kwargs)
+
+    return StructuredChatGroq
+
+
 def get_llm(purpose: Purpose = "agent", temperature: float | None = None) -> BaseChatModel:
     """Build a chat model for `purpose` using the provider set in `LLM_PROVIDER`.
 
@@ -42,9 +58,7 @@ def get_llm(purpose: Purpose = "agent", temperature: float | None = None) -> Bas
     if settings.llm_provider == "groq":
         if not settings.groq_api_key:
             raise RuntimeError("GROQ_API_KEY is not set. Add it to .env (free key: console.groq.com).")
-        from langchain_groq import ChatGroq
-
-        return ChatGroq(model=model, temperature=temp, api_key=settings.groq_api_key,
+        return _groq_class()(model=model, temperature=temp, api_key=settings.groq_api_key,
                         timeout=30, max_retries=2)
 
     if settings.llm_provider == "gemini":
