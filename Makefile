@@ -29,7 +29,7 @@ api:
 	$(PY) -m uvicorn app.api.main:app --reload --port 8000
 
 ui:
-	$(PY) -m streamlit run frontend/Home.py
+	$(PY) -m http.server 8501 --directory frontend
 
 test:
 	$(PY) -m pytest -q

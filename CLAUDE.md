@@ -2,6 +2,7 @@
 
 > Parts A + B of PLACEMENTPILOT_MASTER_PROMPT.md. Project adjustments (solo build, 2-week deadline):
 > - Solo project (no team). LLM providers: Groq (default), Gemini (fallback), Ollama (local, free).
+> - Frontend: our own HTML + CSS + vanilla JS in `frontend/` (NOT Streamlit), served by FastAPI as static files, talking to the API with fetch + SSE. This overrides A6/A7/A14 and Phase 9.
 > - Scope cuts for first pass: Google Calendar off (ICS only), Codeforces optional, LangSmith optional, eval reduced to ~20 RAG questions.
 
 # PART A — MASTER CONTEXT
@@ -100,7 +101,7 @@ Use the latest stable versions. **Before writing code that touches a library API
 | Reranker | `sentence_transformers.CrossEncoder("BAAI/bge-reranker-base")` | called directly |
 | Parsing | `pymupdf` (PDF), `python-docx` (DOCX) | |
 | Backend | FastAPI + Uvicorn, SSE streaming | |
-| Frontend | Streamlit (multipage) | optional later: React |
+| Frontend | Own HTML + CSS + vanilla JS (static, served by FastAPI) | no Streamlit |
 | DB | SQLite + SQLAlchemy 2.x | Postgres-ready via `DATABASE_URL` |
 | Checkpointer | `langgraph-checkpoint-sqlite` (`SqliteSaver`) | `thread_id = user_id` (+ session suffix for interviews) |
 | Calendar | `ics` library; Google Calendar API (`google-api-python-client`, `google-auth-oauthlib`) | Calendar optional/behind a flag |
@@ -114,7 +115,7 @@ Use the latest stable versions. **Before writing code that touches a library API
 ## A7. Architecture
 
 ```
-Streamlit UI  ⇄  FastAPI (/chat SSE, /upload, /resume, /approve, /profile, /progress, /plan.ics)
+HTML/CSS/JS UI  ⇄  FastAPI (/chat SSE, /upload, /resume, /approve, /profile, /progress, /plan.ics)
                        │
                        ▼
             LangGraph StateGraph (SqliteSaver checkpointer)
@@ -322,7 +323,7 @@ class Route(BaseModel):
 
 ## A14. Frontend (`frontend/`)
 
-Streamlit multipage app:
+Static multipage site (HTML + CSS + JS, no framework):
 - **Home / Onboarding** — profile form.
 - **Chat** — main chat with streaming; shows an "agent badge" (which agent is working) and tool-call status chips; renders citations as expandable sources; renders interrupt payloads as UI (plan preview table + Approve / Edit / Reject buttons; interview question + answer box).
 - **Resume** — upload, choose company/role or paste JD, show score gauge, breakdown bars, missing keywords, before/after bullets.
