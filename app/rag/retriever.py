@@ -9,8 +9,8 @@ Modes (for the ablation study in eval/):
 - "hybrid_rerank":  hybrid, then rerank the fused top-20 with the cross-encoder (default)
 
 Filters: company, round, doc_type (exact match) and topic (must be in the chunk's tags).
-If the filters find nothing we retry without round/topic, then without doc_type, then without company,
-and set `fallback_used`; losing the company also sets `low_confidence` so the answer says it is general.
+If the filters find nothing we retry without round/topic, then without company (and, for the chat's guessed
+filters, without doc_type), and set `fallback_used`; losing the company also sets `low_confidence`.
 """
 
 import re
@@ -175,16 +175,19 @@ class HybridRetriever:
                 candidates.sort(key=lambda c: -(c.rerank_score or 0.0))
         return candidates[:k]
 
-    def search(self, query: str, filters: dict | None = None, k: int = 5, mode: Mode = "hybrid_rerank") -> SearchResult:
+    def search(self, query: str, filters: dict | None = None, k: int = 5, mode: Mode = "hybrid_rerank",
+               relax_doc_type: bool = False) -> SearchResult:
         """Retrieve the k best chunks, applying the fallback cascade if a company filter finds nothing."""
         wanted = clean_filters(filters)
-        # Relax the narrowest filters first: 1) drop round/topic, 2) drop doc_type, 3) drop the company.
-        # A wrong guess by the query rewriter (e.g. a topic tag no chunk has) then costs precision, not the answer.
+        # Relax the narrowest filters first: 1) drop round/topic, 2) drop the company (doc_type kept).
+        # With relax_doc_type (the chat's guessed filters) we then also drop doc_type, so a wrong guess by the
+        # query rewriter costs precision rather than the whole answer. Tools that need one doc type keep it.
         relaxed = [
             {key: v for key, v in wanted.items() if key in ("company", "doc_type")},
-            {key: v for key, v in wanted.items() if key == "company"},
-            {},
+            {key: v for key, v in wanted.items() if key == "doc_type"},
         ]
+        if relax_doc_type:
+            relaxed += [{key: v for key, v in wanted.items() if key == "company"}, {}]
         attempts = [wanted]
         for f in relaxed:
             if f not in attempts:

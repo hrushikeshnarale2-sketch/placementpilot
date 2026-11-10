@@ -116,7 +116,7 @@ def answer_with_citations(question: str, history=None, target_companies: list[st
     """Rewrite -> retrieve -> answer with [n] citations. Never raises; errors become a message."""
     retriever = retriever or get_retriever()
     rewrite = rewrite_query(question, history, target_companies, retriever)
-    result: SearchResult = retriever.search(rewrite.query, rewrite.filters(), k=k)
+    result: SearchResult = retriever.search(rewrite.query, rewrite.filters(), k=k, relax_doc_type=True)
     chunks = [] if result.low_confidence else result.chunks
     context = format_context(chunks) if chunks else "(no relevant context found)"
     try:

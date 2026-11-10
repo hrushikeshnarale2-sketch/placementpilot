@@ -59,5 +59,5 @@ def test_low_confidence_when_rerank_score_below_threshold(retriever, monkeypatch
 
 def test_wrong_topic_without_company_still_answers(retriever):
     # A topic the rewriter guessed but no chunk has: relax it instead of returning nothing.
-    res = retriever.search("reverse a linked list", {"topic": "segment tree", "doc_type": "experience"}, k=3)
+    res = retriever.search("reverse a linked list", {"topic": "segment tree", "doc_type": "hr"}, k=3, relax_doc_type=True)
     assert res.chunks and res.fallback_used and not res.low_confidence
