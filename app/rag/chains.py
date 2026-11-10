@@ -117,7 +117,9 @@ def answer_with_citations(question: str, history=None, target_companies: list[st
     try:
         from app.core.llm import get_llm
 
-        answer = get_llm("agent").invoke(render_prompt("rag_answer", context=context, question=question)).content
+        # The "stream" tag lets the API forward this call's tokens to the browser as they arrive.
+        answer = get_llm("agent").invoke(render_prompt("rag_answer", context=context, question=question),
+                                         config={"tags": ["stream"]}).content
     except Exception as exc:  # noqa: BLE001
         log.error("Answer generation failed: %s", exc)
         return {"answer": f"{NOT_ENOUGH_DATA} (The language model is unavailable: {exc})", "citations": [],

@@ -66,9 +66,19 @@ def parse_request(text: str, profile: dict, known: list[str]) -> dict:
     return {"company": company or (targets[0] if targets else "General"), "round": round_, "mode": mode, "n": n}
 
 
+QUESTION_START = re.compile(r"^(what|why|how|when|which|explain|write|implement|design|difference|find|tell|describe|"
+                            r"given|reverse|check|can|is|are|does|define|compare|print|count|detect|sort)\b", re.I)
+
+
+def looks_like_question(text: str) -> bool:
+    """Real questions ("Explain...", "...?") rather than notes such as "Projects and internships"."""
+    return text.rstrip().endswith("?") or bool(QUESTION_START.match(text.strip()))
+
+
 def pick_questions(items: list[dict], n: int) -> list[dict]:
-    """Interview-sized, de-duplicated questions, spreading across topics first."""
+    """Interview-sized, de-duplicated questions, spreading across topics first; real questions before notes."""
     seen, by_topic = set(), defaultdict(list)
+    items = sorted(items, key=lambda q: not looks_like_question(q["question"]))  # stable: keeps retrieval order
     for q in items:
         text = q["question"].strip()
         key = re.sub(r"\W+", " ", text.lower())[:80]
