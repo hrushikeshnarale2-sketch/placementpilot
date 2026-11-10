@@ -21,10 +21,10 @@ class Settings(BaseSettings):
 
     # LLM
     llm_provider: Literal["groq", "gemini", "ollama"] = "groq"
-    llm_model: str = "llama-3.3-70b-versatile"
-    llm_model_router: str = "llama-3.1-8b-instant"
-    llm_model_judge: str = "llama-3.3-70b-versatile"
-    llm_model_cheap: str = "llama-3.1-8b-instant"
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_model_router: str = "openai/gpt-oss-20b"
+    llm_model_judge: str = "openai/gpt-oss-120b"
+    llm_model_cheap: str = "openai/gpt-oss-20b"
     groq_api_key: str | None = None
     google_api_key: str | None = None
     ollama_base_url: str = "http://localhost:11434"

@@ -92,7 +92,7 @@ Use the latest stable versions. **Before writing code that touches a library API
 | Layer | Choice | Notes |
 | --- | --- | --- |
 | Language | Python 3.11+ | type hints everywhere |
-| LLM | Groq via `langchain-groq` (default), Gemini via `langchain-google-genai` (fallback) | model names from `.env`, e.g. `LLM_MODEL=llama-3.3-70b-versatile`; verify available models on the provider's site |
+| LLM | Groq via `langchain-groq` (default), Gemini via `langchain-google-genai` (fallback) | model names from `.env`, e.g. `LLM_MODEL=openai/gpt-oss-120b`; verify available models on the provider's site |
 | Orchestration | `langgraph` (StateGraph, checkpointer, `interrupt`, `Command`) + `langchain` / `langchain-core` (tools, prompts, messages) | use `create_agent` from `langchain.agents` (v1) or LangGraph's prebuilt ReAct agent, whichever current docs recommend |
 | Embeddings | `sentence-transformers` with `BAAI/bge-small-en-v1.5` | local, free; normalise embeddings |
 | Vector store | ChromaDB (`langchain-chroma`), persisted to `data/chroma/` | metadata filters |
