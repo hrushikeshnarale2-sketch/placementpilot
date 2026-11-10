@@ -12,6 +12,7 @@
 Resume value for the interrupt: the answer text (or {"answer": "..."}). "stop" ends the session early.
 """
 
+import random
 import re
 from collections import defaultdict
 
@@ -40,6 +41,10 @@ ROUND_WORDS: list[tuple[str, str]] = [
     (r"\b(oa|online assessment|online test)\b", "oa"), (r"\bcoding\b|\bdsa\b", "coding"),
     (r"aptitude", "aptitude"), (r"technical|tech\b", "technical"),
 ]
+# Stored rounds that count as the round the student picked. The retriever drops the round filter when it
+# finds nothing, so without this check a coding session could get HR or aptitude questions.
+ROUND_MATCH = {"technical": {"technical"}, "coding": {"coding"}, "hr": {"hr", "communication"},
+               "managerial": {"managerial"}, "oa": {"oa"}, "aptitude": {"aptitude"}}
 # Used only when the knowledge base and the LLM both fail, so a session can still run.
 FALLBACK_QUESTIONS = {
     "hr": [("Tell me about yourself.", "hr"), ("Why do you want to join us?", "hr"),
@@ -50,6 +55,18 @@ FALLBACK_QUESTIONS = {
                   ("Explain normalisation and why we need it.", "dbms"),
                   ("How would you detect a cycle in a linked list? Give the complexity.", "linked list"),
                   ("What happens when you type a URL in the browser?", "cn")],
+    "coding": [("Find the length of the longest substring without repeating characters. Explain your approach "
+                "and its complexity.", "sliding window"),
+               ("Given an array, return the indices of two numbers that add up to a target. Can you do it in O(n)?",
+                "hashing"),
+               ("How would you detect a cycle in a linked list? Give the complexity.", "linked list"),
+               ("Find the k-th largest element in an array. Compare a heap with quickselect.", "heaps"),
+               ("Count the number of islands in a grid of 0s and 1s. Which traversal would you use?", "graphs")],
+    "managerial": [("Tell me about a project where the plan changed midway. What did you do?", "adaptability"),
+                   ("How do you prioritise when two deadlines clash?", "prioritisation"),
+                   ("Describe a disagreement with a teammate and how it was resolved.", "teamwork"),
+                   ("What would you do in your first 30 days in this team?", "ownership"),
+                   ("Tell me about a mistake you made and what you learned from it.", "self-awareness")],
     "data": [("Write a SQL query to find the second highest salary in an employees table.", "sql"),
              ("What is the difference between INNER JOIN and LEFT JOIN? When would you use each?", "sql"),
              ("Mean or median: which would you report for skewed data like order values, and why?", "statistics"),
@@ -81,9 +98,18 @@ QUESTION_START = re.compile(r"^(what|why|how|when|which|explain|write|implement|
 ROUND_NOTE = re.compile(r"^(about |around |~)?[\d.]+\s*([–-]\s*[\d.]+\s*)?(minutes?|mins?|hours?|hrs?)\b", re.I)
 
 
+# "Two medium LeetCode-style problems": says what kind of question came, not which one.
+VAGUE_LEVEL = re.compile(r"\b(easy|medium|hard|leetcode|coding contest)\b", re.I)
+VAGUE_NOUN = re.compile(r"\bproblems?\b", re.I)
+VAGUE_SUMMARY = re.compile(r"^(mixed|general|basic|some|a few|standard|common|usual)\b.*\bquestions?\b", re.I)
+PUZZLE_TAGS = {"puzzles", "math", "aptitude"}
+
+
 def is_round_note(text: str) -> bool:
-    """A summary of a round ("About 30 minutes: SQL joins, Pandas, ...") rather than a question to ask."""
-    return bool(ROUND_NOTE.match(text.strip()))
+    """A summary of a round ("About 30 minutes: SQL joins, ...", "Two medium problems") rather than a question."""
+    text = text.strip()
+    vague = bool(VAGUE_LEVEL.search(text) and VAGUE_NOUN.search(text)) and not text.endswith("?")
+    return bool(ROUND_NOTE.match(text)) or vague or bool(VAGUE_SUMMARY.match(text))
 
 
 def looks_like_question(text: str) -> bool:
@@ -138,7 +164,8 @@ def generate_questions(setup: dict, have: list[dict], count: int, llm=None, note
     except Exception as exc:  # noqa: BLE001
         log.warning("Question generation failed (%s); using the fallback pool.", exc)
     family = role_family(setup.get("role"))
-    pool = FALLBACK_QUESTIONS["hr" if setup["mode"] == "hr" else "data" if family == "data" else "technical"]
+    pool = FALLBACK_QUESTIONS["hr" if setup["mode"] == "hr" else "data" if family == "data" and setup["round"] != "managerial"
+                              else setup["round"] if setup["round"] in ("coding", "managerial") else "technical"]
     asked = {q["question"] for q in have + out}
     for text, topic in pool:
         if len(out) >= count:
@@ -148,17 +175,26 @@ def generate_questions(setup: dict, have: list[dict], count: int, llm=None, note
     return out[:count]
 
 
+def in_round(items: list[dict], round_: str) -> list[dict]:
+    """Only the items asked in the round the student picked."""
+    allowed = ROUND_MATCH.get(round_, {round_})
+    return [q for q in items if q.get("round") in allowed]
+
+
 def role_questions(role: str, round_: str, skip_company: str, limit: int = 40) -> list[dict]:
-    """Questions other companies asked for the same kind of role (e.g. Data Analyst), best round match first.
+    """Questions other companies asked in the same round for the same kind of role (e.g. Data Analyst).
 
     Used when the target company's experiences are for a different role. Filtering on the stored role
     metadata is exact, which a similarity search over "data analyst" would not guarantee.
     """
     chunks = [c for c in get_retriever().chunks
-              if c.metadata.get("doc_type") == "experience" and c.metadata.get("round") != "overview"
+              if c.metadata.get("doc_type") == "experience" and c.metadata.get("round") in ROUND_MATCH.get(round_, {round_})
               and c.metadata.get("company") != skip_company and role_family(c.metadata.get("role")) == role_family(role)]
-    chunks.sort(key=lambda c: c.metadata.get("round") != round_)  # stable: same round first
-    items = [q for c in chunks for q in split_questions(c)][:limit]
+    random.shuffle(chunks)  # a different mix each session, instead of the same first files every time
+    items = [q for c in chunks for q in split_questions(c)
+             # "Why TCS?" makes no sense in a CRED interview, and puzzles are company-specific habits
+             if q["company"].lower() not in q["question"].lower()
+             and not (q["topic_tags"] and set(q["topic_tags"]) <= PUZZLE_TAGS)][:limit]
     for q in items:  # say where it came from, since it is not the company the student picked
         q["title"] = f"{q['company']} · {q['role']}"
     return items
@@ -180,7 +216,7 @@ def gather_questions(setup: dict) -> tuple[list[dict], str, list[str]]:
     items: list[dict] = []
     if company != "General":
         try:
-            items = company_questions(company, setup["round"], k=10)["questions"]
+            items = in_round(company_questions(company, setup["round"], k=10)["questions"], setup["round"])
         except Exception as exc:  # noqa: BLE001
             log.warning("Question retrieval failed: %s", exc)
     if setup["round"] == "hr" or role_family(role) is None:
@@ -203,7 +239,7 @@ def gather_questions(setup: dict) -> tuple[list[dict], str, list[str]]:
         if extra:
             note += f" {len(extra)} question(s) come from {role} interviews at other companies."
         questions += extra
-        notes += round_notes([q for q in others if q["round"] == setup["round"]])
+        notes += round_notes(others)
     return questions, note.strip(), notes[:4]
 
 

@@ -46,9 +46,25 @@ def test_gather_skips_other_role_and_borrows_same_role(monkeypatch):
     assert questions[0]["title"] == "Tiger · Data Analyst"
     assert "Android / mobile" in note and "other companies" in note
     assert notes == ["About 30 minutes: SQL joins, Pandas, metrics"]  # context for the generated questions
-    # HR rounds ignore the role.
+    # Questions from another round are never used, even when retrieval relaxed the round filter.
     questions, note, _ = interview_graph.gather_questions({**setup, "round": "hr"})
-    assert questions and note == ""
+    assert questions == [] and note == ""
+
+
+def test_in_round():
+    items = [{"question": "a", "round": "coding"}, {"question": "b", "round": "hr"}, {"question": "c", "round": "communication"}]
+    assert [q["question"] for q in interview_graph.in_round(items, "hr")] == ["b", "c"]
+    assert [q["question"] for q in interview_graph.in_round(items, "coding")] == ["a"]
+
+
+def test_round_notes_never_asked():
+    items = [{"question": "1.5 hours with the Head of Mobile Engineering: past roles, design an analytics SDK",
+              "topic_tags": ["system design"]},
+             {"question": "How would you design an analytics SDK for a mobile app?", "topic_tags": ["system design"]}]
+    assert [q["question"] for q in interview_graph.pick_questions(items, 5)] == [items[1]["question"]]
+    assert interview_graph.is_round_note("Two coding problems: one medium, one hard.")
+    assert interview_graph.is_round_note("Mixed technical and managerial questions.")
+    assert not interview_graph.is_round_note("Find a word in a 2D character grid")
 
 
 def test_generated_questions_get_role_and_notes():
