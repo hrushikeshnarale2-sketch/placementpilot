@@ -28,8 +28,8 @@ ask:
 api:
 	$(PY) -m uvicorn app.api.main:app --reload --port 8000
 
-ui:
-	$(PY) -m http.server 8501 --directory frontend
+ui:  ## the pages are served by the API itself; this just reminds you where
+	@echo "Run 'make api', then open http://localhost:8000"
 
 test:
 	$(PY) -m pytest -q

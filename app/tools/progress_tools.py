@@ -18,10 +18,15 @@ def progress_summary(user_id: str, db_url: str | None = None) -> dict:
     interviews = crud.list_interviews(user_id, db_url=db_url)
     tasks = (plan or {}).get("plan") or []
     coding = [r for r in reports if r["kind"] == "coding"]
+    latest = {kind: next((r["data"] for r in reversed(reports) if r["kind"] == kind), None)
+              for kind in ("ats", "github", "coding")}
     return {
         "user_id": user_id,
         "ats_history": [{"date": r["created_at"], "score": r["data"].get("score")} for r in reports if r["kind"] == "ats"],
         "weak_topics": coding[-1]["data"].get("weak_topics", []) if coding else [],
+        "latest_ats": latest["ats"],  # full report so the Resume page can draw the breakdown
+        "latest_github": latest["github"],
+        "latest_coding": latest["coding"],
         "plan": plan,
         "plan_completion": round(sum(bool(t.get("done")) for t in tasks) / len(tasks), 3) if tasks else None,
         "interview_trend": [{"date": i["started_at"], "company": i["company"],

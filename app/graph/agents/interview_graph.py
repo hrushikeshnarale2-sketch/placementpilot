@@ -161,7 +161,8 @@ def ask_node(state: PilotState) -> dict:
                        "source_url": q["source_url"], "generated": q["generated"],
                        # Shown with the question so the UI needn't wait for the subgraph to finish.
                        "intro": s["intro"] if s["index"] == 0 else None,
-                       "feedback": feedback_text(s["answers"][-1]) if s["answers"] else None})
+                       "feedback": feedback_text(s["answers"][-1]) if s["answers"] else None,
+                       "last_grade": last_grade(s)})
     answer = reply.get("answer", "") if isinstance(reply, dict) else str(reply or "")
     if STOP_WORDS.match(answer):
         return {"interview_session": {**s, "done": True}}
@@ -205,6 +206,14 @@ def grade_node(state: PilotState, grader=None) -> dict:
     session = {**s, "answers": s["answers"] + [entry], "index": index, "pending_answer": None,
                "done": index >= len(s["questions"])}
     return {"interview_session": session, "messages": [AIMessage(content=feedback_text(entry), name="interview")]}
+
+
+def last_grade(s: dict) -> dict | None:
+    """The previous answer's grade, so the UI can draw score tiles instead of parsing text."""
+    if not s["answers"]:
+        return None
+    a = s["answers"][-1]
+    return {"question": a["question"], "topic": a["topic"], **a["grade"]}
 
 
 def feedback_text(entry: dict) -> str:
@@ -282,9 +291,14 @@ def summarise_node(state: PilotState) -> dict:
             crud.finish_interview(s["session_id"], summary)
         except Exception as exc:  # noqa: BLE001
             log.warning("Could not close session: %s", exc)
+    # After the last question its feedback has not been shown yet; after "stop" it already was.
+    fresh = s["answers"] and s["index"] >= len(s["questions"])
     return {"interview_session": {**s, "summary": summary, "done": True},
             "messages": [AIMessage(content=summary_text(s, summary), name="interview",
-                                   additional_kwargs={"interview_summary": summary})]}
+                                   additional_kwargs={"interview_summary": summary,
+                                                      # the last answer's feedback never reached an ask payload
+                                                      "last_feedback": feedback_text(s["answers"][-1]) if fresh else None,
+                                                      "last_grade": last_grade(s) if fresh else None})]}
 
 
 def build_interview_graph(grader=None):

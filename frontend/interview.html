@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mock interview · PlacementPilot</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page page-narrow">
+    <div class="page-head">
+      <p class="eyebrow">Mock interview</p>
+      <h1 class="display">Practise with questions your company really asks.</h1>
+      <p class="lede">One question at a time. Each answer is graded on correctness, depth, clarity and structure, with a model answer.</p>
+    </div>
+
+    <section id="setup" class="card form">
+      <label class="lbl">Company <input class="field" id="company" list="companies" placeholder="TCS"></label>
+      <datalist id="companies"></datalist>
+      <div class="lbl">Round
+        <div class="seg" id="round" data-value="technical">
+          <button data-value="technical">Technical</button><button data-value="hr">HR</button>
+          <button data-value="coding">Coding</button><button data-value="managerial">Managerial</button>
+        </div>
+      </div>
+      <div class="lbl">Questions
+        <div class="seg" id="count" data-value="3"><button data-value="3">3</button><button data-value="5">5</button><button data-value="7">7</button></div>
+      </div>
+      <div class="row row-end"><button class="btn btn-primary btn-lg" id="start" type="button">Start interview</button></div>
+    </section>
+
+    <section id="session" class="hidden stack">
+      <div id="feed" class="stack"></div>
+      <div class="card" id="ask">
+        <div class="row"><span class="caption" id="q-meta"></span><span class="spacer"></span><div class="progress-dots" id="dots"></div></div>
+        <p class="question-text" id="q-text"></p>
+        <textarea class="field" id="answer" rows="6" placeholder="Answer as you would out loud. Ctrl + Enter to submit."></textarea>
+        <div class="row" style="margin-top:.75rem">
+          <span class="small muted" id="status" aria-live="polite"></span><span class="spacer"></span>
+          <button class="btn btn-plain" id="stop" type="button">End interview</button>
+          <button class="btn btn-primary" id="submit" type="button">Submit answer</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:2rem">
+      <div class="card-head"><h2>Past sessions</h2></div>
+      <div id="history"></div>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="views.js"></script>
+  <script src="interview.js"></script>
+</body>
+</html>

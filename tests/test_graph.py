@@ -175,9 +175,10 @@ def test_three_question_interview(interview_setup):
     result, config = run(graph, "Take a mock interview for Acme with 3 questions")
     answers = ["A detailed answer about reversing pointers iteratively in O(n).", "no", "Another long, structured answer."]
     asked = []
-    for ans in answers:
+    for i, ans in enumerate(answers):
         payload = result["__interrupt__"][0].value
         assert payload["type"] == "interview_question" and payload["total"] == 3
+        assert (payload["last_grade"] is None) == (i == 0)  # structured grade of the previous answer
         asked.append(payload["question"])
         result = graph.invoke(Command(resume=ans), config)
     assert "__interrupt__" not in result
@@ -188,6 +189,8 @@ def test_three_question_interview(interview_setup):
     history = crud.list_interviews("u1")
     assert len(history[0]["answers"]) == 3 and history[0]["summary"]["average"] == 3.0
     assert result["messages"][-1].name == "interview" and "Interview report" in result["messages"][-1].content
+    # The last answer's feedback rides on the report, since no further question carries it.
+    assert result["messages"][-1].additional_kwargs["last_grade"]["overall"] == 4
 
 
 def test_interview_stop_early_and_compare(interview_setup):
@@ -201,6 +204,7 @@ def test_interview_stop_early_and_compare(interview_setup):
     summary = result["interview_session"]["summary"]
     assert summary["answered"] == 1 and summary["previous_average"] == 4.0 and summary["change"] == -3.0
     assert "down 3.0" in result["messages"][-1].content
+    assert result["messages"][-1].additional_kwargs["last_grade"] is None  # already shown before "stop"
 
 
 def test_final_agents_finish_without_router_call():

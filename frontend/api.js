@@ -53,6 +53,7 @@ const PP = (() => {
 
   return {
     health: () => request("GET", "/health"),
+    companies: () => request("GET", "/companies"),
 
     // profile: {user_id, name, branch, grad_year, target_companies: [], target_roles: [],
     //           placement_date: "YYYY-MM-DD", hours_per_day, github_username?, leetcode_username?}

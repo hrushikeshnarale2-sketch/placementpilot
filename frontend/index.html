@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PlacementPilot</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <!-- Shown once a profile exists -->
+    <section id="home" class="hidden">
+      <div class="page-head">
+        <p class="eyebrow" id="countdown"></p>
+        <h1 class="display" id="greeting">Welcome back.</h1>
+        <p class="lede" id="targets"></p>
+      </div>
+      <div class="grid grid-3">
+        <a class="card link-card" href="chat.html"><span class="icon">💬</span><h3>Chat</h3><p>Ask about any company's process, with sources.</p></a>
+        <a class="card link-card" href="resume.html"><span class="icon">📄</span><h3>Resume</h3><p>ATS score against a real job description, and better bullets.</p></a>
+        <a class="card link-card" href="plan.html"><span class="icon">🗓️</span><h3>Plan</h3><p>Your day-by-day study plan and calendar file.</p></a>
+        <a class="card link-card" href="interview.html"><span class="icon">🎙️</span><h3>Mock interview</h3><p>Real questions for your company, graded one by one.</p></a>
+        <a class="card link-card" href="progress.html"><span class="icon">📈</span><h3>Progress</h3><p>Scores over time and your weak topics.</p></a>
+        <a class="card link-card" href="chat.html?q=Find%20my%20weak%20DSA%20topics%20from%20my%20LeetCode%20profile"><span class="icon">🧩</span><h3>Weak topics</h3><p>Compare your LeetCode with what your company asks.</p></a>
+      </div>
+      <div class="row" style="margin-top:2rem">
+        <button class="btn" id="edit-profile" type="button">Edit profile</button>
+        <button class="btn btn-plain" id="switch-user" type="button">Use a different profile</button>
+      </div>
+    </section>
+
+    <!-- Onboarding / edit form -->
+    <section id="onboarding" class="hidden page-narrow" style="margin:0 auto">
+      <div class="page-head">
+        <p class="eyebrow">PlacementPilot</p>
+        <h1 class="display" id="form-title">Prepare for placements with a plan that knows your company.</h1>
+        <p class="lede">Tell us a little about you. Every agent uses this profile, so answers fit your targets and your timeline.</p>
+      </div>
+      <form id="profile-form" class="card form" novalidate>
+        <div class="form-grid">
+          <label class="lbl">Username
+            <input class="field" name="user_id" required pattern="[A-Za-z0-9_.\-]{1,64}" autocomplete="username" placeholder="e.g. hrushikesh">
+            <span class="hint">Letters, numbers, dot, dash or underscore. Use it to come back later.</span>
+          </label>
+          <label class="lbl">Full name <input class="field" name="name" required autocomplete="name"></label>
+        </div>
+        <div class="form-grid">
+          <label class="lbl">Branch <input class="field" name="branch" required placeholder="e.g. Computer Engineering"></label>
+          <label class="lbl">Graduation year <input class="field" name="grad_year" type="number" min="2020" max="2035" required></label>
+        </div>
+        <label class="lbl">Target companies
+          <input class="field" name="target_companies" list="companies" required placeholder="TCS, Infosys, Zoho">
+          <span class="hint">Separate with commas. The first one is used by default.</span>
+        </label>
+        <datalist id="companies"></datalist>
+        <label class="lbl">Target roles <input class="field" name="target_roles" required placeholder="Software Engineer, Data Analyst"></label>
+        <div class="form-grid">
+          <label class="lbl">Placement date <input class="field" name="placement_date" type="date" required></label>
+          <label class="lbl">Hours per day <input class="field" name="hours_per_day" type="number" min="0.5" max="16" step="0.5" value="3" required></label>
+        </div>
+        <h3 style="margin-top:.5rem">Coding profiles <span class="hint">optional</span></h3>
+        <div class="form-grid">
+          <label class="lbl">GitHub <input class="field" name="github_username" autocomplete="off" placeholder="username"></label>
+          <label class="lbl">LeetCode <input class="field" name="leetcode_username" autocomplete="off" placeholder="username"></label>
+          <label class="lbl">Codeforces <input class="field" name="codeforces_handle" autocomplete="off" placeholder="handle"></label>
+        </div>
+        <div class="row row-end" style="margin-top:.5rem">
+          <button class="btn btn-plain" id="load-existing" type="button">I already have a profile</button>
+          <button class="btn hidden" id="cancel-edit" type="button">Cancel</button>
+          <button class="btn btn-primary btn-lg" id="save" type="submit">Continue</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

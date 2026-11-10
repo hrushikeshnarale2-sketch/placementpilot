@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chat · PlacementPilot</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="chat-page">
+    <div class="row" style="padding-top:1rem">
+      <span class="caption">Answers about companies cite the knowledge base. Tap a number to see the source.</span>
+      <span class="spacer"></span>
+      <button class="btn btn-sm" id="new-chat" type="button">New chat</button>
+    </div>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <form id="composer" class="composer">
+      <div class="composer-box">
+        <textarea id="input" rows="1" placeholder="Ask PlacementPilot…" aria-label="Message"></textarea>
+        <button id="send" class="send" type="submit" aria-label="Send" disabled>↑</button>
+      </div>
+    </form>
+  </main>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="views.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>

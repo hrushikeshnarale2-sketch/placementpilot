@@ -48,6 +48,7 @@ def test_progress_tools(profile):
     assert "error" in save_progress.invoke({"user_id": "u1", "kind": "plan", "payload": {"not": "a list"}})
     out = get_progress.invoke({"user_id": "u1"})
     assert out["ats_history"][0]["score"] == 70 and out["plan_completion"] == 1.0
+    assert out["latest_ats"] == {"score": 70} and out["latest_github"] is None
 
 
 def test_calendar_off_by_default():

@@ -1,0 +1,94 @@
+// Plan page: show the approved plan, tick tasks off, download .ics, or make a new plan with approval.
+
+(() => {
+  const { $, toast } = UI;
+  const uid = UI.requireUser();
+  if (!uid) return;
+  UI.nav();
+
+  let plan = null;
+  const status = (t) => { $("#status").textContent = t; };
+  const today = new Date().toISOString().slice(0, 10);
+  const filter = UI.segmented($("#filter"), () => drawDays());
+
+  function drawDays() {
+    const tasks = plan.plan.map((t, i) => ({ ...t, i }));
+    const shown = tasks.filter((t) => filter.value === "all" || (filter.value === "done" ? t.done : !t.done && t.date >= today));
+    const days = $("#days");
+    days.innerHTML = "";
+    if (!shown.length) { days.append(UI.el("div", { class: "empty small", text: filter.value === "done" ? "Nothing ticked off yet." : "No upcoming sessions left. Well done!" })); return; }
+    // planDays numbers tasks by position, so map back to the real index in the full plan.
+    const view = Views.planDays(shown, { checkable: true, onToggle: async (pos, done, row) => {
+      const index = shown[pos].i;
+      row.classList.toggle("done", done);
+      try {
+        const r = await PP.markTask(uid, index, done);
+        plan.plan[index].done = done;
+        drawCompletion(r.completion);
+        if (done) toast("Nice, one more done");
+      } catch (e) { row.classList.toggle("done", !done); row.querySelector(".check").checked = !done; toast("Could not save: " + e.message, "bad"); }
+    } });
+    days.append(view);
+  }
+
+  function drawCompletion(fraction) {
+    const done = plan.plan.filter((t) => t.done).length;
+    UI.ring($("#completion"), fraction, `${Math.round(fraction * 100)}%`, `${done} of ${plan.plan.length} done`, fraction >= 0.75 ? "good" : "");
+  }
+
+  async function load() {
+    try {
+      plan = await PP.getPlan(uid);
+    } catch {
+      plan = null;
+    }
+    $("#empty").classList.toggle("hidden", !!plan);
+    $("#plan").classList.toggle("hidden", !plan);
+    $("#ics").classList.toggle("hidden", !plan);
+    if (!plan) return;
+    $("#ics").href = PP.planIcsUrl(uid);
+    const done = plan.plan.filter((t) => t.done).length;
+    drawCompletion(plan.plan.length ? done / plan.plan.length : 0);
+    const summary = $("#summary");
+    summary.innerHTML = "";
+    summary.append(UI.el("div", { class: "card-head" }, UI.el("h3", { text: "This plan" }),
+      UI.el("span", { class: "caption", text: "approved " + UI.fmtDate(plan.created_at) })), Views.planSummary({}, plan.plan));
+    drawDays();
+  }
+
+  // ---------- making a plan: chat turn -> approval sheet -> resume ----------
+  async function handlePauses(interrupts, origin) {
+    const pause = interrupts.find((p) => p.type === "plan_approval");
+    if (!pause) return false;
+    Views.planApprovalSheet(pause, origin, async (value) => {
+      status(value.action === "edit" ? "Rebuilding the plan…" : "Saving…");
+      const next = [];
+      let error = null;
+      try {
+        await PP.resume(uid, value, {
+          agent: (d) => status(`${UI.agentLabel(d.agent)} is working…`),
+          interrupt: (p) => next.push(p), error: (d) => { error = d.message; },
+        }, UI.store("pp_thread_" + uid) || uid);
+      } catch (e) { error = e.message; }
+      status("");
+      if (error) return toast(error, "bad");
+      if (next.length) return handlePauses(next, origin);
+      if (value.action === "approve") { toast("Plan approved"); await load(); }
+      else toast("Plan discarded");
+    });
+    return true;
+  }
+
+  $("#make").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    UI.busy(btn, true, " Planning");
+    try {
+      const { messages, interrupts } = await UI.runTurn("Make me a study plan until my placement date.", status);
+      status("");
+      if (!(await handlePauses(interrupts, btn))) toast(messages.at(-1)?.content?.slice(0, 140) || "The planner did not return a plan.", "bad");
+    } catch (err) { status(""); toast("Planning failed: " + err.message, "bad"); }
+    finally { UI.busy(btn, false); }
+  });
+
+  load();
+})();

@@ -120,3 +120,9 @@ def test_plan_approval_flow_and_ics(client):
     ics = c.get("/plan/u1.ics")
     assert ics.status_code == 200 and "BEGIN:VCALENDAR" in ics.text
     assert c.get("/progress/u1").json()["plan_completion"] > 0
+
+
+def test_companies_list(client):
+    names = client("company_qa").get("/companies").json()
+    assert "TCS" in names and "Generic" not in names
+    assert names == sorted(names, key=str.lower)

@@ -1,0 +1,123 @@
+// Interview page: start a session on its own thread, answer each paused question, show grades and the report.
+
+(() => {
+  const { $, el, toast, md } = UI;
+  const uid = UI.requireUser();
+  if (!uid) return;
+  UI.nav();
+
+  const round = UI.segmented($("#round"));
+  const count = UI.segmented($("#count"));
+  let thread = null, profile = {};
+  const status = (t) => { $("#status").textContent = t; };
+
+  function feedCard(title, body) {
+    const card = el("div", { class: "card", style: "animation:rise 360ms var(--ease) both" },
+      title ? el("div", { class: "card-head" }, el("h3", { text: title })) : null, body);
+    $("#feed").append(card);
+    return card;
+  }
+
+  function showQuestion(p) {
+    if (p.intro) feedCard(null, el("div", { class: "md", html: md(p.intro) }));
+    if (p.last_grade) feedCard(`Feedback on question ${p.index - 1}`, Views.gradeCard(p.last_grade));
+    else if (p.feedback) feedCard(`Feedback on question ${p.index - 1}`, el("div", { class: "md", html: md(p.feedback) }));
+    $("#ask").classList.remove("hidden");
+    $("#q-meta").textContent = `Question ${p.index} of ${p.total} · ${p.topic}${p.generated ? " · practice question" : ""}`;
+    $("#q-text").textContent = p.question;
+    $("#dots").innerHTML = "";
+    $("#dots").append(...Array.from({ length: p.total }, (_, i) => el("i", { class: i < p.index ? "on" : "" })));
+    $("#answer").value = ""; $("#answer").disabled = false;
+    $("#submit").disabled = $("#stop").disabled = false;
+    $("#ask").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setTimeout(() => $("#answer").focus(), 150);
+  }
+
+  function finish(msg) {
+    $("#ask").classList.add("hidden");
+    if (msg.last_grade) feedCard("Feedback on the last question", Views.gradeCard(msg.last_grade));
+    feedCard("Interview report", msg.interview_summary ? Views.interviewReport(msg.interview_summary) : el("div", { class: "md", html: md(msg.content) }));
+    const again = el("button", { class: "btn btn-primary", type: "button", text: "Start another", onclick: () => {
+      $("#session").classList.add("hidden"); $("#setup").classList.remove("hidden"); $("#feed").innerHTML = "";
+    } });
+    $("#feed").append(el("div", { class: "row row-end" }, again));
+    loadHistory();
+  }
+
+  /** Run a call and react to the result: next question, report, or error. */
+  async function step(call) {
+    const out = { interrupts: [], messages: [], error: null };
+    await call({
+      agent: () => status("Thinking…"),
+      message: (d) => out.messages.push(d),
+      interrupt: (p) => out.interrupts.push(p),
+      error: (d) => { out.error = d.message; },
+    });
+    status("");
+    const q = out.interrupts.find((p) => p.type === "interview_question");
+    const report = out.messages.find((m) => m.interview_summary);
+    if (q) showQuestion(q);
+    else if (report) finish(report);
+    else throw new Error(out.error || out.messages.at(-1)?.content || "No question came back.");
+  }
+
+  $("#start").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const company = $("#company").value.trim() || profile.target_companies?.[0] || "";
+    const r = round.value;
+    const roundWord = { technical: "technical", hr: "HR", coding: "coding", managerial: "managerial" }[r];
+    thread = `${uid}-interview-${Date.now().toString(36)}`;  // a fresh thread per session
+    UI.busy(btn, true, " Preparing questions");
+    try {
+      await step((h) => PP.chat(uid, `Start a ${count.value} question ${roundWord} round mock interview for ${company}.`, h, thread));
+      $("#setup").classList.add("hidden"); $("#session").classList.remove("hidden");
+    } catch (err) { toast("Could not start: " + err.message, "bad"); }
+    finally { UI.busy(btn, false); }
+  });
+
+  async function answer(value) {
+    $("#answer").disabled = $("#submit").disabled = $("#stop").disabled = true;
+    if (value !== "stop") feedCard("Your answer", el("p", { style: "margin:0;white-space:pre-wrap", text: value }))
+      .prepend(el("p", { class: "caption", style: "margin:0 0 .25rem", text: $("#q-text").textContent }));
+    status(value === "stop" ? "Writing your report…" : "Grading your answer…");
+    try { await step((h) => PP.resume(uid, value, h, thread)); }
+    catch (err) {
+      toast(err.message, "bad");
+      $("#answer").disabled = $("#submit").disabled = $("#stop").disabled = false;
+    }
+  }
+  $("#submit").addEventListener("click", () => {
+    const v = $("#answer").value.trim();
+    if (!v) { $("#answer").focus(); return; }
+    answer(v);
+  });
+  $("#stop").addEventListener("click", () => answer("stop"));
+  $("#answer").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#submit").click(); });
+
+  async function loadHistory() {
+    const box = $("#history");
+    try {
+      const p = await PP.getProgress(uid);
+      const sessions = (p.interviews || []).filter((s) => s.answers.length).reverse();
+      box.innerHTML = "";
+      if (!sessions.length) { box.append(el("div", { class: "empty small", text: "Your finished sessions will appear here." })); return; }
+      for (const s of sessions) {
+        const avg = s.summary?.average;
+        const details = el("details", { class: "sources" },
+          el("summary", {}, el("span", { style: "font-weight:600;color:var(--text)", text: `${s.company} · ${s.round}` }),
+            el("span", { class: "caption", text: UI.fmtDate(s.started_at) }), el("span", { class: "spacer" }),
+            avg != null ? el("span", { class: "chip " + (avg >= 4 ? "chip-good" : avg >= 3 ? "chip-warn" : "chip-bad"), text: `${avg}/5` }) : el("span", { class: "chip", text: "unfinished" })),
+          el("div", { class: "stack", style: "margin-top:.75rem" }, s.answers.map((a) =>
+            el("div", { class: "inline-card", style: "margin:0" },
+              el("p", { style: "margin:0 0 .25rem;font-weight:600", text: a.question }),
+              el("p", { class: "small muted", style: "margin:0 0 .5rem;white-space:pre-wrap", text: a.answer }),
+              Views.gradeCard(a.grade)))));
+        box.append(details);
+      }
+    } catch (e) { box.textContent = "Could not load history: " + e.message; }
+  }
+
+  PP.companies().then((n) => $("#companies").append(...n.map((c) => el("option", { value: c })))).catch(() => {});
+  PP.getProfile(uid).then((p) => { profile = p; $("#company").placeholder = p.target_companies?.[0] || "TCS"; }).catch(() => {});
+  loadHistory();
+})();

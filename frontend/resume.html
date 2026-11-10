@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Resume · PlacementPilot</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <p class="eyebrow">Resume analyzer</p>
+      <h1 class="display">See your resume the way an ATS does.</h1>
+      <p class="lede">Upload it, pick a job description, and get a score you can trace, the keywords you are missing, and stronger bullets.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <section class="card">
+        <div class="card-head"><h2>1. Your resume</h2></div>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".pdf,.docx" hidden>
+          <span style="font-size:1.75rem">📄</span>
+          <strong id="file-label">Choose a PDF or DOCX</strong>
+          <span class="small">or drop it here · up to 5 MB</span>
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>2. Job description</h2>
+          <div class="seg" id="jd-mode" data-value="kb"><button data-value="kb">Knowledge base</button><button data-value="paste">Paste</button></div>
+        </div>
+        <div id="jd-kb" class="form">
+          <div class="form-grid">
+            <label class="lbl">Company <input class="field" id="company" list="companies" placeholder="TCS"></label>
+            <label class="lbl">Role <input class="field" id="role" placeholder="Software Engineer"></label>
+          </div>
+          <datalist id="companies"></datalist>
+        </div>
+        <div id="jd-paste" class="hidden">
+          <label class="lbl">Job description text <textarea class="field" id="jd-text" rows="6" maxlength="3600" placeholder="Paste the full JD here"></textarea></label>
+        </div>
+      </section>
+    </div>
+
+    <div class="row" style="margin:1.25rem 0 2rem">
+      <button class="btn btn-primary btn-lg" id="score" type="button">Score my resume</button>
+      <span class="small muted" id="status" aria-live="polite"></span>
+    </div>
+
+    <section id="report" class="hidden stack">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-head"><h2>ATS score</h2><span class="caption" id="jd-source"></span></div>
+          <div id="gauge"></div>
+          <p class="small muted" style="text-align:center;margin:.75rem 0 0">Computed in Python from five parts, so you can see exactly where points are lost.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Breakdown</h2></div>
+          <div id="breakdown"></div>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card"><div class="card-head"><h3>Missing keywords</h3><span class="caption">add only what you really know</span></div><div class="chips" id="missing"></div></div>
+        <div class="card"><div class="card-head"><h3>Matched keywords</h3></div><div class="chips" id="matched"></div></div>
+      </div>
+      <div class="card hidden" id="bullets-card">
+        <div class="card-head"><h2>Stronger bullets</h2><span class="caption">fill the [placeholders] with your real numbers</span></div>
+        <div id="bullets"></div>
+      </div>
+      <div class="card hidden" id="suggestions-card"><div class="card-head"><h3>Suggestions</h3></div><ul id="suggestions" class="small" style="margin:0;padding-left:1.1rem"></ul></div>
+      <details class="card sources hidden" id="notes-card" style="margin-top:1rem"><summary>Coach's notes</summary><div class="md" id="notes" style="margin-top:.75rem"></div></details>
+    </section>
+
+    <section class="card" style="margin-top:2rem">
+      <div class="card-head"><h2>GitHub</h2><span class="caption" id="gh-user"></span>
+        <button class="btn" id="github" type="button">Analyze GitHub</button></div>
+      <div id="gh-empty" class="small muted">Find which repositories to put on your resume and what is missing from them.</div>
+      <div id="gh-report" class="hidden grid grid-2">
+        <div><h3 class="small" style="margin-bottom:.5rem">Top languages</h3><div id="gh-langs"></div></div>
+        <div><h3 class="small" style="margin-bottom:.5rem">Put these on your resume</h3><div id="gh-repos" class="stack"></div></div>
+        <div id="gh-warnings-box" class="hidden"><h3 class="small" style="margin-bottom:.375rem">Fix these</h3><ul id="gh-warnings" class="small" style="margin:0;padding-left:1.1rem"></ul></div>
+        <div id="gh-ideas-box" class="hidden"><h3 class="small" style="margin-bottom:.375rem">Project ideas for your gaps</h3><ul id="gh-ideas" class="small" style="margin:0;padding-left:1.1rem"></ul></div>
+      </div>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="resume.js"></script>
+</body>
+</html>
