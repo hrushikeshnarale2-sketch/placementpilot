@@ -48,9 +48,15 @@ def tag_text(text: str) -> list[str]:
     return tags
 
 
+# JDs are matched on skills (resume keyword extraction), not DSA topics, so they are never tagged.
+# Tagging hundreds of JD chunks would also burn through free-tier LLM rate limits during ingest.
+TAGGED_DOC_TYPES = {"experience", "cs_notes", "dsa", "hr"}
+
+
 def auto_tag_chunks(chunks: list[Chunk]) -> int:
     """Fill `topic_tags` for untagged chunks in place. Returns how many were tagged."""
-    untagged = [c for c in chunks if not c.metadata.get("topic_tags")]
+    untagged = [c for c in chunks if not c.metadata.get("topic_tags")
+                and c.metadata.get("doc_type") in TAGGED_DOC_TYPES]
     if not untagged:
         return 0
     done = 0
