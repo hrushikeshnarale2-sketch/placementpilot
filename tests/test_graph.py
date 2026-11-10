@@ -165,9 +165,13 @@ def interview_setup(retriever, monkeypatch):
 def test_parse_request(monkeypatch):
     monkeypatch.setattr(chains, "load_aliases", lambda: {"acme": "Acme Corp"})
     out = interview_graph.parse_request("HR mock interview for Acme, 3 questions", {}, ["Acme Corp"])
-    assert out == {"company": "Acme Corp", "round": "hr", "mode": "hr", "n": 3}
+    assert out == {"company": "Acme Corp", "round": "hr", "mode": "hr", "n": 3, "role": None}
     out = interview_graph.parse_request("interview me", {"target_companies": ["Globex"]}, [])
     assert out["company"] == "Globex" and out["mode"] == "technical" and out["n"] == 5
+    out = interview_graph.parse_request("mock interview for the Data Analyst role at Acme", {"target_roles": ["SDE"]},
+                                        ["Acme Corp"])
+    assert out["role"] == "Data Analyst"  # the message wins over the profile
+    assert interview_graph.parse_request("interview me", {"target_roles": ["SDE"]}, [])["role"] == "SDE"
 
 
 def test_three_question_interview(interview_setup):

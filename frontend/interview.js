@@ -64,12 +64,13 @@
   $("#start").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     const company = $("#company").value.trim() || profile.target_companies?.[0] || "";
+    const role = $("#role").value.trim() || profile.target_roles?.[0] || "";
     const r = round.value;
     const roundWord = { technical: "technical", hr: "HR", coding: "coding", managerial: "managerial" }[r];
     thread = `${uid}-interview-${Date.now().toString(36)}`;  // a fresh thread per session
     UI.busy(btn, true, " Preparing questions");
     try {
-      await step((h) => PP.chat(uid, `Start a ${count.value} question ${roundWord} round mock interview for ${company}.`, h, thread));
+      await step((h) => PP.chat(uid, `Start a ${count.value} question ${roundWord} round mock interview ${role ? `for the ${role} role at` : "for"} ${company}.`, h, thread));
       $("#setup").classList.add("hidden"); $("#session").classList.remove("hidden");
     } catch (err) { toast(`Could not start (${err.message}). Check that the API is running and try again.`, "bad"); }
     finally { UI.busy(btn, false); }
@@ -119,6 +120,7 @@
   }
 
   PP.companies().then((n) => $("#companies").append(...n.map((c) => el("option", { value: c })))).catch(() => {});
-  PP.getProfile(uid).then((p) => { profile = p; $("#company").placeholder = p.target_companies?.[0] || "TCS"; }).catch(() => {});
+  PP.getProfile(uid).then((p) => { profile = p; $("#company").placeholder = p.target_companies?.[0] || "TCS";
+    $("#role").placeholder = p.target_roles?.[0] || "Software Engineer"; }).catch(() => {});
   loadHistory();
 })();

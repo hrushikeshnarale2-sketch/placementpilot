@@ -1,0 +1,74 @@
+"""Role families and role-aware interview question picking."""
+
+from types import SimpleNamespace
+
+from app.core.roles import role_family, role_in_text, same_family
+from app.graph.agents import interview_graph
+from app.rag.retriever import RetrievedChunk
+
+
+def test_role_family():
+    assert role_family("Data Analyst Intern") == "data"
+    assert role_family("SDE (Android)") == "mobile"
+    assert role_family("Graduate Analyst") == "software"  # a bank's software role, not data
+    assert role_family("") is None and role_family(None) is None
+
+
+def test_same_family():
+    assert not same_family("SDE (Android)", "Data Analyst")
+    assert not same_family("SDE (Android)", "Software Engineer")
+    assert same_family("Software Developer", "SDE-1")
+    assert same_family("anything", None)  # no target role: keep everything
+
+
+def test_role_in_text():
+    assert role_in_text("mock interview for the Data Analyst role at CRED") == "Data Analyst"
+    assert role_in_text("cred data analyst technical mock") == "data analyst"
+    assert role_in_text("mock interview for CRED") is None
+
+
+def _chunk(cid, company, role, round_, lines):
+    meta = {"doc_type": "experience", "company": company, "role": role, "round": round_, "title": cid}
+    return RetrievedChunk(chunk_id=cid, text="header\n" + "\n".join(f"- {line}" for line in lines), metadata=meta)
+
+
+def test_gather_skips_other_role_and_borrows_same_role(monkeypatch):
+    cred = _chunk("c1", "CRED", "SDE (Android)", "technical",
+                  ["Explain the activity lifecycle in Android?", "About 30 minutes: Kotlin coroutines and Compose"])
+    other = _chunk("o1", "Tiger", "Data Analyst", "technical",
+                   ["Write a SQL query for the second highest salary?", "About 30 minutes: SQL joins, Pandas, metrics"])
+    monkeypatch.setattr(interview_graph, "company_questions",
+                        lambda company, round_, k: {"questions": interview_graph.split_questions(cred)})
+    monkeypatch.setattr(interview_graph, "get_retriever", lambda: SimpleNamespace(chunks=[cred, other]))
+    setup = {"company": "CRED", "round": "technical", "mode": "company_specific", "n": 4, "role": "Data Analyst"}
+    questions, note, notes = interview_graph.gather_questions(setup)
+    assert [q["question"] for q in questions] == ["Write a SQL query for the second highest salary?"]
+    assert questions[0]["title"] == "Tiger · Data Analyst"
+    assert "Android / mobile" in note and "other companies" in note
+    assert notes == ["About 30 minutes: SQL joins, Pandas, metrics"]  # context for the generated questions
+    # HR rounds ignore the role.
+    questions, note, _ = interview_graph.gather_questions({**setup, "round": "hr"})
+    assert questions and note == ""
+
+
+def test_generated_questions_get_role_and_notes():
+    prompts = []
+
+    class Fake:
+        def invoke(self, prompt):
+            prompts.append(prompt)
+            return SimpleNamespace(question="Explain GROUP BY vs HAVING?", topic="sql")
+
+    setup = {"company": "CRED", "round": "technical", "mode": "company_specific", "role": "Data Analyst"}
+    out = interview_graph.generate_questions(setup, [], 1, llm=Fake(), notes=["About 30 minutes: SQL joins"])
+    assert out[0]["generated"] and "Data Analyst" in prompts[0] and "(round summary) About 30 minutes" in prompts[0]
+
+
+def test_data_fallback_pool():
+    class Broken:
+        def invoke(self, prompt):
+            raise RuntimeError("down")
+
+    setup = {"company": "CRED", "round": "technical", "mode": "company_specific", "role": "Data Analyst"}
+    out = interview_graph.generate_questions(setup, [], 2, llm=Broken())
+    assert all(q["topic"] in ("sql", "statistics") for q in out)

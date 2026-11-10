@@ -30,6 +30,7 @@ def split_questions(chunk: RetrievedChunk) -> list[dict]:
             "round": m.get("round", ""),
             "topic_tags": tags or chunk.topic_tags,
             "company": m.get("company", ""),
+            "role": m.get("role", ""),
             "year": m.get("year"),
             "source_url": m.get("source_url", ""),
             "title": m.get("title", ""),

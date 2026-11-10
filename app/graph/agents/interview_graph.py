@@ -21,6 +21,7 @@ from langgraph.types import interrupt
 
 from app.core.logging import get_logger
 from app.core.prompts import render_prompt
+from app.core.roles import LABELS, role_family, role_in_text, same_family
 from app.core.schemas import InterviewQuestion
 from app.db import crud
 from app.graph.context import last_human
@@ -28,7 +29,7 @@ from app.graph.state import PilotState
 from app.rag.chains import detect_company
 from app.rag.retriever import get_retriever
 from app.tools import interview_tools
-from app.tools.rag_tools import company_questions
+from app.tools.rag_tools import company_questions, split_questions
 
 log = get_logger(__name__)
 
@@ -49,6 +50,11 @@ FALLBACK_QUESTIONS = {
                   ("Explain normalisation and why we need it.", "dbms"),
                   ("How would you detect a cycle in a linked list? Give the complexity.", "linked list"),
                   ("What happens when you type a URL in the browser?", "cn")],
+    "data": [("Write a SQL query to find the second highest salary in an employees table.", "sql"),
+             ("What is the difference between INNER JOIN and LEFT JOIN? When would you use each?", "sql"),
+             ("Mean or median: which would you report for skewed data like order values, and why?", "statistics"),
+             ("How do you handle missing values in a dataset before analysis?", "data cleaning"),
+             ("A key metric dropped 10% last week. How would you find out why?", "analytics case")],
 }
 
 
@@ -63,11 +69,21 @@ def parse_request(text: str, profile: dict, known: list[str]) -> dict:
     m = re.search(r"(\d{1,2})\s*(questions?|qs?)\b", lowered)
     n = min(max(int(m.group(1)), 1), MAX_N) if m else DEFAULT_N
     mode = "hr" if round_ == "hr" else ("company_specific" if company else "technical")
-    return {"company": company or (targets[0] if targets else "General"), "round": round_, "mode": mode, "n": n}
+    role = role_in_text(text) or next(iter(profile.get("target_roles") or []), None)
+    return {"company": company or (targets[0] if targets else "General"), "round": round_, "mode": mode, "n": n,
+            "role": role}
 
 
 QUESTION_START = re.compile(r"^(what|why|how|when|which|explain|write|implement|design|difference|find|tell|describe|"
                             r"given|reverse|check|can|is|are|does|define|compare|print|count|detect|sort)\b", re.I)
+
+
+ROUND_NOTE = re.compile(r"^(about |around |~)?[\d.]+\s*([–-]\s*[\d.]+\s*)?(minutes?|mins?|hours?|hrs?)\b", re.I)
+
+
+def is_round_note(text: str) -> bool:
+    """A summary of a round ("About 30 minutes: SQL joins, Pandas, ...") rather than a question to ask."""
+    return bool(ROUND_NOTE.match(text.strip()))
 
 
 def looks_like_question(text: str) -> bool:
@@ -82,7 +98,7 @@ def pick_questions(items: list[dict], n: int) -> list[dict]:
     for q in items:
         text = q["question"].strip()
         key = re.sub(r"\W+", " ", text.lower())[:80]
-        if not 15 < len(text) < 220 or text.count(". ") > 1 or key in seen:
+        if not 15 < len(text) < 220 or text.count(". ") > 1 or is_round_note(text) or key in seen:
             continue  # too short, or a round description rather than a question
         seen.add(key)
         topic = (q.get("topic_tags") or ["general"])[0]
@@ -96,8 +112,12 @@ def pick_questions(items: list[dict], n: int) -> list[dict]:
     return picked
 
 
-def generate_questions(setup: dict, have: list[dict], count: int, llm=None) -> list[dict]:
-    """Top up with LLM-written questions (prompt D5), each marked generated=True."""
+def generate_questions(setup: dict, have: list[dict], count: int, llm=None, notes: list[str] | None = None) -> list[dict]:
+    """Top up with LLM-written questions (prompt D5), each marked generated=True.
+
+    `notes` are round summaries from real experiences ("SQL joins, Pandas, metrics"): not askable as they
+    are, but they tell the model what such a round covers.
+    """
     if count <= 0:
         return []
     out: list[dict] = []
@@ -106,16 +126,19 @@ def generate_questions(setup: dict, have: list[dict], count: int, llm=None) -> l
             from app.core.llm import get_llm
 
             llm = get_llm("agent").with_structured_output(InterviewQuestion)
-        context = "\n".join(f"[{i}] {q['question']}" for i, q in enumerate(have, 1)) or "(no retrieved questions)"
+        lines = [q["question"] for q in have] + [f"(round summary) {n}" for n in notes or []]
+        context = "\n".join(f"[{i}] {line}" for i, line in enumerate(lines, 1)) or "(no retrieved questions)"
         for _ in range(count):
             asked = ", ".join(q["topic"] for q in have + out) or "none"
             q: InterviewQuestion = llm.invoke(render_prompt(
                 "interview_agent", company=setup["company"], round=setup["round"], mode=setup["mode"],
+                role=setup.get("role") or "fresher software role",
                 context=context, asked_topics=asked) + "\n\nPRODUCE A QUESTION now (a new one, not in the context).")
             out.append({"question": q.question, "topic": q.topic, "source_url": "", "title": "", "generated": True})
     except Exception as exc:  # noqa: BLE001
         log.warning("Question generation failed (%s); using the fallback pool.", exc)
-    pool = FALLBACK_QUESTIONS["hr" if setup["mode"] == "hr" else "technical"]
+    family = role_family(setup.get("role"))
+    pool = FALLBACK_QUESTIONS["hr" if setup["mode"] == "hr" else "data" if family == "data" else "technical"]
     asked = {q["question"] for q in have + out}
     for text, topic in pool:
         if len(out) >= count:
@@ -125,26 +148,81 @@ def generate_questions(setup: dict, have: list[dict], count: int, llm=None) -> l
     return out[:count]
 
 
+def role_questions(role: str, round_: str, skip_company: str, limit: int = 40) -> list[dict]:
+    """Questions other companies asked for the same kind of role (e.g. Data Analyst), best round match first.
+
+    Used when the target company's experiences are for a different role. Filtering on the stored role
+    metadata is exact, which a similarity search over "data analyst" would not guarantee.
+    """
+    chunks = [c for c in get_retriever().chunks
+              if c.metadata.get("doc_type") == "experience" and c.metadata.get("round") != "overview"
+              and c.metadata.get("company") != skip_company and role_family(c.metadata.get("role")) == role_family(role)]
+    chunks.sort(key=lambda c: c.metadata.get("round") != round_)  # stable: same round first
+    items = [q for c in chunks for q in split_questions(c)][:limit]
+    for q in items:  # say where it came from, since it is not the company the student picked
+        q["title"] = f"{q['company']} · {q['role']}"
+    return items
+
+
+def round_notes(items: list[dict], limit: int = 4) -> list[str]:
+    """Round summaries among retrieved items, used as context for generated questions."""
+    return [q["question"] for q in items if is_round_note(q["question"])][:limit]
+
+
+def gather_questions(setup: dict) -> tuple[list[dict], str, list[str]]:
+    """Real questions for the session, filtered to the student's role, a note for the intro, and round summaries.
+
+    Order: the company's own questions for this kind of role, then the same role at other companies (at most
+    half the session, so the rest are written for this company and role). HR rounds skip the role filter
+    because behavioural questions don't depend on the role.
+    """
+    company, role, n = setup["company"], setup.get("role"), setup["n"]
+    items: list[dict] = []
+    if company != "General":
+        try:
+            items = company_questions(company, setup["round"], k=10)["questions"]
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Question retrieval failed: %s", exc)
+    if setup["round"] == "hr" or role_family(role) is None:
+        return pick_questions(items, n), "", round_notes(items)
+    matching = [q for q in items if same_family(q.get("role"), role)]
+    questions = pick_questions(matching, n)
+    note = ""
+    if items and not matching:
+        other = sorted({LABELS[role_family(q.get("role")) or "software"] for q in items})
+        note = (f"{company}'s interview experiences in the knowledge base are for {', '.join(other)} roles, "
+                f"not {role}, so I left those out.")
+    notes = round_notes(matching)
+    if len(questions) < n:
+        try:
+            others = role_questions(role, setup["round"], company)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Role question lookup failed: %s", exc)
+            others = []
+        extra = pick_questions(others, min(n - len(questions), max(1, n // 2)))
+        if extra:
+            note += f" {len(extra)} question(s) come from {role} interviews at other companies."
+        questions += extra
+        notes += round_notes([q for q in others if q["round"] == setup["round"]])
+    return questions, note.strip(), notes[:4]
+
+
 def prepare_node(state: PilotState) -> dict:
     """Start a session: parse the request, fetch questions, open a DB record."""
     _, request = last_human(state.get("messages", []))
     setup = parse_request(request, state.get("user_profile") or {}, get_retriever().companies)
-    items = []
-    if setup["company"] != "General":
-        try:
-            items = company_questions(setup["company"], setup["round"], k=10)["questions"]
-        except Exception as exc:  # noqa: BLE001
-            log.warning("Question retrieval failed: %s", exc)
-    questions = pick_questions(items, setup["n"])
-    questions += generate_questions(setup, questions, setup["n"] - len(questions))
+    questions, note, notes = gather_questions(setup)
+    questions += generate_questions(setup, questions, setup["n"] - len(questions), notes=notes)
     session_id = None
     try:
         session_id = crud.start_interview(state.get("user_id", "demo"), setup["company"], setup["round"], setup["mode"])
     except Exception as exc:  # noqa: BLE001
         log.warning("Could not record interview session: %s", exc)
     real = sum(not q["generated"] for q in questions)
-    intro = (f"Starting a {setup['mode'].replace('_', ' ')} mock interview: {setup['company']}, {setup['round']} round, "
-             f"{len(questions)} questions ({real} from real interview experiences). Type 'stop' to end early.")
+    role = f" for {setup['role']}" if setup.get("role") else ""
+    intro = (f"Starting a {setup['mode'].replace('_', ' ')} mock interview: {setup['company']}{role}, {setup['round']} round, "
+             f"{len(questions)} questions ({real} from real interview experiences). "
+             + (note + " " if note else "") + "Type 'stop' to end early.")
     session = {**setup, "questions": questions, "answers": [], "index": 0, "session_id": session_id,
                "pending_answer": None, "done": False, "intro": intro}
     return {"interview_session": session, "messages": [AIMessage(content=intro, name="interview")]}
