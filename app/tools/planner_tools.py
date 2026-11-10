@@ -22,6 +22,7 @@ from app.tools.common import tool_error
 log = get_logger(__name__)
 
 BLOCK_MIN = 90        # longest single study block
+SLOT = 15  # minutes; every session length is a multiple of this
 MIN_BLOCK = 30        # don't schedule leftovers shorter than this
 MOCK_MIN = 60
 MOCK_EVERY = 4        # every 4th day gets a mock interview
@@ -118,10 +119,11 @@ def _add_minutes(t: time, minutes: int) -> time:
 def schedule(topics: list[AllocatedTopic], start: date, end: date, hours_per_day: float,
              day_start: time | None = None) -> list[PlanTask]:
     """Place topic hours into daily slots. Deterministic: same input -> same plan."""
-    daily_min = int(hours_per_day * 60)
+    # Work in 15-minute steps so sessions start at clean times (18:00, 19:30), not 19:27.
+    daily_min = int(hours_per_day * 60) // SLOT * SLOT
     day_start = day_start or (time(9, 0) if hours_per_day > 5 else time(18, 0))
     # [topic, minutes left]; topics too small for one block are skipped.
-    queue = [[t, round(t.hours * 60)] for t in topics if t.hours * 60 >= MIN_BLOCK]
+    queue = [[t, max(SLOT, round(t.hours * 60 / SLOT) * SLOT)] for t in topics if t.hours * 60 >= MIN_BLOCK]
     tasks: list[PlanTask] = []
     studied_this_week: list[str] = []
 
