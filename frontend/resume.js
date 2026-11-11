@@ -129,9 +129,16 @@
     const btn = e.currentTarget;
     if (!profile.github_username) { toast("Add your GitHub username on the Home page (Edit Profile) first"); return; }
     UI.busy(btn, true, " Analyzing");
+    const before = JSON.stringify((await PP.getProgress(uid).catch(() => ({}))).latest_github || null);
     try {
-      await UI.runTurn(`Analyze my GitHub profile (${profile.github_username}) and tell me which projects to highlight for ${profile.target_roles?.[0] || "my target role"}.`, status);
-      status(""); await refresh();
+      const { messages } = await UI.runTurn(`Analyze my GitHub profile (${profile.github_username}) and tell me which projects to highlight for ${profile.target_roles?.[0] || "my target role"}.`, status);
+      status("");
+      const p = await refresh();
+      // A failed lookup (wrong username, rate limit, no network) saves no report, so say why instead of doing nothing.
+      if (JSON.stringify(p?.latest_github || null) === before) {
+        const why = messages.filter((m) => m.agent === "resume").map((m) => m.content).join(" ").slice(0, 220);
+        toast(why || "GitHub analysis returned nothing. Check the username on your profile and try again.", "bad");
+      }
     } catch (err) { status(""); toast(`GitHub analysis failed (${err.message}). Check the username on your profile and try again.`, "bad"); }
     finally { UI.busy(btn, false); }
   });

@@ -83,6 +83,14 @@ def list_reports(user_id: str, kind: str | None = None, db_url: str | None = Non
         return [{"id": r.id, "kind": r.kind, "data": r.json, "created_at": r.created_at.isoformat()} for r in rows]
 
 
+def latest_reports(user_id: str, db_url: str | None = None) -> dict[str, dict]:
+    """Newest report of each kind, keyed like the graph state ("ats_report", ...). Missing kinds are left out."""
+    latest: dict[str, dict] = {}
+    for r in list_reports(user_id, db_url=db_url):  # oldest first, so later rows win
+        latest[f"{r['kind']}_report"] = r["data"]
+    return latest
+
+
 def save_plan(user_id: str, plan: list[dict], approved: bool = False, db_url: str | None = None) -> int:
     ensure_user(user_id, db_url=db_url)
     with session_scope(db_url) as s:

@@ -28,6 +28,8 @@ def test_full_round_trip(profile):
     assert [r["data"]["score"] for r in crud.list_reports("u1", "ats")] == [61, 74]
     with pytest.raises(ValueError):
         crud.add_report("u1", "bogus", {})
+    crud.add_report("u1", "coding", {"weak_topics": []})
+    assert crud.latest_reports("u1") == {"ats_report": {"score": 74}, "coding_report": {"weak_topics": []}}
 
     pid = crud.save_plan("u1", [{"title": "Graphs", "done": True}, {"title": "DP", "done": False}])
     crud.set_plan_approved(pid)

@@ -41,11 +41,13 @@ def _events(stream) -> StreamingResponse:
 
 @router.post("/chat")
 def chat(req: ChatRequest, graph: Graph) -> StreamingResponse:
-    """Send one message. The latest profile and uploaded resume are attached so every agent sees them."""
+    """Send one message. The latest profile, resume and saved reports are attached so every agent sees them,
+    even in a new chat or when the report was made on another page (another thread)."""
     resume = crud.latest_resume(req.user_id)
     graph_input = {"messages": [HumanMessage(req.message)], "user_id": req.user_id,
                    "user_profile": crud.get_profile(req.user_id) or {},
-                   "resume_path": resume["file_path"] if resume else None}
+                   "resume_path": resume["file_path"] if resume else None,
+                   **crud.latest_reports(req.user_id)}
     return _events(stream_run(graph, graph_input, _config(req.user_id, req.thread_id)))
 
 

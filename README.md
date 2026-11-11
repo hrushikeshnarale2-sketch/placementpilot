@@ -25,7 +25,7 @@ interview.
 | 🐙 | **GitHub analyzer** | top languages, which 2–3 repos to put on the resume and why, missing READMEs, project ideas for skill gaps |
 | 🧩 | **Coding profile** | LeetCode (and optional Codeforces) solved counts per topic vs the company's question mix → top 5 weak topics |
 | 🗓️ | **Study planner** | LLM picks topic hours; Python schedules them into 15-minute slots with mock interviews and revision days, checks daily totals, waits for **Approve / Edit / Reject**, exports `.ics` |
-| 🎙️ | **Mock interview** | real questions for the company and round, one at a time; each answer graded on correctness, depth, clarity and structure with a model answer; end-of-session report vs your last session |
+| 🎙️ | **Mock interview** | real questions for the company, round and role (a Data Analyst is not asked Android questions; gaps are filled from the same role at other companies, then practice questions), one at a time; each answer graded on correctness, depth, clarity and structure with a model answer; end-of-session report vs your last session |
 | 📈 | **Progress** | ATS history, interview score trend, plan completion, weak topics |
 
 Web UI: six pages in plain HTML, CSS and JavaScript (no framework), Apple-style design, light/dark mode, works on phones,

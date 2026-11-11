@@ -111,7 +111,7 @@ def approve(state: PilotState, pending: dict) -> dict:
 def overview(pending: dict, ics_path: str) -> str:
     """Deterministic summary of the approved plan (numbers come from Python, not the LLM)."""
     s, plan = pending["summary"], pending["plan"]
-    hours = ", ".join(f"{k} {v} h" for k, v in sorted(s["hours_by_type"].items(), key=lambda kv: -kv[1]))
+    hours = ", ".join(f"{k.replace('_', ' ')} {v} h" for k, v in sorted(s["hours_by_type"].items(), key=lambda kv: -kv[1]))
     days: dict[str, list[str]] = {}
     for t in plan:
         days.setdefault(t["date"], []).append(f"{t['start_time'][:5]} {t['title']} ({t['duration_min']} min)")

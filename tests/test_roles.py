@@ -44,7 +44,9 @@ def test_gather_skips_other_role_and_borrows_same_role(monkeypatch):
     questions, note, notes = interview_graph.gather_questions(setup)
     assert [q["question"] for q in questions] == ["Write a SQL query for the second highest salary?"]
     assert questions[0]["title"] == "Tiger · Data Analyst"
-    assert "Android / mobile" in note and "other companies" in note
+    assert "Android / mobile" in note
+    assert interview_graph.source_text(0, 1, 3, setup) == ("1 asked to Data Analyst at other companies, "
+                                                           "3 practice questions written for this round")
     assert notes == ["About 30 minutes: SQL joins, Pandas, metrics"]  # context for the generated questions
     # Questions from another round are never used, even when retrieval relaxed the round filter.
     questions, note, _ = interview_graph.gather_questions({**setup, "round": "hr"})
@@ -88,3 +90,12 @@ def test_data_fallback_pool():
     setup = {"company": "CRED", "round": "technical", "mode": "company_specific", "role": "Data Analyst"}
     out = interview_graph.generate_questions(setup, [], 2, llm=Broken())
     assert all(q["topic"] in ("sql", "statistics") for q in out)
+
+
+def test_hr_round_keeps_behavioural_questions(monkeypatch):
+    items = [{"question": "How was OOP applied in your projects?", "round": "hr", "topic_tags": ["oops"]},
+             {"question": "Why do you want to join us?", "round": "hr", "topic_tags": ["behavioural"]}]
+    monkeypatch.setattr(interview_graph, "company_questions", lambda company, round_, k: {"questions": items})
+    setup = {"company": "Zoho", "round": "hr", "mode": "hr", "n": 3, "role": None}
+    questions, _, _ = interview_graph.gather_questions(setup)
+    assert [q["question"] for q in questions] == ["Why do you want to join us?"]

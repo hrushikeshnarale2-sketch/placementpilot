@@ -103,6 +103,7 @@ VAGUE_LEVEL = re.compile(r"\b(easy|medium|hard|leetcode|coding contest)\b", re.I
 VAGUE_NOUN = re.compile(r"\bproblems?\b", re.I)
 VAGUE_SUMMARY = re.compile(r"^(mixed|general|basic|some|a few|standard|common|usual)\b.*\bquestions?\b", re.I)
 PUZZLE_TAGS = {"puzzles", "math", "aptitude"}
+HR_TAGS = {"behavioural", "projects"}
 
 
 def is_round_note(text: str) -> bool:
@@ -129,7 +130,8 @@ def pick_questions(items: list[dict], n: int) -> list[dict]:
         seen.add(key)
         topic = (q.get("topic_tags") or ["general"])[0]
         by_topic[topic].append({"question": text, "topic": topic, "source_url": q.get("source_url", ""),
-                                "title": q.get("title", ""), "generated": False})
+                                "title": q.get("title", ""), "company": q.get("company", ""),
+                                "generated": False})
     picked: list[dict] = []
     while len(picked) < n and any(by_topic.values()):
         for topic in list(by_topic):  # round-robin over topics
@@ -219,6 +221,9 @@ def gather_questions(setup: dict) -> tuple[list[dict], str, list[str]]:
             items = in_round(company_questions(company, setup["round"], k=10)["questions"], setup["round"])
         except Exception as exc:  # noqa: BLE001
             log.warning("Question retrieval failed: %s", exc)
+    if setup["round"] == "hr":
+        # Write-ups often file technical questions under "HR"; keep the behavioural and project ones.
+        items = [q for q in items if not q.get("topic_tags") or set(q["topic_tags"]) & HR_TAGS]
     if setup["round"] == "hr" or role_family(role) is None:
         return pick_questions(items, n), "", round_notes(items)
     matching = [q for q in items if same_family(q.get("role"), role)]
@@ -236,11 +241,21 @@ def gather_questions(setup: dict) -> tuple[list[dict], str, list[str]]:
             log.warning("Role question lookup failed: %s", exc)
             others = []
         extra = pick_questions(others, min(n - len(questions), max(1, n // 2)))
-        if extra:
-            note += f" {len(extra)} question(s) come from {role} interviews at other companies."
         questions += extra
         notes += round_notes(others)
     return questions, note.strip(), notes[:4]
+
+
+def source_text(own: int, borrowed: int, practice: int, setup: dict) -> str:
+    """Where the questions came from, in words ("2 asked at TCS, 1 practice question")."""
+    parts = []
+    if own:
+        parts.append(f"{own} asked at {setup['company']}")
+    if borrowed:
+        parts.append(f"{borrowed} asked to {setup.get('role') or 'candidates'} at other companies")
+    if practice:
+        parts.append(f"{practice} practice question{'s' if practice > 1 else ''} written for this round")
+    return ", ".join(parts) or "none found"
 
 
 def prepare_node(state: PilotState) -> dict:
@@ -254,10 +269,12 @@ def prepare_node(state: PilotState) -> dict:
         session_id = crud.start_interview(state.get("user_id", "demo"), setup["company"], setup["round"], setup["mode"])
     except Exception as exc:  # noqa: BLE001
         log.warning("Could not record interview session: %s", exc)
-    real = sum(not q["generated"] for q in questions)
+    own = sum(not q["generated"] and (q.get("company") or setup["company"]) == setup["company"] for q in questions)
+    borrowed = sum(not q["generated"] for q in questions) - own
     role = f" for {setup['role']}" if setup.get("role") else ""
-    intro = (f"Starting a {setup['mode'].replace('_', ' ')} mock interview: {setup['company']}{role}, {setup['round']} round, "
-             f"{len(questions)} questions ({real} from real interview experiences). "
+    kind = {"hr": "an HR", "technical": "a technical", "company_specific": "a company-specific"}[setup["mode"]]
+    intro = (f"Starting {kind} mock interview: {setup['company']}{role}, {setup['round']} round, "
+             f"{len(questions)} questions: {source_text(own, borrowed, len(questions) - own - borrowed, setup)}. "
              + (note + " " if note else "") + "Type 'stop' to end early.")
     session = {**setup, "questions": questions, "answers": [], "index": 0, "session_id": session_id,
                "pending_answer": None, "done": False, "intro": intro}
