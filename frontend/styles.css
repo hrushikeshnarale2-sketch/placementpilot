@@ -1,72 +1,73 @@
-/* PlacementPilot: shared styles in an Apple-like style.
+/* PlacementPilot: shared styles, Apple-like interaction with the PlacementPilot brand theme.
    Ideas used: feedback on press (not on release), critically damped motion, translucent chrome,
    size-specific letter-spacing, light/dark mode, and gentler versions for accessibility settings. */
 
+/* Brand theme (final logo and theme): Orange #D97757, Slate #141413, White, Surface #1F1E1D, Muted #B0AEA5,
+   Ivory #FAF9F5. Helvetica Bold for headings, Regular for body. Orange buttons carry slate text; small orange
+   text on light pages uses a darker orange so it stays readable. */
 :root {
   color-scheme: light dark;
-  --bg: #f5f5f7;
+  --bg: #faf9f5;               /* ivory */
   --surface: #ffffff;
-  --surface-2: #fbfbfd;
-  --fill: rgba(120, 120, 128, 0.12);       /* grey button / field fill */
-  --fill-strong: rgba(120, 120, 128, 0.2);
-  --separator: rgba(60, 60, 67, 0.14);
-  --text: #1d1d1f;
-  --text-2: #5e5e63;
-  --text-3: #6b6b70;
-  --accent: #0071e3;           /* lines, rings, focus */
-  --accent-strong: #0071e3;    /* filled buttons and bubbles with white text */
-  --accent-hover: #0068d6;
-  --accent-text: #005fc2;      /* blue text: passes 4.5:1 on white and grey fills */
-  --accent-soft: rgba(0, 113, 227, 0.1);
-  --on-accent: #ffffff;
+  --surface-2: #f4f3ee;
+  --fill: rgba(20, 20, 19, 0.06);          /* neutral button / field fill, warm like the slate */
+  --fill-strong: rgba(20, 20, 19, 0.11);
+  --separator: rgba(20, 20, 19, 0.12);
+  --text: #141413;             /* slate */
+  --text-2: #55554f;
+  --text-3: #66655e;
+  --accent: #d97757;           /* orange: lines, rings, focus, charts */
+  --accent-strong: #d97757;    /* filled buttons and bubbles, with slate text */
+  --accent-hover: #e08a6d;
+  --accent-text: #a6482a;      /* orange text on light: passes 4.5:1 on white, ivory and fills */
+  --accent-soft: rgba(217, 119, 87, 0.14);
+  --on-accent: #141413;
   --good: #137030;
-  --warn: #9a4500;
-  --bad: #d70015;
+  --warn: #8a5a00;
+  --bad: #c4001a;
   --good-soft: rgba(30, 142, 62, 0.12);
-  --warn-soft: rgba(178, 80, 0, 0.12);
+  --warn-soft: rgba(176, 120, 0, 0.14);
   --bad-soft: rgba(215, 0, 21, 0.1);
-  --chrome: rgba(251, 251, 253, 0.72);      /* translucent nav / sheet material */
+  --chrome: rgba(250, 249, 245, 0.8);       /* translucent nav / sheet material */
   --chrome-edge: rgba(255, 255, 255, 0.5);
-  --scrim: rgba(0, 0, 0, 0.28);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
-  --radius: 18px;
+  --scrim: rgba(20, 20, 19, 0.32);
+  --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04), 0 2px 8px rgba(20, 20, 19, 0.04);
+  --shadow-lg: 0 10px 40px rgba(20, 20, 19, 0.16), 0 2px 8px rgba(20, 20, 19, 0.06);
+  --radius: 20px;
   --radius-sm: 12px;
   /* Ease that settles without overshoot, close to a critically damped spring. */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.25, 0.9, 0.3, 1);
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI",
-    system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-display: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --surface: #1c1c1e;
-    --surface-2: #2c2c2e;
-    --fill: rgba(118, 118, 128, 0.24);
-    --fill-strong: rgba(118, 118, 128, 0.36);
-    --separator: rgba(84, 84, 88, 0.6);
-    --text: #f5f5f7;
-    --text-2: #a1a1a6;
-    --text-3: #9a9aa0;
-    --accent: #0a84ff;
-    --accent-strong: #0071e3;
-    --accent-hover: #0068d6;
-    --accent-text: #66b2ff;
-    --accent-soft: rgba(10, 132, 255, 0.18);
+    --bg: #141413;             /* slate */
+    --surface: #1f1e1d;        /* surface */
+    --surface-2: #2a2927;
+    --fill: rgba(250, 249, 245, 0.08);
+    --fill-strong: rgba(250, 249, 245, 0.14);
+    --separator: rgba(250, 249, 245, 0.12);
+    --text: #faf9f5;           /* ivory */
+    --text-2: #b0aea5;         /* muted */
+    --text-3: #9c9a91;
+    --accent: #d97757;
+    --accent-strong: #d97757;
+    --accent-hover: #e08a6d;
+    --accent-text: #e08a6d;
+    --accent-soft: rgba(217, 119, 87, 0.2);
     --good: #30d158;
-    --warn: #ff9f0a;
+    --warn: #ffcc4d;
     --bad: #ff6b63;
     --good-soft: rgba(48, 209, 88, 0.16);
-    --warn-soft: rgba(255, 159, 10, 0.16);
+    --warn-soft: rgba(255, 204, 77, 0.16);
     --bad-soft: rgba(255, 69, 58, 0.16);
-    --chrome: rgba(29, 29, 31, 0.72);
-    --chrome-edge: rgba(255, 255, 255, 0.08);
-    --scrim: rgba(0, 0, 0, 0.5);
+    --chrome: rgba(20, 20, 19, 0.78);
+    --chrome-edge: rgba(255, 255, 255, 0.06);
+    --scrim: rgba(0, 0, 0, 0.55);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.6);
   }
@@ -78,8 +79,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 100%/1.47 var(--font);   /* rem-based so the user's text size setting scales the layout */
-  letter-spacing: -0.011em;
+  font: 100%/1.5 var(--font);   /* rem-based so the user's text size setting scales the layout */
   -webkit-font-smoothing: antialiased;
   transition: background-color 300ms ease, color 300ms ease;
 }
@@ -92,14 +92,14 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; font-weight: 700; text
 p, li { text-wrap: pretty; }
 .display { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.07; letter-spacing: -0.028em; }
 h1 { font-size: 2rem; line-height: 1.12; letter-spacing: -0.024em; }
-h2 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.018em; font-weight: 600; }
-h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font-weight: 600; }
+h2 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.018em; font-weight: 700; }
+h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font-weight: 700; }
 .lede { font-size: 1.1875rem; line-height: 1.42; color: var(--text-2); letter-spacing: -0.014em; margin: 0.5rem 0 0; }
 .small { font-size: 0.8125rem; letter-spacing: -0.004em; }
 .caption { font-size: 0.75rem; letter-spacing: 0.002em; color: var(--text-3); }
 .muted { color: var(--text-2); }
 .mono { font-family: var(--mono); font-size: 0.875em; }
-.eyebrow { font-size: 0.8125rem; font-weight: 600; color: var(--accent-text); letter-spacing: 0; text-transform: none; }
+.eyebrow { font-size: 0.8125rem; font-weight: 700; color: var(--accent-text); letter-spacing: 0; text-transform: none; }
 
 /* ---------- translucent top navigation ---------- */
 .nav {
@@ -116,13 +116,12 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 }
 .brand {
   display: flex; align-items: center; gap: 0.5rem; margin-right: auto;
-  font-family: var(--font-display); font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; color: var(--text);
+  color: var(--text);
 }
 .brand:hover { text-decoration: none; }
-.brand-mark {
-  width: 1.625rem; height: 1.625rem; border-radius: 0.45rem; display: grid; place-items: center;
-  background: linear-gradient(145deg, #2997ff, #0050c8); color: #fff; font-size: 0.8rem; font-weight: 700;
-}
+.brand-mark { width: 1.75rem; height: 1.75rem; flex: none; display: block; }
+.brand-word { height: 1.0625rem; width: auto; display: block; }
+.brand-word .pilot { fill: currentColor; }
 .nav-links { display: flex; gap: 0.125rem; overflow-x: auto; scrollbar-width: none; }
 .nav-links::-webkit-scrollbar { display: none; }
 .nav-link {
@@ -157,7 +156,7 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 .card.link-card { display: block; color: var(--text); transition: transform 150ms var(--ease-out), box-shadow 300ms var(--ease); }
 .card.link-card:hover { text-decoration: none; box-shadow: var(--shadow-lg); }
 .card.link-card:active { transform: scale(0.98); transition-duration: 100ms; }
-.link-card .icon { font-size: 1.5rem; margin-bottom: 0.75rem; display: block; }
+.link-card .num { display: block; margin-bottom: 0.75rem; color: var(--accent-text); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .link-card p { margin: 0.25rem 0 0; color: var(--text-2); font-size: 0.9375rem; }
 
 /* ---------- buttons: highlight on press, instantly ---------- */
@@ -165,9 +164,9 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
   --btn-bg: var(--fill); --btn-fg: var(--accent-text);
   appearance: none; border: 0; cursor: pointer; font: inherit;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
-  min-height: 2.25rem; padding: 0.5rem 1.125rem; border-radius: 980px;
+  min-height: 2.75rem; padding: 0.625rem 1.25rem; border-radius: 12px;
   background: var(--btn-bg); color: var(--btn-fg);
-  font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap;
+  font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
   transition: transform 100ms ease-out, background-color 200ms var(--ease), opacity 200ms ease, filter 100ms ease-out;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
 }
@@ -182,8 +181,8 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 .btn-plain { --btn-bg: transparent; padding-inline: 0.5rem; }
 .btn-plain:hover { background: var(--fill); }
 .btn-lg { min-height: 3rem; padding: 0.75rem 1.5rem; font-size: 1.0625rem; }
-.btn-sm { min-height: 1.875rem; padding: 0.3rem 0.8rem; font-size: 0.8125rem; }
-.btn-icon { width: 2.25rem; padding: 0; }
+.btn-sm { min-height: 2rem; padding: 0.3rem 0.8rem; font-size: 0.8125rem; border-radius: 9px; }
+.btn-icon { width: 2.75rem; padding: 0; }
 .btn[disabled] { opacity: 0.4; cursor: default; pointer-events: none; }
 .btn .spin { width: 1em; height: 1em; }
 
@@ -221,7 +220,7 @@ select.field { appearance: none; padding-right: 2.25rem;
   background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
   transition: transform 320ms var(--ease);
 }
-@media (prefers-color-scheme: dark) { .seg .thumb { background: #636366; } }
+@media (prefers-color-scheme: dark) { .seg .thumb { background: #3a3a37; } }
 
 /* Drop zone */
 .drop {
@@ -431,7 +430,7 @@ tr:last-child td { border-bottom: 0; }
 }
 .send {
   width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 0; cursor: pointer; flex: none;
-  background: var(--accent-strong); color: #fff; display: grid; place-items: center; font-size: 1.05rem; font-weight: 700;
+  background: var(--accent-strong); color: var(--on-accent); display: grid; place-items: center; font-size: 1.05rem; font-weight: 700;
   transition: transform 100ms ease-out, opacity 200ms ease, filter 100ms ease-out;
 }
 .send:active { transform: scale(0.9); filter: brightness(0.9); }
@@ -515,3 +514,6 @@ label.task { cursor: pointer; }
 @media (max-width: 360px) {
   .nav-links .nav-link { padding: 0.375rem 0.2rem; font-size: 0.75rem; }
 }
+
+/* Line icons in brand orange (replace emoji) */
+.glyph { display: block; margin: 0 auto 0.5rem; color: var(--accent-text); }
