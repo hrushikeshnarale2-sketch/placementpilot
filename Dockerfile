@@ -1,13 +1,28 @@
-# PlacementPilot API + web UI.  Build: make docker   Run: docker run --env-file .env -p 8000:8000 placementpilot
+# PlacementPilot API + web UI in one image.
+#   Local:  make docker && docker run --env-file .env -p 8000:8000 placementpilot
+#   Hosted: python scripts/deploy_space.py <user>/placementpilot   (see docs/DEPLOY.md)
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/app/.hf PORT=8000
+
+# Hosts such as Hugging Face Spaces run the container as user 1000, so the app must not need root.
+RUN useradd --create-home --uid 1000 pilot
 WORKDIR /app
 
+# CPU-only torch first: the default wheel bundles GPU libraries and makes the image several GB larger.
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install torch --index-url https://download.pytorch.org/whl/cpu \
+ && pip install -r requirements.txt
 
-COPY . .
-# Build the knowledge base at start-up if it is missing (needs the embedding model download the first time).
+COPY --chown=pilot . .
+RUN mkdir -p data/uploads data/exports .hf && chown -R pilot /app
+USER pilot
+
+# Build the knowledge base and download both models now, so a cold start takes seconds instead of
+# minutes. Ingest needs no API key: every chunk that needs topic tags already carries them.
+RUN python -m app.rag.ingest --rebuild --exclude-samples \
+ && python -c "from app.core.config import get_settings; from app.rag.reranker import _load_model; _load_model(get_settings().reranker_model)"
+
 EXPOSE 8000
-CMD ["sh", "-c", "test -f data/chunks.jsonl || python -m app.rag.ingest --rebuild --exclude-samples; uvicorn app.api.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "uvicorn app.api.main:app --host 0.0.0.0 --port ${PORT}"]

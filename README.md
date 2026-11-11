@@ -209,6 +209,12 @@ To open it on your phone, run `python -m uvicorn app.api.main:app --host 0.0.0.0
 Other entry points: `make chat` (terminal chat with the whole graph), `python scripts/ask.py "question"` (RAG only),
 `python scripts/seed_demo_user.py` (demo profile), `make docker` (container image).
 
+### Hosting
+
+To put the site online (free on Hugging Face Spaces, or a share link from your laptop), see
+[docs/DEPLOY.md](docs/DEPLOY.md). In short: `hf auth login`, then
+`python scripts/deploy_space.py YOUR_USERNAME/placementpilot --set-secrets`.
+
 ### Demo flow
 
 1. **Home**: create a profile (target company, role, placement date, hours per day, GitHub/LeetCode handles).
