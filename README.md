@@ -63,6 +63,10 @@ flowchart LR
     G -.-> DB[("SQLite<br/>profiles · reports · plans · interviews")]
 ```
 
+![PlacementPilot as a layered network](docs/screenshots/architecture-network.png)
+
+Interactive version: open [`docs/architecture.html`](docs/architecture.html) in a browser and pick a flow to light up its path.
+
 ### The agent graph
 
 Exported from the compiled graph with `make graph` (`docs/graph.mmd`). Dotted edges are conditional.
