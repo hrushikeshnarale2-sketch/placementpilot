@@ -8,6 +8,12 @@ import pytest
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+@pytest.fixture(autouse=True)
+def logins_off(monkeypatch):
+    """Most tests exercise the app without signing in; tests/test_auth.py switches logins back on."""
+    monkeypatch.setattr("app.api.auth.auth_enabled", lambda: False)
+
+
 @pytest.fixture
 def kb_chunks(monkeypatch):
     """Chunks built from tests/fixtures/kb with the real chunkers."""

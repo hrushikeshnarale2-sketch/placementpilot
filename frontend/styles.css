@@ -517,3 +517,13 @@ label.task { cursor: pointer; }
 
 /* Line icons in brand orange (replace emoji) */
 .glyph { display: block; margin: 0 auto 0.5rem; color: var(--accent-text); }
+
+/* Accounts */
+.sign-out { margin-left: 0.25rem; flex: none; }
+.auth { max-width: 26.5rem; margin: 0 auto; padding-top: clamp(1rem, 6vh, 4rem); }
+.auth .brand { justify-content: center; margin-bottom: 1.5rem; }
+.auth .brand-mark { width: 2.75rem; height: 2.75rem; } .auth .brand-word { height: 1.5rem; }
+.auth h1 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 0 0 0.25rem; }
+.auth .seg { width: 100%; } .auth .seg button { flex: 1; }
+.auth .btn-primary { width: 100%; }
+.num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }

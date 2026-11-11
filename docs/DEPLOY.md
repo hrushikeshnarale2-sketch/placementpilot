@@ -107,11 +107,14 @@ The container listens on `$PORT` (default 8000), which is what Render, Railway a
 
 ## Before you share the link
 
-- **There is no login.** Anyone with the link can use the site, and every request spends your
-  Groq quota. The built-in limit is 20 chat requests a minute per user id. Share the link with
-  the people who need it, or add `--private` to keep the Space to yourself.
-- **Profiles are picked by user id**, so a visitor who types someone else's id sees that profile.
-  Do not upload a resume you would not show the class.
+- **Logins are on.** Students create an account with email and password and only ever see their
+  own data. Set `TEACHER_CODE` in `.env` to a phrase only your teachers know; they enter it when
+  creating a teacher account, which shows every student's progress (read-only).
+- **Sign-up is open.** Anyone with the link can create a student account, and every request spends
+  your Groq quota (limit: 20 chat requests a minute per account).
+- **Plain http.** Without HTTPS, passwords travel unencrypted between the browser and the server.
+  Fine for a class demo; ask students not to reuse a real password. With a domain and HTTPS, set
+  `COOKIE_SECURE=true`.
 - **Storage resets on Spaces.** On a free Space the database, uploads and plans are wiped whenever the
   Space restarts or wakes from sleep. Run through the demo flow again after a restart.
 - **First answer is slower.** The models load on the first question after a start (about 20 s).

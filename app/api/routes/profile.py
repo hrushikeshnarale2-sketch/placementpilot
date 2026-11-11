@@ -5,6 +5,7 @@ from functools import lru_cache
 
 from fastapi import APIRouter, HTTPException
 
+from app.api import auth
 from app.core.config import PROJECT_ROOT
 from app.core.schemas import Profile
 from app.db import crud
@@ -13,13 +14,15 @@ router = APIRouter(tags=["profile"])
 
 
 @router.post("/profile")
-def save_profile(profile: Profile) -> dict:
+def save_profile(profile: Profile, account: dict | None = auth.Account) -> dict:
     """Create or update a student's profile."""
+    auth.own(account, profile.user_id)
     return crud.upsert_profile(profile)
 
 
 @router.get("/profile/{user_id}")
-def read_profile(user_id: str) -> dict:
+def read_profile(user_id: str, account: dict | None = auth.Account) -> dict:
+    auth.own(account, user_id, read=True)
     profile = crud.get_profile(user_id)
     if profile is None:
         raise HTTPException(404, f"No profile for '{user_id}'. Create one with POST /profile.")

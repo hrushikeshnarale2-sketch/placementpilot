@@ -23,9 +23,34 @@ const UI = (() => {
   const userId = () => store(USER_KEY);
   const setUserId = (id) => store(USER_KEY, id);
 
+  // ---------- account ----------
+  // The server decides who may see what (session cookie). This cached copy only lets pages draw the right
+  // name and links straight away; `session` then confirms it with the server on every page load.
+  const account = () => { try { return JSON.parse(store("pp_account") || "null"); } catch { return null; } };
+  const onLogin = /login\.html$/.test(location.pathname);
+  function remember(me) { store("pp_auth", "on"); store("pp_account", JSON.stringify(me)); setUserId(me.user_id); }
+  function forget() { store("pp_account", null); setUserId(null); }
+  const session = PP.me().then((me) => {
+    if (!me.auth) { store("pp_auth", "off"); store("pp_account", null); return null; }  // logins switched off
+    if (me.signedOut) { store("pp_auth", "on"); forget(); if (!onLogin) location.replace("login.html"); return null; }
+    remember(me);
+    return me;
+  }).catch(() => account());  // server unreachable: keep what we had, the page will show its own error
+  async function signOut() {
+    try { await PP.signOut(); } catch { /* already signed out */ }
+    forget();
+    location.href = "login.html";
+  }
+  /** A teacher opening progress.html?student=<id> sees that student's numbers (read-only). */
+  function viewedStudent() {
+    const id = new URLSearchParams(location.search).get("student");
+    return id && account()?.role === "teacher" ? id : null;
+  }
+
   /** Pages other than Home need a profile; send the student to onboarding if there is none. */
   function requireUser() {
     const id = userId();
+    if (store("pp_auth") === "on" && !account()) { location.replace("login.html"); return null; }
     if (!id) { location.href = "index.html?next=" + encodeURIComponent(location.pathname.split("/").pop()); }
     return id;
   }
@@ -54,14 +79,18 @@ const UI = (() => {
   // ---------- navigation bar ----------
   function nav() {
     const here = location.pathname.split("/").pop() || "index.html";
-    const links = PAGES.map(([href, label]) =>
+    const acct = account();
+    const pages = acct?.role === "teacher" ? [["teacher.html", "Students"]] : PAGES;
+    const links = pages.map(([href, label]) =>
       el("a", { class: "nav-link", href, "aria-current": href === here ? "page" : null, text: label }));
     const id = userId();
     const bar = el("nav", { class: "nav", "aria-label": "Main" },
       el("div", { class: "nav-inner" },
-        el("a", { class: "brand", href: "index.html", translate: "no", html: MARK + WORD }),
+        el("a", { class: "brand", href: acct?.role === "teacher" ? "teacher.html" : "index.html", translate: "no", html: MARK + WORD }),
         el("div", { class: "nav-links" }, links),
-        id ? el("span", { class: "chip user-pill", title: "Signed in as", translate: "no", text: id }) : null));
+        acct ? el("span", { class: "chip user-pill", title: `Signed in as ${acct.email}`, translate: "no", text: acct.name.split(" ")[0] })
+          : id ? el("span", { class: "chip user-pill", title: "Signed in as", translate: "no", text: id }) : null,
+        acct ? el("button", { class: "btn btn-plain btn-sm sign-out", type: "button", text: "Sign Out", onclick: signOut }) : null));
     document.body.prepend(bar);
     const skip = el("a", { class: "skip", href: "#main", text: "Skip to Content" });
     skip.addEventListener("click", (e) => { e.preventDefault(); const m = $("#main"); if (m) { m.focus(); m.scrollIntoView(); } });
@@ -357,6 +386,6 @@ const UI = (() => {
     }
   }
 
-  return { userId, setUserId, requireUser, store, el, $, esc, nav, toast, openSheet, segmented, md, inline,
+  return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, md, inline,
     fmtDate, fmtDay, fmtDateTime, agentLabel, logToChat, runTurn, canAutofocus, confirmTap, param, guardUnsaved, TYPE_LABELS, lineChart, barList, ring, scoreTone, busy };
 })();

@@ -49,6 +49,12 @@ class Settings(BaseSettings):
     rerank_top_n: int = 20  # fused candidates scored by the cross-encoder; lower (e.g. 10) is faster on CPU
     rag_min_score: float = 0.3  # reranker scores are 0..1 (sigmoid); tune on eval/rag_testset.jsonl
 
+    # Accounts
+    auth_required: bool = True  # False = no login, anyone picks a user id (handy for local experiments)
+    teacher_code: str | None = None  # teachers must enter this to sign up; unset = no teacher sign-ups
+    cookie_secure: bool = False  # set True once the site is served over HTTPS
+    session_days: int = 14
+
     # Calendar
     enable_google_calendar: bool = False
     google_client_secrets_file: str = "credentials.json"

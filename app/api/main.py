@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import chat, profile, progress, upload
+from app.api.routes import auth, chat, profile, progress, upload
 from app.core.config import PROJECT_ROOT
 from app.core.logging import setup_logging
 
@@ -21,7 +21,7 @@ app = FastAPI(title="PlacementPilot API", version="0.1.0",
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
                    allow_methods=["*"], allow_headers=["*"])
 
-for module in (profile, upload, chat, progress):
+for module in (auth, profile, upload, chat, progress):
     app.include_router(module.router)
 
 

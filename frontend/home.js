@@ -41,7 +41,7 @@
     $("#onboarding").classList.remove("hidden");
     $("#form-title").textContent = editing ? "Edit your profile." : "Prepare for placements with a plan that knows your company.";
     $("#cancel-edit").classList.toggle("hidden", !editing);
-    $("#load-existing").classList.toggle("hidden", !!editing);
+    $("#load-existing")?.classList.toggle("hidden", !!editing);
     form.elements.user_id.readOnly = !!editing;
     $("#save").textContent = editing ? "Save Changes" : "Create Profile";
     if (!editing && !form.elements.grad_year.value) {
@@ -96,8 +96,22 @@
   form.addEventListener("submit", () => { dirty = false; });
   UI.guardUnsaved(() => dirty && !$("#onboarding").classList.contains("hidden"));
 
-  UI.nav();
-  const id = UI.userId();
-  if (!id) { showForm(false); return; }
-  PP.getProfile(id).then(showHome).catch(() => { UI.setUserId(null); showForm(false); });
+  // Wait for the server to say who is signed in, so a signed-out visitor never sees the form flash by.
+  UI.session.then((acct) => {
+    if (UI.store("pp_auth") === "on" && !acct) return;            // being sent to the login page
+    if (acct?.role === "teacher") { location.replace("teacher.html"); return; }
+    UI.nav();
+    if (acct) {  // signed in: the account decides the username, and "switch profile" becomes "sign out"
+      form.elements.user_id.value = acct.user_id;
+      form.elements.user_id.closest("label").classList.add("hidden");
+      form.elements.name.value = acct.name;
+      $("#load-existing").remove();
+      const out = $("#switch-user").cloneNode(true);
+      out.textContent = "Sign Out"; out.addEventListener("click", UI.signOut);
+      $("#switch-user").replaceWith(out);
+    }
+    const id = UI.userId();
+    if (!id) { showForm(false); return; }
+    PP.getProfile(id).then(showHome).catch(() => { if (!acct) UI.setUserId(null); showForm(false); });
+  });
 })();

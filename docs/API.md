@@ -55,3 +55,21 @@ Plain HTML, CSS and JavaScript in `frontend/`, served by the API at http://local
 | Progress | `progress.html` + `progress.js` | ATS and interview trends, plan completion, weak topics |
 
 Shared code: `api.js` (HTTP + SSE), `app.js` (nav, toasts, sheets, markdown, charts), `views.js` (plan, grade and report views), `styles.css` (Apple-style design tokens, light/dark mode, reduced motion / transparency / contrast).
+
+## Accounts
+
+Logins are on by default (`AUTH_REQUIRED=true`). The browser holds a session token in an HttpOnly cookie;
+every endpoint except `/health`, `/companies` and `/auth/*` answers `401` without it.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/auth/signup` | body `{name, email, password, role: student\|teacher, teacher_code?}`; signs in and returns the account |
+| POST | `/auth/login` | body `{email, password}`; same error for an unknown email and a wrong password |
+| POST | `/auth/logout` | ends the session |
+| GET | `/auth/me` | the signed-in account, `401` if signed out, `{"auth": false}` if logins are off |
+| GET | `/teacher/students` | teachers only: one row per student (ATS score, plan completion, interviews, weak topics) |
+
+Rules: a student may read and change only their own `user_id` (`403` otherwise) and only conversation threads
+named `<user_id>` or `<user_id>-...`. A teacher may read any student's profile, progress and plan, and change
+none of them. Passwords are stored as salted scrypt hashes; sessions as SHA-256 hashes of the token.
+Sign-in is limited to 8 attempts a minute per email and per IP address.

@@ -1,6 +1,6 @@
 """CRUD helpers. Every function takes an optional `db_url` so tests can use a temp database."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 
@@ -8,6 +8,7 @@ from app.core.guard import mask_pii
 from app.core.schemas import Profile
 from app.db.base import session_scope
 from app.db.models import (
+    AccountRow,
     GuardEventRow,
     InterviewAnswerRow,
     InterviewSessionRow,
@@ -15,6 +16,7 @@ from app.db.models import (
     ProfileRow,
     ReportRow,
     ResumeRow,
+    SessionRow,
     User,
 )
 
@@ -185,3 +187,63 @@ def guard_counts(user_id: str, db_url: str | None = None) -> dict[str, int]:
     for kind in rows:
         counts[kind] = counts.get(kind, 0) + 1
     return counts
+
+
+# ---------- accounts and sessions ----------
+
+def _account_dict(row: AccountRow) -> dict:
+    return {"id": row.id, "email": row.email, "name": row.name, "role": row.role, "user_id": row.user_id,
+            "password_hash": row.password_hash}
+
+
+def create_account(email: str, name: str, password_hash: str, role: str, user_id: str,
+                   db_url: str | None = None) -> dict | None:
+    """Create a login and its `users` row. Returns None when the email is already registered."""
+    with session_scope(db_url) as s:
+        if s.scalar(select(AccountRow).where(AccountRow.email == email)) is not None:
+            return None
+        s.add(User(id=user_id, name=name))
+        s.flush()
+        row = AccountRow(email=email, name=name, password_hash=password_hash, role=role, user_id=user_id)
+        s.add(row)
+        s.flush()
+        return _account_dict(row)
+
+
+def account_by_email(email: str, db_url: str | None = None) -> dict | None:
+    with session_scope(db_url) as s:
+        row = s.scalar(select(AccountRow).where(AccountRow.email == email))
+        return _account_dict(row) if row else None
+
+
+def add_session(token_hash: str, account_id: int, days: int, db_url: str | None = None) -> None:
+    with session_scope(db_url) as s:
+        s.add(SessionRow(token_hash=token_hash, account_id=account_id, expires_at=datetime.now(UTC) + timedelta(days=days)))
+
+
+def account_for_session(token_hash: str, db_url: str | None = None) -> dict | None:
+    """The account behind a session token, or None if the session is unknown or expired."""
+    with session_scope(db_url) as s:
+        sess = s.get(SessionRow, token_hash)
+        if sess is None:
+            return None
+        expires = sess.expires_at if sess.expires_at.tzinfo else sess.expires_at.replace(tzinfo=UTC)  # SQLite drops tz
+        if expires < datetime.now(UTC):
+            s.delete(sess)
+            return None
+        row = s.get(AccountRow, sess.account_id)
+        return _account_dict(row) if row else None
+
+
+def delete_session(token_hash: str, db_url: str | None = None) -> None:
+    with session_scope(db_url) as s:
+        sess = s.get(SessionRow, token_hash)
+        if sess is not None:
+            s.delete(sess)
+
+
+def list_students(db_url: str | None = None) -> list[dict]:
+    """Every student account, newest first (for the teacher view)."""
+    with session_scope(db_url) as s:
+        rows = s.scalars(select(AccountRow).where(AccountRow.role == "student").order_by(AccountRow.created_at.desc()))
+        return [{k: v for k, v in _account_dict(r).items() if k != "password_hash"} for r in rows]

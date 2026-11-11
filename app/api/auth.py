@@ -1,0 +1,94 @@
+"""Logins: password hashing, session cookies and the checks that tie every request to its account.
+
+Passwords are hashed with scrypt (standard library, deliberately slow and salted). The browser holds a
+random session token in an HttpOnly cookie; the database stores only its hash.
+"""
+
+import hashlib
+import hmac
+import re
+import secrets
+
+from fastapi import Depends, HTTPException, Request, Response
+
+from app.core.config import get_settings
+from app.db import crud
+
+COOKIE = "pp_session"
+EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
+MIN_PASSWORD = 8
+_SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32}
+
+
+def auth_enabled() -> bool:
+    """Logins are on unless AUTH_REQUIRED=false (tests and quick local experiments)."""
+    return get_settings().auth_required
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, **_SCRYPT)
+    return f"scrypt${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        _, salt, digest = stored.split("$")
+        candidate = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), **_SCRYPT)
+    except (ValueError, TypeError):
+        return False
+    return hmac.compare_digest(candidate.hex(), digest)  # constant-time, so timing reveals nothing
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def new_user_id(email: str) -> str:
+    """A readable, unique id for the account's data, e.g. `asha-3f9a1c`."""
+    stem = re.sub(r"[^a-z0-9]+", "-", email.split("@")[0].lower()).strip("-")[:24] or "user"
+    return f"{stem}-{secrets.token_hex(3)}"
+
+
+def start_session(response: Response, account_id: int) -> None:
+    """Create a session and hand its token to the browser as an HttpOnly cookie."""
+    settings = get_settings()
+    token = secrets.token_urlsafe(32)
+    crud.add_session(_token_hash(token), account_id, settings.session_days)
+    response.set_cookie(COOKIE, token, max_age=settings.session_days * 86400, httponly=True, samesite="lax",
+                        secure=settings.cookie_secure, path="/")
+
+
+def end_session(request: Request, response: Response) -> None:
+    token = request.cookies.get(COOKIE)
+    if token:
+        crud.delete_session(_token_hash(token))
+    response.delete_cookie(COOKIE, path="/")
+
+
+def current_account(request: Request) -> dict | None:
+    """Dependency: the signed-in account. None only when logins are switched off; otherwise 401 if signed out."""
+    if not auth_enabled():
+        return None
+    token = request.cookies.get(COOKIE)
+    account = crud.account_for_session(_token_hash(token)) if token else None
+    if account is None:
+        raise HTTPException(401, "Please sign in.")
+    return account
+
+
+Account = Depends(current_account)
+
+
+def own(account: dict | None, user_id: str, *, read: bool = False) -> None:
+    """Allow the request only for the account's own data. Teachers may also read (never change) a student's."""
+    if account is None or account["user_id"] == user_id:
+        return
+    if read and account["role"] == "teacher":
+        return
+    raise HTTPException(403, "You can only open your own data.")
+
+
+def teacher_only(account: dict | None) -> None:
+    if account is not None and account["role"] != "teacher":
+        raise HTTPException(403, "This page is for teachers.")

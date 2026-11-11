@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Students · PlacementPilot</title>
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="main" tabindex="-1" class="page">
+    <div class="page-head">
+      <p class="eyebrow">Teacher view</p>
+      <h1 class="display">Your students.</h1>
+      <p class="lede" id="summary">Resume score, plan progress and mock interview results for every student account.</p>
+    </div>
+    <section class="card">
+      <div class="card-head"><h2>Students</h2>
+        <input class="field" id="search" type="search" placeholder="Search name, branch or company…" aria-label="Search students" autocomplete="off" style="max-width:18rem"></div>
+      <div id="list"></div>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>

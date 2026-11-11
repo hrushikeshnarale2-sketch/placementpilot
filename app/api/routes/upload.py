@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
+from app.api import auth
 from app.core.config import PROJECT_ROOT
 from app.core.guard import document_injection
 from app.db import crud
@@ -25,8 +26,10 @@ def safe_name(filename: str) -> str:
 
 
 @router.post("/upload/resume")
-async def upload_resume(user_id: Annotated[str, Form()], file: Annotated[UploadFile, File()]) -> dict:
+async def upload_resume(user_id: Annotated[str, Form()], file: Annotated[UploadFile, File()],
+                        account: dict | None = auth.Account) -> dict:
     """Save a PDF/DOCX resume and remember it as the user's latest. The chat's resume agent reads it."""
+    auth.own(account, user_id)
     if not USER_ID.match(user_id):
         raise HTTPException(400, "user_id may only contain letters, digits, '.', '_' and '-'.")
     name = safe_name(file.filename or "")

@@ -209,6 +209,13 @@ To open it on your phone, run `python -m uvicorn app.api.main:app --host 0.0.0.0
 Other entry points: `make chat` (terminal chat with the whole graph), `python scripts/ask.py "question"` (RAG only),
 `python scripts/seed_demo_user.py` (demo profile), `make docker` (container image).
 
+### Accounts
+
+Students and teachers sign in with email and password (`login.html`). Each student sees only their own
+data. Teachers create an account with the `TEACHER_CODE` from `.env` and get a Students page with every
+student's resume score, plan progress and interview results (read-only). Set `AUTH_REQUIRED=false` to
+run without logins on your own machine. Details: [docs/API.md](docs/API.md#accounts).
+
 ### Hosting
 
 To put the site online, see [docs/DEPLOY.md](docs/DEPLOY.md). It covers a free Oracle Cloud server
@@ -273,8 +280,8 @@ python scripts/import_jd_csv.py data/external/job_title_des.csv data/external/da
   (see the red-team misses). A model such as Prompt Guard could be added in front of them.
 - **Free-tier limits.** Groq's free tier caps requests per minute, so evaluation runs one call at a time. On a laptop CPU
   the reranker is the slowest retrieval step (lower `RERANK_TOP_N` to trade a little quality for speed).
-- **Single user per username, no login.** Profiles are local in SQLite, with no passwords; it is meant to run on your own
-  machine.
+- **Simple logins.** Email and password only: no email verification, password reset or Google/Apple sign-in
+  (those need a domain with HTTPS). Data created before logins were added is not attached to any account.
 - **Google Calendar sync is off** (`ENABLE_GOOGLE_CALENDAR=false`); the `.ics` file imports into any calendar.
 - **The evaluation set is small** (20 RAG questions, 30 routing messages), so treat the numbers as indicative.
 

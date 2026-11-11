@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in · PlacementPilot</title>
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="main" tabindex="-1" class="page">
+    <div class="auth">
+      <a class="brand" id="brand" href="login.html" translate="no" aria-label="PlacementPilot"></a>
+      <form id="auth-form" class="card form" novalidate>
+        <div>
+          <h1 id="title">Welcome back.</h1>
+          <p class="muted small" id="subtitle">Sign in to pick up where you left off.</p>
+        </div>
+        <div class="seg" id="mode" data-value="in"><button data-value="in">Sign In</button><button data-value="up">Create Account</button></div>
+
+        <div class="form hidden" id="signup-only">
+          <div>
+            <span class="lbl" id="role-label" style="margin-bottom:.375rem">I am a</span>
+            <div class="seg" id="role" data-value="student" aria-labelledby="role-label"><button data-value="student">Student</button><button data-value="teacher">Teacher</button></div>
+          </div>
+          <label class="lbl">Full name <input class="field" name="name" autocomplete="name" maxlength="200" placeholder="e.g. Asha Rao…"></label>
+        </div>
+
+        <label class="lbl">Email <input class="field" name="email" type="email" required autocomplete="email" spellcheck="false" autocapitalize="none" inputmode="email" placeholder="you@college.edu…"></label>
+        <label class="lbl">Password
+          <input class="field" name="password" type="password" required minlength="8" maxlength="200" autocomplete="current-password">
+          <span class="hint hidden" id="pw-hint">At least 8 characters.</span>
+        </label>
+        <label class="lbl hidden" id="code-row">Teacher code
+          <input class="field" name="teacher_code" type="password" autocomplete="off" maxlength="200">
+          <span class="hint">Given to teachers by whoever runs this site.</span>
+        </label>
+
+        <div class="banner banner-bad hidden" id="error" role="alert"></div>
+        <button class="btn btn-primary btn-lg" id="submit" type="submit">Sign In</button>
+      </form>
+    </div>
+  </main>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

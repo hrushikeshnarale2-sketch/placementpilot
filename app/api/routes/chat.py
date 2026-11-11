@@ -8,6 +8,7 @@ from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
+from app.api import auth
 from app.api.deps import get_graph
 from app.api.ratelimit import chat_limiter
 from app.api.sse import fixed_reply, stream_run
@@ -44,9 +45,10 @@ def _events(stream) -> StreamingResponse:
 
 
 @router.post("/chat")
-def chat(req: ChatRequest, graph: Graph) -> StreamingResponse:
+def chat(req: ChatRequest, graph: Graph, account: dict | None = auth.Account) -> StreamingResponse:
     """Send one message. The latest profile, resume and saved reports are attached so every agent sees them,
     even in a new chat or when the report was made on another page (another thread)."""
+    own_thread(account, req.user_id, req.thread_id)
     limit(req.user_id)
     thread = req.thread_id or req.user_id
     if guarded := chat_guard(req.message):
@@ -63,8 +65,9 @@ def chat(req: ChatRequest, graph: Graph) -> StreamingResponse:
 
 
 @router.post("/resume_graph")
-def resume_graph(req: ResumeRequest, graph: Graph) -> StreamingResponse:
+def resume_graph(req: ResumeRequest, graph: Graph, account: dict | None = auth.Account) -> StreamingResponse:
     """Answer a pause (plan approval or interview question) and continue the run."""
+    own_thread(account, req.user_id, req.thread_id)
     limit(req.user_id)
     value = req.value
     if isinstance(value, str):
@@ -72,6 +75,14 @@ def resume_graph(req: ResumeRequest, graph: Graph) -> StreamingResponse:
     elif isinstance(value.get("instructions"), str):
         value = {**value, "instructions": mask_pii(value["instructions"])}
     return _events(stream_run(graph, Command(resume=value), _config(req.user_id, req.thread_id)))
+
+
+def own_thread(account: dict | None, user_id: str, thread_id: str | None) -> None:
+    """The request must be for the caller's own data, and conversation threads are namespaced by user id
+    (`<user_id>` or `<user_id>-...`), so nobody can read or continue someone else's conversation."""
+    auth.own(account, user_id)
+    if account is not None and thread_id and thread_id != user_id and not thread_id.startswith(user_id + "-"):
+        raise HTTPException(403, "That conversation belongs to another account.")
 
 
 def limit(user_id: str) -> None:

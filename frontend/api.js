@@ -15,16 +15,23 @@ const PP = (() => {
       body: body ? JSON.stringify(body) : undefined,
     });
     if (!res.ok) {
-      const detail = await res.json().catch(() => ({}));
-      throw new Error(detail.detail ? JSON.stringify(detail.detail) : `HTTP ${res.status}`);
+      signedOut(res);
+      const detail = (await res.json().catch(() => ({}))).detail;
+      throw new Error(typeof detail === "string" ? detail : detail ? JSON.stringify(detail) : `HTTP ${res.status}`);
     }
     return res.json();
+  }
+
+  // A 401 means the session ended (signed out elsewhere or expired): go back to the login page.
+  function signedOut(res) {
+    if (res.status === 401 && !/login\.html$/.test(location.pathname)) location.replace("login.html");
   }
 
   // Read an SSE stream and call handlers.<eventName>(data) for each event.
   // Events: agent, token, message, tool, interrupt, error, final.
   async function readEvents(res, handlers) {
     if (!res.ok) {  // e.g. 429 "Too many messages. Wait 20 s and try again."
+      signedOut(res);
       const detail = (await res.json().catch(() => ({}))).detail;
       throw new Error(typeof detail === "string" ? detail : `HTTP ${res.status}`);
     }
@@ -56,6 +63,19 @@ const PP = (() => {
 
   return {
     health: () => request("GET", "/health"),
+
+    // Accounts. me() resolves to {auth: false} when logins are off, {auth: true, signedOut: true} when
+    // nobody is signed in, or {auth: true, user_id, name, email, role}.
+    me: async () => {
+      const res = await fetch(BASE + "/auth/me");
+      if (res.status === 401) return { auth: true, signedOut: true };
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+    signUp: (body) => request("POST", "/auth/signup", body),
+    signIn: (email, password) => request("POST", "/auth/login", { email, password }),
+    signOut: () => request("POST", "/auth/logout"),
+    students: () => request("GET", "/teacher/students"),
     companies: () => request("GET", "/companies"),
 
     // profile: {user_id, name, branch, grad_year, target_companies: [], target_roles: [],
@@ -68,7 +88,7 @@ const PP = (() => {
       form.append("user_id", userId);
       form.append("file", file);
       const res = await fetch(BASE + "/upload/resume", { method: "POST", body: form });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `HTTP ${res.status}`);
+      if (!res.ok) { signedOut(res); throw new Error((await res.json().catch(() => ({}))).detail || `HTTP ${res.status}`); }
       return res.json(); // {file_path, resume_id, bytes, pages, warning?}
     },
 

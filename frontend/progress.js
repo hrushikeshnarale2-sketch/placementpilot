@@ -2,9 +2,16 @@
 
 (() => {
   const { $, el } = UI;
-  const uid = UI.requireUser();
+  const student = UI.viewedStudent();  // a teacher looking at one student
+  const uid = student || UI.requireUser();
   if (!uid) return;
   UI.nav();
+  if (student) {
+    const name = new URLSearchParams(location.search).get("name") || student;
+    $(".page-head .eyebrow").textContent = "Student progress";
+    $(".page-head h1").textContent = name;
+    $(".page-head .lede").replaceChildren(el("a", { href: "teacher.html", text: "← All students" }));
+  }
 
   function stat(value, label, sub) {
     return el("div", { class: "card stat" }, el("strong", { text: value }), el("span", { text: label }),
