@@ -2,9 +2,60 @@
 
 The API and the web pages run as one Docker container, so any host that runs a Dockerfile works.
 The app loads two models (embeddings and a reranker) and needs about 2 GB of memory, which rules
-out most free tiers (Render and Railway give 0.5 GB). Two options that cost nothing:
+out most free tiers (Render and Railway give 0.5 GB). Three options that cost nothing:
 
-## Option 1: Hugging Face Spaces (public link, free)
+## Option 1: Oracle Cloud free server (always on, data kept)
+
+Oracle's Always Free tier includes an ARM server with up to 4 CPUs and 24 GB of memory, which is
+plenty. Sign-up asks for a card to verify identity; the Always Free resources are not charged.
+
+**A. Create the server** (Oracle Cloud console, <https://cloud.oracle.com>)
+
+1. **Compute -> Instances -> Create instance.**
+2. **Image:** Canonical Ubuntu 24.04. **Shape:** Ampere, `VM.Standard.A1.Flex`, 2 OCPUs and 12 GB
+   (both inside the free allowance). If the console says "Out of capacity", try another
+   availability domain or try again later; this is common in busy regions.
+3. Keep "Assign a public IPv4 address" on, download the **private SSH key**, and create.
+4. Note the server's **public IP address**.
+5. Open the web port: on the instance page click the **subnet**, then its **security list**, then
+   **Add Ingress Rules** with Source CIDR `0.0.0.0/0`, IP protocol TCP, destination port `80`.
+
+**B. Install the site** (from your PC, in PowerShell or a terminal)
+
+```bash
+ssh -i path/to/your-key.key ubuntu@YOUR_SERVER_IP
+
+git clone https://github.com/hrushikeshnarale2-sketch/placementpilot.git
+cd placementpilot
+cp .env.example .env && nano .env      # fill in GROQ_API_KEY, save with Ctrl+O, exit with Ctrl+X
+bash scripts/setup_server.sh
+```
+
+The script installs Docker, opens port 80 on the server's own firewall, builds the image (10 to
+20 minutes the first time) and starts the site. When it finishes, open `http://YOUR_SERVER_IP`.
+
+**C. Day to day**
+
+```bash
+git pull && sudo docker compose up -d --build     # publish a newer version
+sudo docker compose logs --tail 50                # see what the app is doing
+sudo docker compose down                          # stop the site
+```
+
+Profiles, resumes, plans and interview history live on Docker volumes, so they survive rebuilds
+and reboots. The site restarts by itself if the server reboots.
+
+Things to know about this option:
+
+- The address is plain `http://` on an IP. Browsers show "Not secure", which is fine for a demo.
+  HTTPS needs a domain name (ask if you want it added).
+- Pick the Ampere (ARM) shape. The other free shape, `VM.Standard.E2.1.Micro`, has 1 GB of
+  memory. The script adds swap on small machines, but the site will be slow there.
+- Oracle may reclaim Always Free servers that sit idle for a week
+  (see <https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>).
+  If the site stops answering, start the instance again from the console.
+
+## Option 2: Hugging Face Spaces (public link, free, no server to manage)
 
 A free Space gives 2 CPUs and 16 GB of memory. It sleeps after about two days without visitors
 and wakes on the next visit.
@@ -29,7 +80,7 @@ To publish a newer version, commit your changes and run the same command again.
 Prefer not to let the script touch your keys? Leave out `--set-secrets` and add `GROQ_API_KEY`
 by hand under the Space's **Settings -> Variables and secrets**.
 
-## Option 2: Your laptop with a share link (demo day)
+## Option 3: Your laptop with a share link (demo day)
 
 Nothing to deploy: run the site locally and open a temporary tunnel to it.
 
@@ -57,6 +108,6 @@ The container listens on `$PORT` (default 8000), which is what Render, Railway a
   the people who need it, or add `--private` to keep the Space to yourself.
 - **Profiles are picked by user id**, so a visitor who types someone else's id sees that profile.
   Do not upload a resume you would not show the class.
-- **Storage resets.** On a free Space the database, uploads and plans are wiped whenever the
+- **Storage resets on Spaces.** On a free Space the database, uploads and plans are wiped whenever the
   Space restarts or wakes from sleep. Run through the demo flow again after a restart.
 - **First answer is slower.** The models load on the first question after a start (about 20 s).

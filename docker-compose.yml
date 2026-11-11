@@ -1,0 +1,22 @@
+# One-server deployment (see docs/DEPLOY.md):   sudo docker compose up -d --build
+services:
+  app:
+    build: .
+    image: placementpilot
+    restart: unless-stopped          # comes back after a crash or a server reboot
+    env_file: .env
+    environment:
+      # Keep everything users create on named volumes, so a rebuild never wipes it.
+      DATABASE_URL: sqlite:///data/state/placementpilot.db
+      CHECKPOINT_DB: data/state/checkpoints.sqlite
+    ports:
+      - "80:8000"
+    volumes:
+      - state:/app/data/state
+      - uploads:/app/data/uploads
+      - exports:/app/data/exports
+
+volumes:
+  state:
+  uploads:
+  exports:

@@ -211,9 +211,10 @@ Other entry points: `make chat` (terminal chat with the whole graph), `python sc
 
 ### Hosting
 
-To put the site online (free on Hugging Face Spaces, or a share link from your laptop), see
-[docs/DEPLOY.md](docs/DEPLOY.md). In short: `hf auth login`, then
-`python scripts/deploy_space.py YOUR_USERNAME/placementpilot --set-secrets`.
+To put the site online, see [docs/DEPLOY.md](docs/DEPLOY.md). It covers a free Oracle Cloud server
+(`bash scripts/setup_server.sh` on the server), Hugging Face Spaces
+(`python scripts/deploy_space.py YOUR_USERNAME/placementpilot --set-secrets`) and a share link
+from your laptop.
 
 ### Demo flow
 

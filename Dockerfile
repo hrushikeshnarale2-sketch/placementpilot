@@ -16,7 +16,7 @@ RUN pip install torch --index-url https://download.pytorch.org/whl/cpu \
  && pip install -r requirements.txt
 
 COPY --chown=pilot . .
-RUN mkdir -p data/uploads data/exports .hf && chown -R pilot /app
+RUN mkdir -p data/uploads data/exports data/state .hf && chown -R pilot /app
 USER pilot
 
 # Build the knowledge base and download both models now, so a cold start takes seconds instead of
