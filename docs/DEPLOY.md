@@ -31,6 +31,10 @@ cp .env.example .env && nano .env      # fill in GROQ_API_KEY, save with Ctrl+O,
 bash scripts/setup_server.sh
 ```
 
+If the GitHub repo is private, `git clone` asks for your GitHub username and a password. GitHub
+does not accept your account password there: create a token at
+<https://github.com/settings/tokens> (classic, with the `repo` scope) and paste it as the password.
+
 The script installs Docker, opens port 80 on the server's own firewall, builds the image (10 to
 20 minutes the first time) and starts the site. When it finishes, open `http://YOUR_SERVER_IP`.
 
