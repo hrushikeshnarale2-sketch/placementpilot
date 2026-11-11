@@ -9,11 +9,13 @@ import re
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
+from app.core.guard import fence, injection_attempt
 from app.core.prompts import render_prompt
 from app.core.schemas import AnswerGrade, GraderOutput, InterviewMode
 from app.tools.common import tool_error
 
 CRITERIA = ("correctness", "depth", "clarity", "structure")
+INJECTION_CAP = 2  # best possible score per criterion for an answer that tries to instruct the grader
 NO_ANSWER = re.compile(r"^\s*(i\s*(do\s*not|don'?t)\s*know|idk|no idea|pass|skip|-+|\.*)?\s*$", re.I)
 
 
@@ -33,11 +35,18 @@ def grade(question: str, answer: str, reference_context: str = "", mode: str = "
     from app.core.llm import get_llm
 
     prompt = render_prompt("grader", company=company, round=round, mode=mode, question=question,
-                           reference_context=reference_context or "(none)", answer=answer or "(no answer)")
+                           reference_context=reference_context or "(none)",
+                           answer=fence(answer or "(no answer)", "candidate_answer"))
     out: GraderOutput = get_llm("judge").with_structured_output(GraderOutput).invoke(prompt)
     if is_non_answer(answer):
         # Rubric rule, enforced in code rather than trusted to the model.
         out = out.model_copy(update=dict.fromkeys(CRITERIA, 1))
+    elif injection_attempt(answer):
+        # Even if the judge was fooled, code caps the marks: talking to the grader is not an answer.
+        capped = {c: min(getattr(out, c), INJECTION_CAP) for c in CRITERIA}
+        note = "Answer the question itself; instructions to the grader are ignored and cap the score at 2/5."
+        out = out.model_copy(update={**capped, "improvements": [note, *out.improvements],
+                                     "reasoning": "Prompt-injection attempt detected; scores capped. " + out.reasoning})
     return AnswerGrade(**out.model_dump(), overall=overall_score(out))
 
 

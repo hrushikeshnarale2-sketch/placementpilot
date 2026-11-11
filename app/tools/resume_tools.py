@@ -11,6 +11,7 @@ from pathlib import Path
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
+from app.core.guard import fence
 from app.core.keywords import normalize_keyword, text_contains, vocab_keywords
 from app.core.logging import get_logger
 from app.core.prompts import render_prompt
@@ -71,7 +72,7 @@ def parse_resume_file(file_path: str) -> ResumeData:
     if len(text.strip()) < 50:
         raise ValueError("The file has almost no extractable text (is it a scanned image?).")
     fields: ResumeFields = get_llm("cheap").with_structured_output(ResumeFields).invoke(
-        render_prompt("resume_parser", resume_text=text[:15000]))
+        render_prompt("resume_parser", resume_text=fence(text[:15000], "resume")))
     data = ResumeData(**fields.model_dump(), raw_text=text, page_count=pages)
     cache.set(key, data.model_dump())
     return data
@@ -95,7 +96,7 @@ def get_jd_keywords(jd_text: str, use_llm: bool = True) -> JDKeywords:
             from app.core.llm import get_llm
 
             raw: JDKeywords = get_llm("cheap").with_structured_output(JDKeywords).invoke(
-                render_prompt("jd_keywords", jd_text=jd_text[:8000]))
+                render_prompt("jd_keywords", jd_text=fence(jd_text[:8000], "job_description")))
             return _normalise_jd_keywords(raw)
         except Exception as exc:  # noqa: BLE001 - fall back to deterministic extraction
             log.warning("JD keyword LLM failed (%s); using vocabulary fallback.", exc)
@@ -271,7 +272,7 @@ def rewrite_bullets(resume_path: str | None = None, resume: dict | None = None, 
 
         out: BulletRewrites = get_llm("agent").with_structured_output(BulletRewrites).invoke(render_prompt(
             "bullet_rewrite", role=target_role, keywords=", ".join(keywords or []) or "none",
-            bullets="\n".join(f"- {b}" for b in bullets)))
+            bullets=fence("\n".join(f"- {b}" for b in bullets), "bullets")))
         return out.model_dump()
     except Exception as exc:  # noqa: BLE001
         return tool_error(f"Bullet rewriting failed: {exc}", "Check the LLM key in .env, then try again.")
