@@ -32,6 +32,7 @@ def progress_summary(user_id: str, db_url: str | None = None) -> dict:
         "interview_trend": [{"date": i["started_at"], "company": i["company"],
                              "avg": (i["summary"] or {}).get("average")} for i in interviews],
         "interviews": interviews,
+        "guard_events": crud.guard_counts(user_id, db_url=db_url),  # how often each guardrail fired
     }
 
 

@@ -72,3 +72,14 @@ class InterviewAnswerRow(Base):
     answer: Mapped[str] = mapped_column(Text)
     grade_json: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class GuardEventRow(Base):
+    """One guardrail trigger (blocked jailbreak, off-topic request, capped answer, flagged resume, rate limit)."""
+
+    __tablename__ = "guard_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    kind: Mapped[str] = mapped_column(String(30))
+    detail: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

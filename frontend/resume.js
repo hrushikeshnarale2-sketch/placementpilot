@@ -24,11 +24,11 @@
     if (!/\.(pdf|docx)$/i.test(f.name)) return toast("That file type isn’t supported. Choose a PDF or DOCX file.", "bad");
     $("#file-label").textContent = "Uploading " + f.name + "…";
     try {
-      await PP.uploadResume(uid, f);
+      const r = await PP.uploadResume(uid, f);
       uploadedNow = true;
       $("#file-label").textContent = "✓ " + f.name;
-      toast("Resume uploaded");
-    } catch (e) { $("#file-label").textContent = "Choose a PDF or DOCX"; toast(`Upload failed (${e.message}). Check the file is under 5\u00a0MB and try again.`, "bad"); }
+      if (r.warning) toast(r.warning, "bad"); else toast("Resume uploaded");
+    } catch (e) { $("#file-label").textContent = "Choose a PDF or DOCX"; toast(`Upload failed: ${e.message}`, "bad"); }
   }
   file.addEventListener("change", () => file.files[0] && upload(file.files[0]));
   ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));

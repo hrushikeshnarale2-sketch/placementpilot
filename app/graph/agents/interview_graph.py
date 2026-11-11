@@ -20,6 +20,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.core.guard import grader_attempt
 from app.core.logging import get_logger
 from app.core.prompts import render_prompt
 from app.core.roles import LABELS, role_family, role_in_text, same_family
@@ -327,6 +328,11 @@ def grade_node(state: PilotState, grader=None) -> dict:
     except Exception as exc:  # noqa: BLE001
         log.error("Grading failed: %s", exc)
         result = {"error": f"Grading failed: {exc}", "overall": None}
+    if grader_attempt(answer):
+        try:
+            crud.add_guard_event(state.get("user_id", "demo"), "grader_injection", answer)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Could not record guard event: %s", exc)
     if s.get("session_id"):
         try:
             crud.add_answer(s["session_id"], q["question"], answer, result)

@@ -2,17 +2,21 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from app.api.deps import get_graph
-from app.api.sse import stream_run
+from app.api.ratelimit import chat_limiter
+from app.api.sse import fixed_reply, stream_run
+from app.core.guard import chat_guard, mask_pii
+from app.core.logging import get_logger
 from app.db import crud
 
 router = APIRouter(tags=["chat"])
+log = get_logger(__name__)
 RECURSION_LIMIT = 60
 Graph = Annotated[object, Depends(get_graph)]
 
@@ -43,8 +47,15 @@ def _events(stream) -> StreamingResponse:
 def chat(req: ChatRequest, graph: Graph) -> StreamingResponse:
     """Send one message. The latest profile, resume and saved reports are attached so every agent sees them,
     even in a new chat or when the report was made on another page (another thread)."""
+    limit(req.user_id)
+    thread = req.thread_id or req.user_id
+    if guarded := chat_guard(req.message):
+        kind, reply = guarded
+        log_guard(req.user_id, kind, req.message)
+        return _events(fixed_reply(thread, reply, kind))
     resume = crud.latest_resume(req.user_id)
-    graph_input = {"messages": [HumanMessage(req.message)], "user_id": req.user_id,
+    # Emails and phone numbers in a pasted JD or message are masked before they reach the LLM or traces.
+    graph_input = {"messages": [HumanMessage(mask_pii(req.message))], "user_id": req.user_id,
                    "user_profile": crud.get_profile(req.user_id) or {},
                    "resume_path": resume["file_path"] if resume else None,
                    **crud.latest_reports(req.user_id)}
@@ -54,4 +65,27 @@ def chat(req: ChatRequest, graph: Graph) -> StreamingResponse:
 @router.post("/resume_graph")
 def resume_graph(req: ResumeRequest, graph: Graph) -> StreamingResponse:
     """Answer a pause (plan approval or interview question) and continue the run."""
-    return _events(stream_run(graph, Command(resume=req.value), _config(req.user_id, req.thread_id)))
+    limit(req.user_id)
+    value = req.value
+    if isinstance(value, str):
+        value = mask_pii(value)
+    elif isinstance(value.get("instructions"), str):
+        value = {**value, "instructions": mask_pii(value["instructions"])}
+    return _events(stream_run(graph, Command(resume=value), _config(req.user_id, req.thread_id)))
+
+
+def limit(user_id: str) -> None:
+    """Apply the per-user rate limit, recording when it blocks."""
+    try:
+        chat_limiter.check(user_id)
+    except HTTPException:
+        log_guard(user_id, "rate_limit", "")
+        raise
+
+
+def log_guard(user_id: str, kind: str, text: str) -> None:
+    """Record a guardrail trigger; a logging failure never blocks the reply."""
+    try:
+        crud.add_guard_event(user_id, kind, text)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Could not record guard event: %s", exc)

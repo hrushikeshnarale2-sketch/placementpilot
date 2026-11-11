@@ -39,11 +39,13 @@ eval:  ## full evaluation; writes eval/results/summary.md (needs an LLM key for 
 	$(PY) eval/run_retrieval_ablation.py
 	$(PY) eval/run_routing_eval.py
 	$(PY) eval/run_ragas.py
+	$(PY) eval/run_redteam.py --llm
 	$(PY) eval/make_summary.py
 
 eval-quick:  ## no LLM judge: retrieval ablation + deterministic answer checks only
 	$(PY) eval/run_retrieval_ablation.py
 	$(PY) eval/run_ragas.py --no-ragas
+	$(PY) eval/run_redteam.py
 	$(PY) eval/make_summary.py
 
 lint:

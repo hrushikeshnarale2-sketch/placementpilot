@@ -30,6 +30,15 @@
       stat(p.plan_completion != null ? Math.round(p.plan_completion * 100) + "%" : "–", "of your plan done"),
       stat(last(ints, "avg") != null ? `${last(ints, "avg")}/5` : "–", "last interview", `${ints.length} graded session${ints.length === 1 ? "" : "s"}`));
 
+    // Guardrail triggers, shown only when there were any (blocked messages, capped answers, flagged resumes).
+    const guards = Object.entries(p.guard_events || {});
+    if (guards.length) {
+      const names = { jailbreak: "blocked jailbreak", off_topic: "off-topic", grader_injection: "capped answer",
+        resume_injection: "flagged resume", rate_limit: "rate limited" };
+      $("#stats").after(el("p", { class: "caption", style: "margin:-.25rem 0 1rem",
+        text: "Safety checks triggered: " + guards.map(([k, n]) => `${n} ${names[k] || k}`).join(", ") + "." }));
+    }
+
     UI.lineChart($("#ats-chart"), ats.map((a) => ({ x: UI.fmtDate(a.date), y: a.score })), { min: 0, max: 100, label: "ATS score over time" });
     table($("#ats-table"), ["Date", "Score"], ats.map((a) => [UI.fmtDateTime(a.date), String(a.score)]));
     UI.lineChart($("#int-chart"), ints.map((i) => ({ x: UI.fmtDate(i.date), y: i.avg, note: i.company })), { min: 0, max: 5, ticks: [0, 1, 2, 3, 4, 5], label: "Interview average over time" });

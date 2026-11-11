@@ -178,7 +178,7 @@
         target.badge.className = "agent-badge"; target.badge.textContent = "Something went wrong";
         target.bubble.innerHTML = "";
         target.bubble.append(el("div", { class: "banner banner-bad" }, el("span", { "aria-hidden": "true", text: "!" }),
-          el("span", { text: `${d.message} Try sending it again; if it keeps failing, check the API terminal for details.` })));
+          el("span", { text: /\bwait\b/i.test(d.message) ? d.message : `${d.message} Try sending it again; if it keeps failing, check the API terminal for details.` })));
       },
       final: () => { if (!used) current.row.remove(); },
     };
@@ -186,7 +186,11 @@
 
   async function run(call) {
     busy = true; sendBtn.disabled = true;
-    try { await call(handlers()); } catch (e) { toast(`Could not reach the server (${e.message}). Start it with “make api” and try again.`, "bad"); }
+    const h = handlers();
+    try { await call(h); } catch (e) {
+      // fetch() throws TypeError when the server is down; anything else is the server's own message (e.g. rate limit).
+      h.error({ message: e instanceof TypeError ? "Could not reach the server. Start it with “make api”." : e.message });
+    }
     busy = false; sendBtn.disabled = false;
     if (UI.canAutofocus()) input.focus();
   }

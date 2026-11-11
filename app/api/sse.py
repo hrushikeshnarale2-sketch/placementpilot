@@ -46,6 +46,12 @@ def _live_events(mode: str, data) -> Iterator[str]:
             yield sse("token", {"text": chunk.content})
 
 
+def fixed_reply(thread_id: str, text: str, guard: str) -> Iterator[str]:
+    """A reply decided by a guardrail, sent without running the graph (no LLM call)."""
+    yield sse("message", {"agent": "assistant", "content": text, "guard": guard})
+    yield sse("final", {"thread_id": thread_id, "interrupted": False})
+
+
 def stream_run(graph, graph_input, config: dict) -> Iterator[str]:
     """Run the graph once (a new message or a resume) and yield SSE frames."""
     thread_id = config["configurable"]["thread_id"]

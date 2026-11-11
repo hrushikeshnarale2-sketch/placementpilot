@@ -24,7 +24,10 @@ const PP = (() => {
   // Read an SSE stream and call handlers.<eventName>(data) for each event.
   // Events: agent, token, message, tool, interrupt, error, final.
   async function readEvents(res, handlers) {
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {  // e.g. 429 "Too many messages. Wait 20 s and try again."
+      const detail = (await res.json().catch(() => ({}))).detail;
+      throw new Error(typeof detail === "string" ? detail : `HTTP ${res.status}`);
+    }
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
@@ -66,7 +69,7 @@ const PP = (() => {
       form.append("file", file);
       const res = await fetch(BASE + "/upload/resume", { method: "POST", body: form });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `HTTP ${res.status}`);
-      return res.json(); // {file_path, resume_id, bytes}
+      return res.json(); // {file_path, resume_id, bytes, pages, warning?}
     },
 
     // Send a chat message. handlers: {agent, token, message, tool, interrupt, error, final}

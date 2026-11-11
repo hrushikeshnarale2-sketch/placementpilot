@@ -12,6 +12,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from app.api import deps
 from app.api.main import app
+from app.api.ratelimit import RateLimiter
+from app.api.routes import chat as chat_routes
 from app.api.routes import progress as progress_routes
 from app.api.routes import upload as upload_routes
 from app.core.schemas import Route
@@ -59,6 +61,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setattr(planner_agent, "write_ics", ics)
     monkeypatch.setattr(progress_routes, "write_ics", ics)
     monkeypatch.setattr(planner_agent, "company_emphasis", lambda companies: "")
+    monkeypatch.setattr(chat_routes, "chat_limiter", RateLimiter(limit=1000))  # tests send many messages
 
     def use(agent, nodes=None):
         graph = build_graph(InMemorySaver(), router=OnUserTurn(agent), nodes=nodes)

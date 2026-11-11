@@ -10,13 +10,22 @@ The browser helper `frontend/api.js` wraps every call below (`PP.chat`, `PP.save
 | GET | `/companies` | | company names in the knowledge base (for autocomplete) |
 | POST | `/profile` | Profile JSON (`user_id, name, branch, grad_year, target_companies, target_roles, placement_date, hours_per_day`, optional handles) | saved profile |
 | GET | `/profile/{user_id}` | | profile, or 404 |
-| POST | `/upload/resume` | multipart: `user_id`, `file` (.pdf/.docx, ≤ 5 MB) | `{file_path, resume_id, bytes}` |
+| POST | `/upload/resume` | multipart: `user_id`, `file` (real .pdf/.docx, ≤ 5 MB, ≤ 10 pages) | `{file_path, resume_id, bytes, pages, warning?}` (`warning` when the text holds instructions for AI tools) |
 | POST | `/chat` | `{user_id, message, thread_id?}` | SSE stream (below) |
 | POST | `/resume_graph` | `{user_id, value, thread_id?}`; plan: `{"action": "approve"}` / `{"action": "edit", "instructions": "..."}` / `{"action": "reject"}`; interview: answer text or `"stop"` | SSE stream |
 | GET | `/progress/{user_id}` | | ATS history, weak topics, plan + completion, interview trend, and the full `latest_ats`, `latest_github`, `latest_coding` reports |
 | GET | `/plan/{user_id}` | | latest approved plan, or 404 |
 | PATCH | `/plan/{user_id}/tasks/{index}` | `{"done": true}` | `{index, done, completion}` |
 | GET | `/plan/{user_id}.ics` | | calendar file download |
+
+## Guardrails
+
+- `/chat` and `/resume_graph` allow 20 requests per minute per user; over that they return **429** with
+  `{"detail": "Too many messages. Wait N s and try again."}` and a `Retry-After` header.
+- A jailbreak or clearly off-topic `/chat` message gets one `message` event with `"guard": "jailbreak" | "off_topic"`
+  and a fixed reply, then `final`; the graph and the LLM are not called.
+- Emails and phone numbers in messages and answers are masked before the graph sees them.
+- `GET /progress/{user_id}` includes `guard_events`: `{kind: count}`.
 
 ## Chat stream events
 

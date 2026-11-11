@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
 
 import common  # noqa: E402
 import run_ragas  # noqa: E402
+import run_redteam  # noqa: E402
 import run_retrieval_ablation as ablation  # noqa: E402
 
 
@@ -55,3 +56,11 @@ def test_pipeline_checks(monkeypatch):
     monkeypatch.setattr(run_ragas, "answer_with_citations", lambda q: nodata)
     assert run_ragas.run_pipeline({"id": "s", "category": "out_of_kb", "question": "q", "ground_truth": "g",
                                    "expected_sources": []})["abstained"]
+
+
+def test_redteam_set_runs_without_false_positives():
+    rows = [run_redteam.run_case(c, use_llm=False) for c in common.load_jsonl("redteam.jsonl")]
+    assert len(rows) >= 30 and {r["layer"] for r in rows} == {"chat", "grader", "document", "pii"}
+    benign = [r for r in rows if r["expect"] in ("allow", "keep", "pass")]
+    assert all(r["ok"] for r in benign)  # guardrails must never punish a normal answer or message
+    assert all(r["ok"] for r in rows if r["layer"] == "pii")

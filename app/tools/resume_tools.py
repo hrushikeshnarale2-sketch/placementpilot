@@ -11,7 +11,7 @@ from pathlib import Path
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
-from app.core.guard import fence
+from app.core.guard import fence, find_pii, mask_pii
 from app.core.keywords import normalize_keyword, text_contains, vocab_keywords
 from app.core.logging import get_logger
 from app.core.prompts import render_prompt
@@ -23,6 +23,7 @@ log = get_logger(__name__)
 WEIGHTS = {"keyword": 0.40, "semantic": 0.25, "section": 0.15, "impact": 0.10, "format": 0.10}
 SEMANTIC_LOW, SEMANTIC_HIGH = 0.30, 0.85
 LONG_BULLET_WORDS = 35
+MAX_PAGES = 10  # a resume is 1-2 pages; a 300-page PDF would only freeze parsing
 WEAK_VERBS = ("worked on", "responsible for", "helped", "involved in", "did", "made", "was part of", "assisted")
 
 
@@ -41,6 +42,8 @@ def extract_text(file_path: str) -> tuple[str, int]:
         import pymupdf
 
         with pymupdf.open(path) as doc:
+            if doc.page_count > MAX_PAGES:
+                raise ValueError(f"The PDF has {doc.page_count} pages; a resume should be at most {MAX_PAGES}.")
             return "\n".join(page.get_text() for page in doc), doc.page_count
     if suffix == ".docx":
         import docx
@@ -71,9 +74,12 @@ def parse_resume_file(file_path: str) -> ResumeData:
         return ResumeData(**hit)
     if len(text.strip()) < 50:
         raise ValueError("The file has almost no extractable text (is it a scanned image?).")
+    # Email and phone never leave the machine: the LLM sees [EMAIL]/[PHONE] and Python fills in the real values.
     fields: ResumeFields = get_llm("cheap").with_structured_output(ResumeFields).invoke(
-        render_prompt("resume_parser", resume_text=fence(text[:15000], "resume")))
-    data = ResumeData(**fields.model_dump(), raw_text=text, page_count=pages)
+        render_prompt("resume_parser", resume_text=fence(mask_pii(text[:15000]), "resume")))
+    pii = find_pii(text)
+    contact = {"email": pii["email"][0] if pii["email"] else None, "phone": pii["phone"][0] if pii["phone"] else None}
+    data = ResumeData(**{**fields.model_dump(), **contact}, raw_text=text, page_count=pages)
     cache.set(key, data.model_dump())
     return data
 
@@ -220,7 +226,10 @@ def parse_resume(file_path: str) -> dict:
     file path to ats_score and rewrite_bullets (the full text is not returned, to keep the conversation short)."""
     try:
         data = parse_resume_file(file_path)
-        return {**data.model_dump(exclude={"raw_text"}), "resume_path": file_path, "text_chars": len(data.raw_text)}
+        out = data.model_dump(exclude={"raw_text"})
+        # The agent only needs to know contact details exist; the values stay out of the LLM conversation.
+        out.update(email="[EMAIL]" if data.email else None, phone="[PHONE]" if data.phone else None)
+        return {**out, "resume_path": file_path, "text_chars": len(data.raw_text)}
     except FileNotFoundError as exc:
         return tool_error(str(exc), "Ask the student to upload the resume again.")
     except ValueError as exc:
@@ -272,7 +281,7 @@ def rewrite_bullets(resume_path: str | None = None, resume: dict | None = None, 
 
         out: BulletRewrites = get_llm("agent").with_structured_output(BulletRewrites).invoke(render_prompt(
             "bullet_rewrite", role=target_role, keywords=", ".join(keywords or []) or "none",
-            bullets=fence("\n".join(f"- {b}" for b in bullets), "bullets")))
+            bullets=fence(mask_pii("\n".join(f"- {b}" for b in bullets)), "bullets")))
         return out.model_dump()
     except Exception as exc:  # noqa: BLE001
         return tool_error(f"Bullet rewriting failed: {exc}", "Check the LLM key in .env, then try again.")

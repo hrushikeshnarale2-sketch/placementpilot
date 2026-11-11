@@ -4,9 +4,11 @@ from datetime import UTC, datetime
 
 from sqlalchemy import select
 
+from app.core.guard import mask_pii
 from app.core.schemas import Profile
 from app.db.base import session_scope
 from app.db.models import (
+    GuardEventRow,
     InterviewAnswerRow,
     InterviewSessionRow,
     PlanRow,
@@ -167,3 +169,19 @@ def list_interviews(user_id: str, db_url: str | None = None) -> list[dict]:
                         "summary": sess.summary_json,
                         "answers": [{"question": a.question, "answer": a.answer, "grade": a.grade_json} for a in answers]})
         return out
+
+
+def add_guard_event(user_id: str, kind: str, detail: str = "", db_url: str | None = None) -> None:
+    """Record a guardrail trigger. Only a short excerpt is kept, never the whole message."""
+    with session_scope(db_url) as s:
+        s.add(GuardEventRow(user_id=user_id, kind=kind, detail=mask_pii(detail)[:200]))
+
+
+def guard_counts(user_id: str, db_url: str | None = None) -> dict[str, int]:
+    """How often each guardrail fired for this user."""
+    with session_scope(db_url) as s:
+        rows = s.scalars(select(GuardEventRow.kind).where(GuardEventRow.user_id == user_id)).all()
+    counts: dict[str, int] = {}
+    for kind in rows:
+        counts[kind] = counts.get(kind, 0) + 1
+    return counts
