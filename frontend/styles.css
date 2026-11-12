@@ -585,9 +585,18 @@ label.task { cursor: pointer; }
 
 /* while the user is filling the form, the light leans in a little */
 .logo-hero.is-active .lh-halo { scale: 1.12; }
-/* signed in: one last flare, then the mark lifts off */
-.logo-hero.is-launch .lh-mark { animation: lh-launch 0.7s cubic-bezier(.5,0,.75,0) forwards; }
-.logo-hero.is-launch .lh-rays { animation: lh-flare 0.7s ease-out forwards; }
+.logo-hero { z-index: 2; }
+/* First visit of the session: the logo plays its intro large in the middle of the screen, then
+   settles into its place (login.js moves .lh-stage); the wordmark and form arrive after it. */
+html.lh-busy { overflow: hidden; }
+.auth.is-splash .logo-hero, .logo-hero.is-launch { overflow: visible; }
+.auth.is-splash .lh-word { animation-delay: 2.75s; }
+.auth.is-splash #auth-form { animation: lh-form-in 0.7s 2.55s var(--ease-out) both; }
+/* Signed in: the form steps back while the logo becomes a plane and flies to the top-left logo */
+.logo-hero.is-launch .lh-word, .auth:has(.is-launch) #auth-form { transition: opacity 300ms ease, translate 300ms ease; opacity: 0; translate: 0 12px; }
+.logo-hero.is-launch .lh-mark { animation: none; filter: drop-shadow(0 6px 10px rgba(20, 20, 19, 0.3)); }
+.logo-hero.is-launch .lh-sheen, .logo-hero.is-launch .lh-line { display: none; }
+.logo-hero.is-launch .lh-rays { animation: lh-flare 0.9s ease-out forwards; }
 
 @keyframes lh-draw { to { stroke-dashoffset: 0; } }
 @keyframes lh-line-out { to { opacity: 0; } }
@@ -601,7 +610,7 @@ label.task { cursor: pointer; }
 @keyframes lh-sheen { 0% { transform: translateX(-140px); } 30%, 100% { transform: translateX(260px); } }
 @keyframes lh-streak { 0% { transform: scaleX(0); opacity: 0; } 30% { opacity: 1; } 60% { transform: scaleX(1); opacity: 0.9; } 100% { transform: scaleX(1.15); opacity: 0; } }
 @keyframes lh-wipe { from { clip-path: inset(0 100% 0 0); translate: -6px 0; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
-@keyframes lh-launch { 0% { translate: 0 0; } 25% { translate: 0 6px; } 100% { translate: 0 -160px; opacity: 0; } }
+@keyframes lh-form-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 @keyframes lh-flare { from { opacity: 0.4; scale: 1; } 40% { opacity: 1; scale: 1.25; } to { opacity: 0; scale: 1.4; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -609,5 +618,5 @@ label.task { cursor: pointer; }
   .logo-hero * { animation-delay: 0s !important; }
   .lh-rays { opacity: 0.3; } .lh-halo { opacity: 0.85; }
   .lh-sheen, .lh-streak { display: none; }
-  .logo-hero.is-launch .lh-mark, .logo-hero.is-launch .lh-rays { animation: none; }
+  .logo-hero.is-launch .lh-rays { animation: none; }
 }

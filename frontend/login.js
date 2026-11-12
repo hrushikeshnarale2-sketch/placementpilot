@@ -111,11 +111,80 @@
     form.addEventListener("focusout", () => setTimeout(() => box.classList.toggle("is-active", form.contains(document.activeElement)), 0));
   }
 
-  /** Signed in: let the mark take off before the page changes (skipped for reduced motion). */
-  function launch(box) {
-    const onScreen = box.getBoundingClientRect().bottom > 0;   // the long sign-up form may have scrolled it away
-    if (!onScreen || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
-    box.classList.add("is-launch");
-    return new Promise((r) => setTimeout(r, 650));
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STAGE = 104;  // .lh-stage is 6.5rem square
+
+  /** First visit this browser session: the intro plays large in the middle of the screen, then the
+   *  logo glides up into its place and the form arrives (CSS delays for those live in .is-splash). */
+  function splash(box) {
+    try {
+      if (calm() || sessionStorage.getItem("pp_splash")) return;
+      sessionStorage.setItem("pp_splash", "1");
+    } catch { return; }
+    const auth = box.closest(".auth"), stage = box.querySelector(".lh-stage");
+    const r = stage.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    const s = Math.min(2.4, (vw * 0.5) / STAGE, (vh * 0.42) / STAGE);
+    const big = `translate(${vw / 2 - (r.left + r.width / 2)}px, ${vh / 2 - (r.top + r.height / 2)}px) scale(${s})`;
+    auth.classList.add("is-splash");
+    document.documentElement.classList.add("lh-busy");
+    stage.animate([
+      { transform: big }, { transform: big, offset: 0.62, easing: "cubic-bezier(.65,0,.35,1)" }, { transform: "none" },
+    ], { duration: 2900 }).finished.finally(() => document.documentElement.classList.remove("lh-busy"));
   }
+
+  // The same six shapes as a plane seen from above, nose up: knot -> tail, tie -> fuselage,
+  // big wings -> main wings, small wings -> tailplane. Point counts match the logo shapes.
+  const PLANE = [
+    "95,176 105,176 106,152 94,152",
+    "92,150 108,150 110,50 100,14 90,50",
+    "90,76 90,102 16,120 12,106",
+    "110,76 110,102 184,120 188,106",
+    "92,136 92,152 64,162 66,150",
+    "108,136 108,152 136,162 134,150",
+  ];
+  const nums = (pts) => pts.trim().split(/[\s,]+/).map(Number);
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+  /** Signed in: the logo grows in the middle, turns into a plane, flies to where the home page
+   *  shows the logo (top left of the nav bar) and lands back as the logo. */
+  function launch(box) {
+    if (calm()) return Promise.resolve();
+    scrollTo({ top: 0, behavior: "instant" });
+    document.documentElement.classList.add("lh-busy");
+    box.classList.add("is-launch");
+    const stage = box.querySelector(".lh-stage");
+    const polys = [...box.querySelectorAll(".lh-fill polygon")];
+    const logo = polys.map((p) => nums(p.getAttribute("points"))), plane = PLANE.map(nums);
+    const r = stage.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const vw = document.documentElement.clientWidth, vh = innerHeight;
+    // Home page nav: 1080px column, 1rem padding, 1.75rem mark, 3.25rem bar.
+    const tx = Math.max(0, (vw - 1080) / 2) + 16 + 14, ty = 26;
+    const mx = vw / 2, my = vh * 0.42, S = Math.min(2.2, (vw * 0.45) / STAGE), k = 28 / STAGE;
+    const heading = (Math.atan2(ty - my, tx - mx) * 180) / Math.PI + 90;   // nose points up at 0deg
+    const at = (x, y, a, sc) => ({ transform: `translate(${x - cx}px, ${y - cy}px) rotate(${a}deg) scale(${sc})` });
+    const D = 1900;
+    const flight = stage.animate([
+      { ...at(cx, cy, 0, 1), easing: "cubic-bezier(.3,.7,.3,1)" },
+      { ...at(mx, my, 0, S), offset: 0.26 },
+      { ...at(mx, my, 0, S), offset: 0.46, easing: "cubic-bezier(.5,0,.3,1)" },
+      { ...at(mx + 12, my + 10, heading, S * 0.92), offset: 0.58, easing: "cubic-bezier(.55,0,.75,.4)" },
+      { ...at(tx, ty, heading, k * 1.15), offset: 0.9, easing: "ease-out" },
+      { ...at(tx, ty, 0, k) },
+    ], { duration: D, fill: "forwards" });
+
+    // Morph the shapes: logo -> plane while it hangs in the middle, plane -> logo as it lands.
+    const t0 = performance.now();
+    const shape = (from, to, t) => polys.forEach((p, i) =>
+      p.setAttribute("points", from[i].map((v, j) => (v + (to[i][j] - v) * t).toFixed(1)).join(" ")));
+    const frame = (now) => {
+      const u = (now - t0) / D;
+      if (u < 0.86) shape(logo, plane, ease(Math.min(1, Math.max(0, (u - 0.2) / 0.26))));
+      else shape(plane, logo, ease(Math.min(1, (u - 0.86) / 0.14)));
+      if (u < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return flight.finished.then(() => shape(plane, logo, 1));
+  }
+
+  splash(hero);   // last, once the constants above exist; still runs before the first paint
 })();
