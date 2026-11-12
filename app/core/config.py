@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     reranker_model: str = "BAAI/bge-reranker-base"
     rerank_top_n: int = 20  # fused candidates scored by the cross-encoder; lower (e.g. 10) is faster on CPU
     rag_min_score: float = 0.3  # reranker scores are 0..1 (sigmoid); tune on eval/rag_testset.jsonl
+    warmup_models: bool = True  # load embedder + reranker in the background at startup (first answer is fast)
 
     # Accounts
     auth_required: bool = True  # False = no login, anyone picks a user id (handy for local experiments)

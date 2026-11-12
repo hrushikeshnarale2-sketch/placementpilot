@@ -6,6 +6,7 @@
 
 import json
 import re
+import time
 from typing import Literal
 
 from langchain_core.messages import BaseMessage
@@ -111,29 +112,50 @@ def build_citations(chunks: list[RetrievedChunk], answer: str) -> list[dict]:
     return out
 
 
+def is_general_question(rewrite: QueryRewrite, result: SearchResult) -> bool:
+    """A question with no company in it and nothing relevant in the knowledge base.
+
+    These ("best platform to prepare?", "how do I start?") get the general-guidance prompt, which
+    knows PlacementPilot's own features, instead of the "not enough interview data" fallback.
+    """
+    return result.low_confidence and not rewrite.company
+
+
 def answer_with_citations(question: str, history=None, target_companies: list[str] | None = None,
                           k: int = 5, retriever: HybridRetriever | None = None) -> dict:
     """Rewrite -> retrieve -> answer with [n] citations. Never raises; errors become a message."""
     retriever = retriever or get_retriever()
+    t0 = time.perf_counter()
     rewrite = rewrite_query(question, history, target_companies, retriever)
+    t1 = time.perf_counter()
     result: SearchResult = retriever.search(rewrite.query, rewrite.filters(), k=k, relax_doc_type=True)
+    t2 = time.perf_counter()
+    general = is_general_question(rewrite, result)
     chunks = [] if result.low_confidence else result.chunks
-    context = format_context(chunks) if chunks else "(no relevant context found)"
+    if general:
+        prompt = render_prompt("general_answer", question=question)
+    else:
+        context = format_context(chunks) if chunks else "(no relevant context found)"
+        prompt = render_prompt("rag_answer", context=context, question=question)
     try:
         from app.core.llm import get_llm
 
         # The "stream" tag lets the API forward this call's tokens to the browser as they arrive.
-        answer = get_llm("agent").invoke(render_prompt("rag_answer", context=context, question=question),
-                                         config={"tags": ["stream"]}).content
+        answer = get_llm("agent").invoke(prompt, config={"tags": ["stream"]}).content
     except Exception as exc:  # noqa: BLE001
         log.error("Answer generation failed: %s", exc)
         return {"answer": f"{NOT_ENOUGH_DATA} (The language model is unavailable: {exc})", "citations": [],
                 "low_confidence": True, "rewrite": rewrite.model_dump(), "error": str(exc)}
+    t3 = time.perf_counter()
+    # Per-stage timings make slow turns easy to diagnose from the server log.
+    log.info("company_qa timings: rewrite %.2fs, retrieve %.2fs, answer %.2fs (general=%s)",
+             t1 - t0, t2 - t1, t3 - t2, general)
     answer = str(answer)
     return {
         "answer": answer,
         "citations": build_citations(chunks, answer) if chunks else [],
         "low_confidence": result.low_confidence,
+        "general": general,
         "fallback_used": result.fallback_used,
         "rewrite": rewrite.model_dump(),
         "filters_used": result.filters_used,

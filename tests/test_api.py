@@ -129,3 +129,14 @@ def test_companies_list(client):
     names = client("company_qa").get("/companies").json()
     assert "TCS" in names and "Generic" not in names
     assert names == sorted(names, key=str.lower)
+
+
+def test_warm_up_never_raises(monkeypatch):
+    """A broken model load during warm-up is logged, not raised (the server must still start)."""
+    from app.api import main
+
+    def boom():
+        raise RuntimeError("model download failed")
+
+    monkeypatch.setattr("app.rag.retriever.get_retriever", boom)
+    main.warm_up_models()

@@ -20,6 +20,8 @@ def company_qa_node(state: PilotState) -> dict:
     history = messages[:idx] if idx > 0 else []
     targets = (state.get("user_profile") or {}).get("target_companies", [])
     result = answer_with_citations(question, history=history, target_companies=targets)
+    # General questions are answered from PlacementPilot's own guidance, so no "not enough data" caption.
+    low = result["low_confidence"] and not result.get("general")
     reply = AIMessage(content=result["answer"] + format_sources(result["citations"]), name="company_qa",
-                      additional_kwargs={"citations": result["citations"], "low_confidence": result["low_confidence"]})
+                      additional_kwargs={"citations": result["citations"], "low_confidence": low})
     return {"messages": [reply]}

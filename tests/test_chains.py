@@ -52,3 +52,42 @@ def test_unknown_company_is_low_confidence(retriever, monkeypatch):
     monkeypatch.setattr(chains, "detect_company", lambda text, known: "Initech")
     out = chains.answer_with_citations("What is Initech's process?", retriever=retriever)
     assert out["low_confidence"] and out["citations"] == []
+
+
+def test_general_question_uses_placementpilot_prompt(retriever, monkeypatch):
+    """No company + nothing relevant -> general prompt that knows PlacementPilot, no 'not enough data'."""
+    prompts = []
+
+    class Spy(FakeListChatModel):
+        def invoke(self, prompt, *a, **k):  # type: ignore[override]
+            prompts.append(str(prompt))
+            return super().invoke(prompt, *a, **k)
+
+    def fake_get_llm(purpose="agent", temperature=None):
+        if purpose == "cheap":
+            raise RuntimeError("no rewrite model")
+        return Spy(responses=["Start with PlacementPilot's Resume Analyzer."])
+
+    monkeypatch.setattr("app.core.llm.get_llm", fake_get_llm)
+    monkeypatch.setattr(chains, "detect_company", lambda text, known: None)
+    monkeypatch.setattr(retriever, "search", lambda *a, **k: chains.SearchResult(chunks=[], low_confidence=True))
+    out = chains.answer_with_citations("Which is the best platform to prepare for placements?", retriever=retriever)
+    assert out["general"] and out["citations"] == []
+    assert "Mock Interview Coach" in prompts[0] and "numbered context" not in prompts[0]
+
+
+def test_company_question_without_data_keeps_rag_prompt(retriever, monkeypatch):
+    prompts = []
+
+    def fake_get_llm(purpose="agent", temperature=None):
+        if purpose == "cheap":
+            raise RuntimeError("no rewrite model")
+        model = FakeListChatModel(responses=[chains.NOT_ENOUGH_DATA])
+        orig = model.invoke
+        object.__setattr__(model, "invoke", lambda p, *a, **k: (prompts.append(str(p)), orig(p, *a, **k))[1])
+        return model
+
+    monkeypatch.setattr("app.core.llm.get_llm", fake_get_llm)
+    monkeypatch.setattr(chains, "detect_company", lambda text, known: "Initech")
+    out = chains.answer_with_citations("What is Initech's process?", retriever=retriever)
+    assert not out["general"] and "numbered context" in prompts[0]

@@ -200,8 +200,9 @@ make api          # http://localhost:8000  (pages + API; docs at /docs)
 make test         # pytest, no keys or network needed
 ```
 
-The first question downloads the reranker (`BAAI/bge-reranker-base`, ~1 GB); both models are cached afterwards. For tests
-or offline work set `EMBEDDING_MODEL=hash` and `RERANKER_MODEL=none` (retrieval quality drops a lot).
+The server loads both models in the background as soon as it starts (`WARMUP_MODELS=true`), so give it 20-30 s after
+startup before the first question. The very first run also downloads the reranker (`BAAI/bge-reranker-base`,
+~1 GB); both models are cached afterwards. For tests or offline work set `EMBEDDING_MODEL=hash` and `RERANKER_MODEL=none` (retrieval quality drops a lot).
 
 To open it on your phone, run `python -m uvicorn app.api.main:app --host 0.0.0.0 --port 8000` and visit
 `http://<laptop IPv4>:8000` on the same Wi-Fi.
