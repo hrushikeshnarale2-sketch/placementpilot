@@ -33,8 +33,8 @@
   --scrim: rgba(20, 20, 19, 0.32);
   --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04), 0 2px 8px rgba(20, 20, 19, 0.04);
   --shadow-lg: 0 10px 40px rgba(20, 20, 19, 0.16), 0 2px 8px rgba(20, 20, 19, 0.06);
-  --radius: 20px;
-  --radius-sm: 12px;
+  --radius: 1.75rem;   /* cards and big panels */
+  --radius-sm: 1.375rem;  /* about half a one-line box's height, so short boxes clamp to a perfect pill */
   /* Ease that settles without overshoot, close to a critically damped spring. */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.25, 0.9, 0.3, 1);
@@ -226,31 +226,32 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 label.lbl, div.lbl { display: grid; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 400; color: var(--text-2); }
 .field {
   width: 100%; font: inherit; font-size: 1rem; color: var(--text);
-  background: var(--bg); border: 1px solid var(--separator); border-radius: 10px;
-  padding: 0.5rem 0.8125rem; line-height: 1.4; outline: none;
+  /* Pill for one-line inputs (the radius is clamped to half the height); taller boxes stay softly rounded. */
+  background: var(--bg); border: 1px solid var(--separator); border-radius: var(--radius-sm);
+  padding: 0.4375rem 1rem; line-height: 1.4; outline: none;
   transition: background-color 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 .field::placeholder { color: var(--text-3); }
 .field:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-textarea.field { resize: vertical; min-height: 6rem; line-height: 1.45; }
-select.field { appearance: none; padding-right: 2.25rem;
+textarea.field { resize: vertical; min-height: 6rem; line-height: 1.45; padding: 0.625rem 1.125rem; }
+select.field { appearance: none; padding-right: 2.5rem;
   background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
-  background-position: calc(100% - 1.1rem) 52%, calc(100% - 0.8rem) 52%; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; }
+  background-position: calc(100% - 1.35rem) 52%, calc(100% - 1.05rem) 52%; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; }
 .hint { font-size: 0.75rem; color: var(--text-3); font-weight: 400; }
 
 /* Segmented control with a sliding thumb */
 .seg {
   position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  background: var(--fill); border-radius: 9px; padding: 2px; isolation: isolate;
+  background: var(--fill); border-radius: 999px; padding: 2px; isolation: isolate;
 }
 .seg button {
   white-space: nowrap; appearance: none; border: 0; background: transparent; font: inherit; color: var(--text); cursor: pointer;
-  font-size: 0.8125rem; font-weight: 500; padding: 0.375rem 0.875rem; border-radius: 7px; z-index: 1;
+  font-size: 0.8125rem; font-weight: 500; padding: 0.375rem 0.875rem; border-radius: 999px; z-index: 1;
   transition: transform 100ms ease-out;
 }
 .seg button:active { transform: scale(0.96); }
 .seg .thumb {
-  position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 2px; border-radius: 7px;
+  position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 2px; border-radius: 999px;
   background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
   transition: transform 320ms var(--ease);
 }
@@ -330,7 +331,7 @@ tr:last-child td { border-bottom: 0; }
 .sheet {
   position: fixed; z-index: 80; left: 50%; top: 50%; width: min(94vw, 720px); max-height: min(86vh, 820px);
   display: flex; flex-direction: column; overflow: hidden;
-  background: var(--surface); border-radius: 22px; box-shadow: var(--shadow-lg);
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-lg);
   transform: translate(-50%, -50%) scale(0.88); opacity: 0;
   transition: transform 380ms var(--ease), opacity 260ms var(--ease);
 }
@@ -344,7 +345,7 @@ tr:last-child td { border-bottom: 0; }
 .sheet-body { padding: 1.25rem; overflow: auto; overscroll-behavior: contain; }
 .sheet-foot { padding: 0.875rem 1.25rem; border-top: 0.5px solid var(--separator); display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 600px) {
-  .sheet { top: auto; bottom: 0; left: 0; width: 100%; border-radius: 22px 22px 0 0; transform: translateY(100%); max-height: 92vh; }
+  .sheet { top: auto; bottom: 0; left: 0; width: 100%; border-radius: var(--radius) var(--radius) 0 0; transform: translateY(100%); max-height: 92vh; }
   .sheet.show { transform: translateY(0); }
 }
 
@@ -356,13 +357,13 @@ tr:last-child td { border-bottom: 0; }
 .md li + li { margin-top: 0.2rem; }
 .md h1, .md h2, .md h3, .md h4 { font-size: 1rem; margin: 0.875rem 0 0.375rem; letter-spacing: -0.01em; }
 .md code { font-family: var(--mono); font-size: 0.85em; background: var(--fill); padding: 0.1em 0.35em; border-radius: 5px; }
-.md pre { background: var(--fill); padding: 0.75rem; border-radius: 10px; overflow-x: auto; }
+.md pre { background: var(--fill); padding: 0.75rem 1rem; border-radius: 1rem; overflow-x: auto; }
 .md pre code { background: none; padding: 0; }
 .md table { margin: 0.5rem 0; font-size: 0.8125rem; }
 .md blockquote { margin: 0.5rem 0; padding-left: 0.75rem; border-left: 3px solid var(--fill-strong); color: var(--text-2); }
 .cite {
   appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 0.6875rem; font-weight: 600;
-  vertical-align: 0.25em; margin: 0 1px; padding: 0.05rem 0.35rem; border-radius: 6px;
+  vertical-align: 0.25em; margin: 0 1px; padding: 0.05rem 0.4rem; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent-text); transition: transform 100ms ease-out;
 }
 .cite:active { transform: scale(0.9); }
@@ -398,7 +399,7 @@ tr:last-child td { border-bottom: 0; }
 .chart .cross { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 3; transition: opacity 150ms ease; }
 .tip {
   position: absolute; pointer-events: none; transform: translate(-50%, calc(-100% - 12px)); opacity: 0;
-  background: var(--surface); box-shadow: var(--shadow-lg); border-radius: 10px; padding: 0.375rem 0.625rem;
+  background: var(--surface); box-shadow: var(--shadow-lg); border-radius: 1rem; padding: 0.375rem 0.875rem;
   font-size: 0.75rem; display: grid; white-space: nowrap; color: var(--text-2); transition: opacity 120ms ease;
 }
 .tip strong { color: var(--text); font-size: 0.875rem; }
@@ -406,8 +407,8 @@ tr:last-child td { border-bottom: 0; }
 .bar-row { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr 3.5rem; gap: 0.75rem; align-items: center; padding: 0.375rem 0; font-size: 0.875rem; }
 .bar-label { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar-value { color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
-.bar-track { height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; }
-.bar-fill { display: block; height: 100%; width: 100%; border-radius: 4px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 800ms var(--ease); }
+.bar-track { height: 8px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.bar-fill { display: block; height: 100%; width: 100%; border-radius: 999px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 800ms var(--ease); }
 .bar-fill.good { background: var(--good); } .bar-fill.warn { background: var(--warn); } .bar-fill.bad { background: var(--bad); }
 .ring { position: relative; width: 9.5rem; height: 9.5rem; margin: 0 auto; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -451,7 +452,7 @@ tr:last-child td { border-bottom: 0; }
   transform: rotate(90deg); transition: transform 250ms var(--ease); }
 .sources[open] summary::before { transform: rotate(180deg); }
 .sources ol { margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.8125rem; display: grid; gap: 0.25rem; }
-.sources li.flash { animation: flash 1.2s ease; border-radius: 4px; }
+.sources li.flash { animation: flash 1.2s ease; border-radius: 999px; }
 @keyframes flash { 0%, 40% { background: var(--accent-soft); } }
 .composer {
   position: sticky; bottom: 0; padding: 0.75rem 0 max(1rem, env(safe-area-inset-bottom)); margin-top: auto;
@@ -476,20 +477,20 @@ tr:last-child td { border-bottom: 0; }
 .suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
 .suggestion {
   appearance: none; font: inherit; font-size: 0.875rem; cursor: pointer; text-align: left;
-  background: var(--surface); color: var(--text); border: 0.5px solid var(--separator); border-radius: 14px; padding: 0.625rem 0.875rem;
+  background: var(--surface); color: var(--text); border: 0.5px solid var(--separator); border-radius: var(--radius-sm); padding: 0.5rem 1.125rem;
   box-shadow: var(--shadow-sm); transition: transform 100ms ease-out, box-shadow 250ms var(--ease);
 }
 .suggestion:hover { box-shadow: var(--shadow-lg); }
 .suggestion:active { transform: scale(0.97); }
 .welcome { text-align: center; padding: 3rem 0 1.5rem; }
 .welcome .lede { margin-bottom: 1.5rem; }
-.inline-card { margin-top: 0.75rem; padding: 1rem; border-radius: 14px; background: var(--surface-2); border: 0.5px solid var(--separator); }
+.inline-card { margin-top: 0.75rem; padding: 1rem 1.25rem; border-radius: 1.5rem; background: var(--surface-2); border: 0.5px solid var(--separator); }
 .question-text { font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.35; letter-spacing: -0.016em; font-weight: 600; margin: 0.25rem 0 0.75rem; }
 .progress-dots { display: flex; gap: 4px; }
-.progress-dots i { width: 1.25rem; height: 4px; border-radius: 2px; background: var(--fill-strong); transition: background-color 300ms ease; }
+.progress-dots i { width: 1.25rem; height: 4px; border-radius: 999px; background: var(--fill-strong); transition: background-color 300ms ease; }
 .progress-dots i.on { background: var(--accent); }
 .grade-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 0.75rem 0; }
-.grade-grid div { text-align: center; padding: 0.5rem; background: var(--fill); border-radius: 10px; }
+.grade-grid div { text-align: center; padding: 0.5rem; background: var(--fill); border-radius: var(--radius-sm); }
 .grade-grid strong { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .grade-grid span { font-size: 0.6875rem; color: var(--text-2); }
 
@@ -529,7 +530,7 @@ tr:last-child td { border-bottom: 0; }
 
 /* ---------- guideline additions: focus, skip link, touch, hover ---------- */
 a, button, summary, input, textarea, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }  /* the outline follows each element's own radius */
 main:focus { outline: none; }  /* the skip link target is focused by script, not by the keyboard user */
 .composer-box:focus-within { border-color: var(--accent); box-shadow: var(--shadow-lg), 0 0 0 4px var(--accent-soft); }
 .drop:focus-within { border-color: var(--accent); background: var(--accent-soft); }
@@ -664,7 +665,7 @@ html.lh-busy { overflow: hidden; }
 
 /* ---------- multi-select picker (target companies) ---------- */
 .mp-wrap { position: relative; }
-.field.mp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; padding: 0.3125rem 0.5rem; min-height: 2.5rem; cursor: text; }
+.field.mp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; padding: 0.3125rem 0.625rem; min-height: 2.5rem; cursor: text; }
 .field.mp:focus-within { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .mp-chips { display: contents; }
 .mp-chip { font-size: 0.8125rem; padding: 0.1875rem 0.25rem 0.1875rem 0.625rem; gap: 0.125rem; color: var(--text); }
@@ -676,10 +677,10 @@ html.lh-busy { overflow: hidden; }
 .mp-input::placeholder { color: var(--text-3); }
 .mp-list {
   position: absolute; left: 0; right: 0; top: calc(100% + 0.375rem); z-index: 30; max-height: 15rem; overflow-y: auto;
-  background: var(--surface); border: 1px solid var(--separator); border-radius: 12px; padding: 0.25rem;
+  background: var(--surface); border: 1px solid var(--separator); border-radius: 1.375rem; padding: 0.375rem;
   box-shadow: 0 12px 32px rgba(20, 20, 19, 0.18); overscroll-behavior: contain;
 }
-.mp-opt { display: flex; align-items: center; gap: 0.625rem; padding: 0.4375rem 0.625rem; border-radius: 8px;
+.mp-opt { display: flex; align-items: center; gap: 0.625rem; padding: 0.4375rem 0.875rem; border-radius: 999px;
   font-size: 0.9375rem; color: var(--text); cursor: pointer; user-select: none; }
 .mp-opt:hover, .mp-opt.is-active { background: var(--fill); }
 .mp-check { width: 1rem; height: 1rem; flex: none; border-radius: 5px; border: 1.5px solid var(--text-3); display: grid; place-items: center; }
@@ -728,7 +729,7 @@ html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, co
 .acct.open .acct-chev svg { transform: rotate(180deg); }
 .acct-menu {
   position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 70; width: min(18rem, calc(100vw - 2rem));
-  background: var(--surface); border: 1px solid var(--separator); border-radius: 14px; padding: 0.375rem;
+  background: var(--surface); border: 1px solid var(--separator); border-radius: 1.5rem; padding: 0.375rem;
   box-shadow: var(--shadow-lg); transform-origin: top right;
   opacity: 0; visibility: hidden; transform: scale(0.96) translateY(-4px);
   transition: opacity 160ms ease, transform 220ms var(--ease), visibility 0s 220ms;
@@ -742,7 +743,7 @@ html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, co
 .acct-head .avatar-lg { grid-row: span 2; }
 .acct-item {
   appearance: none; border: 0; background: transparent; font: inherit; cursor: pointer; width: 100%; text-align: left;
-  display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.625rem; border-radius: 9px;
+  display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.875rem; border-radius: 999px;
   color: var(--text); font-size: 0.875rem; text-decoration: none;
 }
 .acct-item svg { width: 1.0625rem; height: 1.0625rem; flex: none; color: var(--text-2); }
