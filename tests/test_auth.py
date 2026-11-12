@@ -129,3 +129,14 @@ def test_logins_can_be_switched_off(site, monkeypatch):
     c = site()
     assert c.get("/auth/me").json() == {"auth": False}
     assert c.get("/profile/nobody").status_code == 404
+
+
+def test_frontend_files_are_revalidated():
+    """Pages and scripts carry no-cache, so an update never mixes new HTML with cached old JS."""
+    from fastapi.testclient import TestClient
+
+    from app.api.main import app
+
+    res = TestClient(app).get("/login.js")
+    assert res.status_code == 200
+    assert res.headers["cache-control"] == "no-cache"
