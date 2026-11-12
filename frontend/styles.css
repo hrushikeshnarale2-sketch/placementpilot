@@ -43,8 +43,10 @@
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
+/* Dark tokens apply when the system is dark (unless the visitor chose light with the toggle),
+   or whenever the visitor chose dark. theme.js sets data-theme before the page paints. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #141413;             /* slate */
     --surface: #1f1e1d;        /* surface */
     --surface-2: #2a2927;
@@ -72,8 +74,40 @@
     --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.6);
   }
 }
+:root[data-theme="dark"] {
+  --bg: #141413;             /* slate */
+  --surface: #1f1e1d;        /* surface */
+  --surface-2: #2a2927;
+  --fill: rgba(250, 249, 245, 0.08);
+  --fill-strong: rgba(250, 249, 245, 0.14);
+  --separator: rgba(250, 249, 245, 0.12);
+  --text: #faf9f5;           /* ivory */
+  --text-2: #b0aea5;         /* muted */
+  --text-3: #9c9a91;
+  --accent: #d97757;
+  --accent-strong: #d97757;
+  --accent-hover: #e08a6d;
+  --accent-text: #e08a6d;
+  --accent-soft: rgba(217, 119, 87, 0.2);
+  --good: #30d158;
+  --warn: #ffcc4d;
+  --bad: #ff6b63;
+  --good-soft: rgba(48, 209, 88, 0.16);
+  --warn-soft: rgba(255, 204, 77, 0.16);
+  --bad-soft: rgba(255, 69, 58, 0.16);
+  --chrome: rgba(20, 20, 19, 0.78);
+  --chrome-edge: rgba(255, 255, 255, 0.06);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
+/* Everything is sized in rem, so growing the root size with the screen scales the whole layout:
+   16px on phones, tablets and small laptops, up to 24px on large monitors. */
+html { font-size: clamp(1rem, 0.75vw + 0.47rem, 1.5rem); }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; scroll-padding-bottom: 6rem; }
 body {
   margin: 0;
@@ -110,7 +144,7 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
   border-bottom: 0.5px solid var(--separator);
 }
 .nav-inner {
-  max-width: 1080px; margin: 0 auto; padding: 0 1rem;
+  max-width: 72rem; margin: 0 auto; padding: 0 1rem;
   height: 3.25rem; display: flex; align-items: center; gap: 0.25rem;
   padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right));
 }
@@ -135,12 +169,12 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 .user-pill { margin-left: 0.5rem; }
 
 /* ---------- layout ---------- */
-.page { max-width: 1080px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
-.page-narrow { max-width: 760px; }
+.page { max-width: 72rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+.page-narrow { max-width: 47.5rem; }
 .page-head { margin-bottom: 2rem; }
 .grid { display: grid; gap: 1rem; }
-.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
-.grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
 .row-end { justify-content: flex-end; }
 .spacer { flex: 1; }
@@ -188,7 +222,7 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 
 /* ---------- form fields ---------- */
 .form { display: grid; gap: 1rem; }
-.form-grid { display: grid; gap: 1rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.form-grid { display: grid; gap: 1rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.75rem), 1fr)); }
 label.lbl, div.lbl { display: grid; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 400; color: var(--text-2); }
 .field {
   width: 100%; font: inherit; font-size: 1rem; color: var(--text);
@@ -220,7 +254,8 @@ select.field { appearance: none; padding-right: 2.25rem;
   background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
   transition: transform 320ms var(--ease);
 }
-@media (prefers-color-scheme: dark) { .seg .thumb { background: #3a3a37; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg .thumb { background: #3a3a37; } }
+:root[data-theme="dark"] .seg .thumb { background: #3a3a37; }
 
 /* Drop zone */
 .drop {
@@ -387,7 +422,7 @@ tr:last-child td { border-bottom: 0; }
 .stat span { font-size: 0.8125rem; color: var(--text-2); }
 
 /* ---------- chat ---------- */
-.chat-page { max-width: 820px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; min-height: calc(100dvh - 3.25rem); }
+.chat-page { max-width: 51.25rem; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; min-height: calc(100dvh - 3.25rem); }
 .messages { flex: 1; padding: 1.5rem 0 1rem; display: flex; flex-direction: column; gap: 1rem; }
 .msg { display: flex; flex-direction: column; gap: 0.375rem; max-width: 100%; animation: rise 360ms var(--ease) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
@@ -542,8 +577,9 @@ label.task { cursor: pointer; }
   isolation: isolate;
 }
 @media (prefers-color-scheme: dark) {
-  .logo-hero { --lh-ray: rgba(250, 249, 245, 0.42); --lh-halo: rgba(217, 119, 87, 0.42); }
+  :root:not([data-theme="light"]) .logo-hero { --lh-ray: rgba(250, 249, 245, 0.42); --lh-halo: rgba(217, 119, 87, 0.42); }
 }
+:root[data-theme="dark"] .logo-hero { --lh-ray: rgba(250, 249, 245, 0.42); --lh-halo: rgba(217, 119, 87, 0.42); }
 .lh-stage { position: relative; width: 6.5rem; height: 6.5rem; display: grid; place-items: center; }
 .lh-rays, .lh-halo { position: absolute; left: 50%; top: 50%; pointer-events: none; z-index: -1; border-radius: 50%; }
 .lh-rays {
@@ -648,3 +684,26 @@ html.lh-busy { overflow: hidden; }
 .mp-opt[aria-selected="true"] .mp-check::after { content: ""; width: 0.3rem; height: 0.55rem; border: solid var(--on-accent);
   border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .mp-empty { padding: 0.5rem 0.625rem; font-size: 0.8125rem; color: var(--text-3); }
+
+/* ---------- light / dark toggle: a round button at the far right of the nav ---------- */
+.theme-toggle {
+  appearance: none; border: 1px solid var(--separator); background: var(--fill); color: var(--text);
+  width: 2.25rem; height: 2.25rem; border-radius: 50%; padding: 0; margin-left: 0.5rem; flex: none; cursor: pointer;
+  display: grid; place-items: center; position: relative; overflow: hidden;
+  transition: background-color 200ms var(--ease), transform 100ms ease-out;
+}
+.theme-toggle:hover { background: var(--fill-strong); }
+.theme-toggle:active { transform: scale(0.92); }
+.theme-toggle:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+.theme-toggle svg { grid-area: 1 / 1; width: 1.125rem; height: 1.125rem; transition: transform 500ms var(--ease), opacity 300ms ease; }
+.theme-toggle .moon { transform: rotate(-90deg) scale(0.4); opacity: 0; }
+.theme-toggle.is-dark .sun { transform: rotate(90deg) scale(0.4); opacity: 0; }
+.theme-toggle.is-dark .moon { transform: none; opacity: 1; }
+/* pages without the nav bar (the login page) keep it in the top-right corner */
+.theme-toggle.is-floating { position: fixed; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); z-index: 60; margin: 0; }
+/* a short cross-fade when switching, so the whole page does not flash */
+html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important; }
+/* Narrower screens: the name pill goes (the name is on the home page anyway), so the nav keeps
+   Sign Out and the toggle on the first row and every link fits. */
+@media (max-width: 900px) { .user-pill { display: none; } }
+@media (max-width: 700px) { .theme-toggle { width: 2rem; height: 2rem; } }

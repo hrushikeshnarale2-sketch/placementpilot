@@ -90,11 +90,41 @@ const UI = (() => {
         el("div", { class: "nav-links" }, links),
         acct ? el("span", { class: "chip user-pill", title: `Signed in as ${acct.email}`, translate: "no", text: acct.name.split(" ")[0] })
           : id ? el("span", { class: "chip user-pill", title: "Signed in as", translate: "no", text: id }) : null,
-        acct ? el("button", { class: "btn btn-plain btn-sm sign-out", type: "button", text: "Sign Out", onclick: signOut }) : null));
+        acct ? el("button", { class: "btn btn-plain btn-sm sign-out", type: "button", text: "Sign Out", onclick: signOut }) : null,
+        themeToggle()));
     document.body.prepend(bar);
     const skip = el("a", { class: "skip", href: "#main", text: "Skip to Content" });
     skip.addEventListener("click", (e) => { e.preventDefault(); const m = $("#main"); if (m) { m.focus(); m.scrollIntoView(); } });
     document.body.prepend(skip);
+  }
+
+  // ---------- light / dark toggle ----------
+  const SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+  const MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>';
+  const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+
+  /** A round sun/moon button. In the nav it sits at the far right; elsewhere it floats top right. */
+  function themeToggle(floating = false) {
+    const btn = el("button", { class: `theme-toggle${floating ? " is-floating" : ""}`, type: "button", html: SUN + MOON });
+    const paint = () => {
+      const dark = isDark();
+      btn.classList.toggle("is-dark", dark);
+      btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      btn.title = btn.getAttribute("aria-label");
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.removeAttribute("media"); m.content = dark ? "#141413" : "#faf9f5"; });
+    };
+    btn.addEventListener("click", () => {
+      const next = isDark() ? "light" : "dark";
+      const root = document.documentElement;
+      root.classList.add("theme-fade");
+      root.dataset.theme = next;
+      try { localStorage.setItem("pp_theme", next); } catch { /* not saved, still switches */ }
+      paint();
+      setTimeout(() => root.classList.remove("theme-fade"), 350);
+    });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
+    paint();
+    return btn;
   }
 
   // ---------- toast ----------
@@ -467,6 +497,6 @@ const UI = (() => {
     }
   }
 
-  return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, multiPick, md, inline,
+  return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, multiPick, themeToggle, md, inline,
     fmtDate, fmtDay, fmtDateTime, agentLabel, logToChat, runTurn, canAutofocus, confirmTap, param, guardUnsaved, TYPE_LABELS, lineChart, barList, ring, scoreTone, busy };
 })();

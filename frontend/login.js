@@ -6,6 +6,7 @@
   let mode = "in", role = "student";
   const hero = $("#brand");
   buildLogo(hero);
+  document.body.append(UI.themeToggle(true));
 
   const home = (acct) => (acct.role === "teacher" ? "teacher.html" : "index.html");
 
@@ -112,7 +113,9 @@
   }
 
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STAGE = 104;  // .lh-stage is 6.5rem square
+  // The layout scales with the screen (root font size), so measure in rem at run time.
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const STAGE = 6.5 * rem();  // .lh-stage is 6.5rem square
 
   /** First visit this browser session: the intro plays large in the middle of the screen, then the
    *  logo glides up into its place and the form arrives (CSS delays for those live in .is-splash). */
@@ -157,9 +160,9 @@
     const logo = polys.map((p) => nums(p.getAttribute("points"))), plane = PLANE.map(nums);
     const r = stage.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const vw = document.documentElement.clientWidth, vh = innerHeight;
-    // Home page nav: 1080px column, 1rem padding, 1.75rem mark, 3.25rem bar.
-    const tx = Math.max(0, (vw - 1080) / 2) + 16 + 14, ty = 26;
-    const mx = vw / 2, my = vh * 0.42, S = Math.min(2.2, (vw * 0.45) / STAGE), k = 28 / STAGE;
+    // Home page nav: 72rem column, 1rem padding, 1.75rem mark, 3.25rem bar.
+    const u = rem(), tx = Math.max(0, (vw - 72 * u) / 2) + u + 0.875 * u, ty = 1.625 * u;
+    const mx = vw / 2, my = vh * 0.42, S = Math.min(2.2, (vw * 0.45) / STAGE), k = (1.75 * u) / STAGE;
     const heading = (Math.atan2(ty - my, tx - mx) * 180) / Math.PI + 90;   // nose points up at 0deg
     const at = (x, y, a, sc) => ({ transform: `translate(${x - cx}px, ${y - cy}px) rotate(${a}deg) scale(${sc})` });
     const D = 1900;
