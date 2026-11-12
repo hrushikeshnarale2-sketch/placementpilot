@@ -29,6 +29,11 @@ class SignIn(BaseModel):
     password: str = Field(max_length=200)
 
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(max_length=200)
+    new_password: str = Field(min_length=auth.MIN_PASSWORD, max_length=200)
+
+
 def _public(account: dict) -> dict:
     return {"auth": True, **{k: account[k] for k in ("user_id", "name", "email", "role")}}
 
@@ -73,6 +78,31 @@ def sign_in(body: SignIn, request: Request, response: Response) -> dict:
 
 @router.post("/auth/logout")
 def sign_out(request: Request, response: Response) -> dict:
+    auth.end_session(request, response)
+    return {"ok": True}
+
+
+@router.post("/auth/password")
+def change_password(body: PasswordChange, request: Request, account: dict | None = auth.Account) -> dict:
+    """Change the password. Other devices are signed out; this one stays signed in."""
+    if account is None:
+        raise HTTPException(400, "Logins are switched off on this server.")
+    login_limiter.check("password:" + account["email"])
+    if not auth.verify_password(body.current_password, account["password_hash"]):
+        raise HTTPException(403, "Your current password is not right.")
+    if body.new_password == body.current_password:
+        raise HTTPException(400, "Pick a new password that is different from the current one.")
+    crud.set_password(account["id"], auth.hash_password(body.new_password))
+    signed_out = crud.delete_other_sessions(account["id"], keep_token_hash=auth.session_hash(request))
+    return {"ok": True, "other_sessions_signed_out": signed_out}
+
+
+@router.post("/auth/logout-all")
+def sign_out_everywhere(request: Request, response: Response, account: dict | None = auth.Account) -> dict:
+    """Sign out on every device, including this one."""
+    if account is None:
+        raise HTTPException(400, "Logins are switched off on this server.")
+    crud.delete_other_sessions(account["id"], keep_token_hash=None)
     auth.end_session(request, response)
     return {"ok": True}
 

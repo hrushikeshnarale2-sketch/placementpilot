@@ -242,6 +242,23 @@ def delete_session(token_hash: str, db_url: str | None = None) -> None:
             s.delete(sess)
 
 
+def set_password(account_id: int, password_hash: str, db_url: str | None = None) -> None:
+    with session_scope(db_url) as s:
+        row = s.get(AccountRow, account_id)
+        if row is not None:
+            row.password_hash = password_hash
+
+
+def delete_other_sessions(account_id: int, keep_token_hash: str | None, db_url: str | None = None) -> int:
+    """Sign an account out everywhere except the session `keep_token_hash` (None signs out all). Returns the count."""
+    with session_scope(db_url) as s:
+        rows = s.scalars(select(SessionRow).where(SessionRow.account_id == account_id)).all()
+        gone = [r for r in rows if r.token_hash != keep_token_hash]
+        for r in gone:
+            s.delete(r)
+        return len(gone)
+
+
 def list_students(db_url: str | None = None) -> list[dict]:
     """Every student account, newest first (for the teacher view)."""
     with session_scope(db_url) as s:

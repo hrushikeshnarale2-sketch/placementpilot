@@ -88,14 +88,95 @@ const UI = (() => {
       el("div", { class: "nav-inner" },
         el("a", { class: "brand", href: acct?.role === "teacher" ? "teacher.html" : "index.html", translate: "no", html: MARK + WORD }),
         el("div", { class: "nav-links" }, links),
-        acct ? el("span", { class: "chip user-pill", title: `Signed in as ${acct.email}`, translate: "no", text: acct.name.split(" ")[0] })
+        acct ? accountMenu(acct)
           : id ? el("span", { class: "chip user-pill", title: "Signed in as", translate: "no", text: id }) : null,
-        acct ? el("button", { class: "btn btn-plain btn-sm sign-out", type: "button", text: "Sign Out", onclick: signOut }) : null,
         themeToggle()));
     document.body.prepend(bar);
     const skip = el("a", { class: "skip", href: "#main", text: "Skip to Content" });
     skip.addEventListener("click", (e) => { e.preventDefault(); const m = $("#main"); if (m) { m.focus(); m.scrollIntoView(); } });
     document.body.prepend(skip);
+  }
+
+  // ---------- account menu ----------
+  const ICON = {
+    user: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>',
+    out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
+    devices: '<rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6M18 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/>',
+  };
+  const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+
+  /** The name in the nav opens a menu: who is signed in, profile, password, and signing out. */
+  function accountMenu(acct) {
+    const student = acct.role !== "teacher";
+    const btn = el("button", { class: "acct-btn", type: "button", "aria-haspopup": "menu", "aria-expanded": "false",
+      "aria-controls": "acct-menu", title: `Signed in as ${acct.email}` },
+      el("span", { class: "avatar", "aria-hidden": "true", text: initials(acct.name) }),
+      el("span", { class: "acct-name", translate: "no", text: acct.name.split(" ")[0] }),
+      el("span", { class: "acct-chev", "aria-hidden": "true", html: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m3 4.5 3 3 3-3"/></svg>' }));
+    const item = (k, text, attrs) => el(attrs.href ? "a" : "button", { class: "acct-item", role: "menuitem", tabindex: "-1",
+      ...(attrs.href ? {} : { type: "button" }), ...attrs, html: `${icon(k)}<span>${esc(text)}</span>` });
+    const menu = el("div", { class: "acct-menu", id: "acct-menu", role: "menu", "aria-label": "Account" },
+      el("div", { class: "acct-head" },
+        el("span", { class: "avatar avatar-lg", "aria-hidden": "true", text: initials(acct.name) }),
+        el("div", { class: "acct-who" }, el("strong", { translate: "no", text: acct.name }), el("span", { translate: "no", text: acct.email })),
+        el("span", { class: "chip chip-accent", text: student ? "Student" : "Teacher" })),
+      student ? item("user", "Edit Profile", { href: "index.html?edit=1" }) : null,
+      student ? item("chart", "My Progress", { href: "progress.html" }) : null,
+      item("key", "Change Password", { onclick: () => { close(); changePassword(btn); } }),
+      el("div", { class: "acct-sep", role: "separator" }),
+      item("out", "Sign Out", { onclick: signOut }),
+      item("devices", "Sign Out on All Devices", { onclick: async () => {
+        if (!confirm("Sign out on every device, including this one?")) return;
+        try { await PP.signOutEverywhere(); } catch { /* signed out already */ }
+        forget(); location.href = "login.html";
+      } }));
+    const wrap = el("div", { class: "acct" }, btn, menu);
+    const items = () => [...menu.querySelectorAll(".acct-item")];
+    const isOpen = () => wrap.classList.contains("open");
+    function open() { wrap.classList.add("open"); btn.setAttribute("aria-expanded", "true"); setTimeout(() => items()[0]?.focus(), 0); }
+    function close(refocus = false) { wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus(); }
+    btn.addEventListener("click", () => (isOpen() ? close() : open()));
+    document.addEventListener("pointerdown", (e) => { if (isOpen() && !wrap.contains(e.target)) close(); });
+    wrap.addEventListener("keydown", (e) => {
+      const list = items(), i = list.indexOf(document.activeElement);
+      if (e.key === "Escape" && isOpen()) { e.preventDefault(); close(true); }
+      else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && isOpen()) {
+        e.preventDefault(); list[(i + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length].focus();
+      } else if (e.key === "ArrowDown" && e.target === btn) { e.preventDefault(); open(); }
+      else if (e.key === "Tab" && isOpen()) close();
+    });
+    return wrap;
+  }
+
+  /** A small sheet to change the password (current one, new one twice). */
+  function changePassword(origin) {
+    const field = (name, label, ac) => el("label", { class: "lbl" }, label,
+      el("input", { class: "field", type: "password", name, required: true, minlength: name === "current" ? null : 8, maxlength: 200, autocomplete: ac }));
+    const err = el("div", { class: "banner banner-bad hidden", role: "alert" });
+    const form = el("form", { class: "form", novalidate: true },
+      field("current", "Current password", "current-password"), field("next", "New password", "new-password"),
+      field("again", "New password again", "new-password"),
+      el("span", { class: "hint", text: "At least 8 characters. Other devices will be signed out." }), err);
+    const save = el("button", { class: "btn btn-primary", type: "button", text: "Change Password" });
+    const cancel = el("button", { class: "btn", type: "button", text: "Cancel" });
+    const close = openSheet({ title: "Change Password", body: form, actions: [cancel, save], origin });
+    cancel.addEventListener("click", () => close());
+    form.addEventListener("submit", (e) => { e.preventDefault(); save.click(); });
+    save.addEventListener("click", async () => {
+      const f = form.elements, bad = [...f].find((x) => x.willValidate && !x.checkValidity());
+      const fail = (m) => { err.textContent = m; err.classList.remove("hidden"); };
+      if (bad) { bad.focus(); bad.reportValidity(); return; }
+      if (f.next.value !== f.again.value) { f.again.focus(); fail("The two new passwords do not match."); return; }
+      busy(save, true, " Saving");
+      try {
+        await PP.changePassword(f.current.value, f.next.value);
+        close(); toast("Password changed");
+      } catch (e) { fail(/^HTTP |^\[/.test(e.message) ? "That did not work. Try again." : e.message); busy(save, false); }
+    });
+    setTimeout(() => form.elements.current.focus(), 60);
   }
 
   // ---------- light / dark toggle ----------

@@ -66,6 +66,8 @@ every endpoint except `/health`, `/companies` and `/auth/*` answers `401` withou
 | POST | `/auth/signup` | body `{name, email, password, role: student\|teacher, teacher_code?}`; signs in and returns the account |
 | POST | `/auth/login` | body `{email, password}`; same error for an unknown email and a wrong password |
 | POST | `/auth/logout` | ends the session |
+| POST | `/auth/password` | `{current_password, new_password}`: changes the password and signs out other devices |
+| POST | `/auth/logout-all` | signs out on every device, including this one |
 | GET | `/auth/me` | the signed-in account, `401` if signed out, `{"auth": false}` if logins are off |
 | GET | `/teacher/students` | teachers only: one row per student (ATS score, plan completion, interviews, weak topics) |
 

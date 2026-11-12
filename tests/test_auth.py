@@ -131,6 +131,31 @@ def test_logins_can_be_switched_off(site, monkeypatch):
     assert c.get("/profile/nobody").status_code == 404
 
 
+def test_change_password_keeps_this_device_and_signs_out_others(site):
+    laptop = site()
+    signup(laptop)
+    phone = site()
+    phone.post("/auth/login", json={"email": "asha@college.edu", "password": "correct-horse"})
+    bad = laptop.post("/auth/password", json={"current_password": "wrong-one", "new_password": "new-horse-1"})
+    same = laptop.post("/auth/password", json={"current_password": "correct-horse", "new_password": "correct-horse"})
+    assert bad.status_code == 403 and same.status_code == 400
+    ok = laptop.post("/auth/password", json={"current_password": "correct-horse", "new_password": "new-horse-1"})
+    assert ok.status_code == 200 and ok.json()["other_sessions_signed_out"] == 1
+    assert laptop.get("/auth/me").status_code == 200       # this device stays signed in
+    assert phone.get("/auth/me").status_code == 401        # the other one is signed out
+    fresh = site()
+    assert fresh.post("/auth/login", json={"email": "asha@college.edu", "password": "correct-horse"}).status_code == 401
+    assert fresh.post("/auth/login", json={"email": "asha@college.edu", "password": "new-horse-1"}).status_code == 200
+
+
+def test_sign_out_everywhere(site):
+    a, b = site(), site()
+    signup(a)
+    b.post("/auth/login", json={"email": "asha@college.edu", "password": "correct-horse"})
+    assert a.post("/auth/logout-all").status_code == 200
+    assert a.get("/auth/me").status_code == 401 and b.get("/auth/me").status_code == 401
+
+
 def test_frontend_files_are_revalidated():
     """Pages and scripts carry no-cache, so an update never mixes new HTML with cached old JS."""
     from fastapi.testclient import TestClient

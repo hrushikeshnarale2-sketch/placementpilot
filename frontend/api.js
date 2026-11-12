@@ -75,6 +75,8 @@ const PP = (() => {
     signUp: (body) => request("POST", "/auth/signup", body),
     signIn: (email, password) => request("POST", "/auth/login", { email, password }),
     signOut: () => request("POST", "/auth/logout"),
+    signOutEverywhere: () => request("POST", "/auth/logout-all"),
+    changePassword: (current_password, new_password) => request("POST", "/auth/password", { current_password, new_password }),
     students: () => request("GET", "/teacher/students"),
     companies: () => request("GET", "/companies"),
 

@@ -59,6 +59,12 @@ def start_session(response: Response, account_id: int) -> None:
                         secure=settings.cookie_secure, path="/")
 
 
+def session_hash(request: Request) -> str | None:
+    """Hash of this browser's session token (what the database stores), or None if there is none."""
+    token = request.cookies.get(COOKIE)
+    return _token_hash(token) if token else None
+
+
 def end_session(request: Request, response: Response) -> None:
     token = request.cookies.get(COOKIE)
     if token:

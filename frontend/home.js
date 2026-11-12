@@ -108,12 +108,21 @@
       form.elements.user_id.closest("label").classList.add("hidden");
       form.elements.name.value = acct.name;
       $("#load-existing").remove();
-      const out = $("#switch-user").cloneNode(true);
-      out.textContent = "Sign Out"; out.addEventListener("click", UI.signOut);
-      $("#switch-user").replaceWith(out);
+      // Edit Profile and Sign Out live in the account menu (the name, top right) once logins are on.
+      $("#home-actions").remove();
+      document.addEventListener("click", (e) => {   // already on this page: open the form without a reload
+        const a = e.target.closest('.acct-menu a[href="index.html?edit=1"]');
+        if (!a || !profile) return;
+        e.preventDefault();
+        document.querySelector(".acct.open .acct-btn")?.click();
+        fillForm(profile); showForm(true); scrollTo({ top: 0 });
+      });
     }
     const id = UI.userId();
     if (!id) { showForm(false); return; }
-    PP.getProfile(id).then(showHome).catch(() => { if (!acct) UI.setUserId(null); showForm(false); });
+    PP.getProfile(id).then((p) => {
+      showHome(p);
+      if (params.get("edit")) { fillForm(p); showForm(true); }   // "Edit Profile" in the account menu
+    }).catch(() => { if (!acct) UI.setUserId(null); showForm(false); });
   });
 })();

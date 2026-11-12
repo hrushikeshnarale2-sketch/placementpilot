@@ -705,5 +705,44 @@ html.lh-busy { overflow: hidden; }
 html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important; }
 /* Narrower screens: the name pill goes (the name is on the home page anyway), so the nav keeps
    Sign Out and the toggle on the first row and every link fits. */
-@media (max-width: 900px) { .user-pill { display: none; } }
+@media (max-width: 900px) { .user-pill, .acct-name, .acct-chev { display: none; } .acct-btn { padding: 0.1875rem; } }
 @media (max-width: 700px) { .theme-toggle { width: 2rem; height: 2rem; } }
+
+/* ---------- account menu (the name in the nav) ---------- */
+.acct { position: relative; margin-left: 0.5rem; flex: none; }
+.acct-btn {
+  appearance: none; border: 1px solid var(--separator); background: var(--fill); color: var(--text); font: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.4375rem; height: 2.25rem; padding: 0.1875rem 0.625rem 0.1875rem 0.1875rem;
+  border-radius: 980px; font-size: 0.875rem; transition: background-color 200ms var(--ease), transform 100ms ease-out;
+}
+.acct-btn:hover, .acct.open .acct-btn { background: var(--fill-strong); }
+.acct-btn:active { transform: scale(0.96); }
+.acct-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+.avatar { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--accent); color: var(--on-accent); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; }
+.avatar-lg { width: 2.5rem; height: 2.5rem; font-size: 0.875rem; }
+.acct-chev svg { width: 0.75rem; height: 0.75rem; display: block; color: var(--text-2); transition: transform 250ms var(--ease); }
+.acct.open .acct-chev svg { transform: rotate(180deg); }
+.acct-menu {
+  position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 70; width: min(18rem, calc(100vw - 2rem));
+  background: var(--surface); border: 1px solid var(--separator); border-radius: 14px; padding: 0.375rem;
+  box-shadow: var(--shadow-lg); transform-origin: top right;
+  opacity: 0; visibility: hidden; transform: scale(0.96) translateY(-4px);
+  transition: opacity 160ms ease, transform 220ms var(--ease), visibility 0s 220ms;
+}
+.acct.open .acct-menu { opacity: 1; visibility: visible; transform: none; transition: opacity 160ms ease, transform 220ms var(--ease), visibility 0s; }
+.acct-head { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; align-items: center; padding: 0.625rem 0.625rem 0.75rem; }
+.acct-head .chip { grid-column: 2; justify-self: start; }
+.acct-who { display: grid; min-width: 0; }
+.acct-who strong { font-weight: 600; font-size: 0.9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-who span { font-size: 0.8125rem; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-head .avatar-lg { grid-row: span 2; }
+.acct-item {
+  appearance: none; border: 0; background: transparent; font: inherit; cursor: pointer; width: 100%; text-align: left;
+  display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.625rem; border-radius: 9px;
+  color: var(--text); font-size: 0.875rem; text-decoration: none;
+}
+.acct-item svg { width: 1.0625rem; height: 1.0625rem; flex: none; color: var(--text-2); }
+.acct-item:hover, .acct-item:focus-visible { background: var(--fill); outline: none; text-decoration: none; }
+.acct-sep { height: 1px; background: var(--separator); margin: 0.3125rem 0.375rem; }
+@media (prefers-reduced-motion: reduce) { .acct-menu { transform: none !important; } }
