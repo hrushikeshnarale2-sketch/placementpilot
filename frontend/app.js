@@ -151,6 +151,87 @@ const UI = (() => {
     return close;
   }
 
+  // ---------- multi-select picker ----------
+  /** Turns a hidden input holding "A, B, C" into chips plus a searchable, multi-select list.
+   *  The hidden input stays the source of truth, so forms read and fill it as before.
+   *  Typing a name that is not in the list and pressing Enter (or a comma) adds it too. */
+  function multiPick(hidden, { placeholder = "", label = "" } = {}) {
+    let options = [], picked = [], active = -1, shown = [];
+    const id = `mp-${hidden.name}`;
+    const input = el("input", { class: "mp-input", type: "text", autocomplete: "off", spellcheck: "false",
+      role: "combobox", "aria-expanded": "false", "aria-controls": `${id}-list`, "aria-autocomplete": "list", "aria-label": label });
+    const chips = el("div", { class: "mp-chips" });
+    const box = el("div", { class: "field mp" }, chips, input);
+    const list = el("div", { class: "mp-list hidden", id: `${id}-list`, role: "listbox", "aria-multiselectable": "true" });
+    const wrap = el("div", { class: "mp-wrap" }, box, list);
+    hidden.after(wrap);
+
+    const norm = (s) => s.trim().toLowerCase();
+    const has = (n) => picked.some((p) => norm(p) === norm(n));
+    const write = () => {
+      hidden.value = picked.join(", ");
+      input.required = !picked.length && hidden.dataset.required === "true";
+      input.placeholder = picked.length ? "Add another…" : placeholder;
+      chips.replaceChildren(...picked.map((n) => el("span", { class: "chip chip-accent mp-chip" }, n,
+        el("button", { type: "button", class: "mp-x", "aria-label": `Remove ${n}`, text: "×",
+          onclick: (e) => { e.stopPropagation(); toggle(n); input.focus(); } }))));
+      hidden.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const toggle = (n) => {
+      const name = options.find((o) => norm(o) === norm(n)) || n.trim();
+      if (!name) return;
+      picked = has(name) ? picked.filter((p) => norm(p) !== norm(name)) : [...picked, name];
+      write(); render();
+    };
+    function render() {
+      const q = norm(input.value);
+      // Best matches first: name starts with the text, then a word starts with it, then it appears anywhere.
+      const rank = (o) => { const l = o.toLowerCase(); return l.startsWith(q) ? 0 : l.includes(` ${q}`) ? 1 : 2; };
+      shown = options.filter((o) => !q || o.toLowerCase().includes(q)).sort((a, b) => (q ? rank(a) - rank(b) : 0));
+      if (q && !options.some((o) => norm(o) === q)) shown.push(input.value.trim());  // "add X" row for other companies
+      active = Math.min(active, shown.length - 1);
+      list.replaceChildren(...(shown.length ? shown.map((n, i) => {
+        const custom = !options.some((o) => norm(o) === norm(n));
+        return el("div", { class: `mp-opt${i === active ? " is-active" : ""}`, role: "option", id: `${id}-o${i}`,
+          "aria-selected": String(has(n)), onmousedown: (e) => { e.preventDefault(); toggle(n); if (custom) input.value = ""; render(); } },
+          el("span", { class: "mp-check", "aria-hidden": "true" }), custom ? `Add “${n}”` : n);
+      }) : [el("div", { class: "mp-empty", text: "No match. Press Enter to add it." })]));
+      input.setAttribute("aria-activedescendant", active >= 0 ? `${id}-o${active}` : "");
+      list.querySelector(".is-active")?.scrollIntoView({ block: "nearest" });
+    }
+    const open = (yes) => { list.classList.toggle("hidden", !yes); input.setAttribute("aria-expanded", String(yes)); if (yes) render(); };
+
+    box.addEventListener("mousedown", (e) => { if (e.target === box || e.target === chips) { e.preventDefault(); input.focus(); } });
+    input.addEventListener("focus", () => open(true));
+    input.addEventListener("blur", () => { if (input.value.trim() && !options.length) toggle(input.value); input.value = ""; open(false); });
+    input.addEventListener("input", () => { active = input.value ? 0 : -1; open(true); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault(); open(true);
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % Math.max(shown.length, 1); render();
+      } else if (e.key === "Enter" || e.key === ",") {
+        if (e.key === "Enter" && list.classList.contains("hidden") && !input.value.trim()) return;  // let the form submit
+        e.preventDefault();
+        const n = active >= 0 ? shown[active] : input.value;
+        if (n && n.trim()) { toggle(n); input.value = ""; active = -1; render(); }
+      } else if (e.key === "Backspace" && !input.value && picked.length) {
+        toggle(picked[picked.length - 1]);
+      } else if (e.key === "Escape") { open(false); }
+    });
+
+    hidden.dataset.required = String(hidden.required);
+    hidden.required = false;
+    const api = {
+      /** Replace the choices offered in the list. */
+      setOptions(names) { options = [...names]; if (!list.classList.contains("hidden")) render(); },
+      /** Re-read the hidden input (after a form fill). */
+      sync() { picked = String(hidden.value || "").split(",").map((x) => x.trim()).filter(Boolean); write(); },
+      input,
+    };
+    api.sync();
+    return api;
+  }
+
   // ---------- segmented control ----------
   /** Turns <div class="seg" data-value="a"><button data-value="a">..</button>..</div> into a control with a sliding thumb. */
   function segmented(root, onChange) {
@@ -386,6 +467,6 @@ const UI = (() => {
     }
   }
 
-  return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, md, inline,
+  return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, multiPick, md, inline,
     fmtDate, fmtDay, fmtDateTime, agentLabel, logToChat, runTurn, canAutofocus, confirmTap, param, guardUnsaved, TYPE_LABELS, lineChart, barList, ring, scoreTone, busy };
 })();

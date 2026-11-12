@@ -52,11 +52,11 @@
           <label class="lbl">Branch <input class="field" name="branch" required autocomplete="off" placeholder="e.g. Computer Engineering…"></label>
           <label class="lbl">Graduation year <input class="field" name="grad_year" type="number" inputmode="numeric" autocomplete="off" min="2020" max="2035" required></label>
         </div>
-        <label class="lbl">Target companies
-          <input class="field" name="target_companies" list="companies" required autocomplete="off" placeholder="e.g. TCS, Infosys, Zoho…">
-          <span class="hint">Separate with commas. The first one is used by default.</span>
-        </label>
-        <datalist id="companies"></datalist>
+        <div class="lbl">
+          <span id="companies-label">Target companies</span>
+          <input type="hidden" name="target_companies" required>
+          <span class="hint">Pick as many as you like, or type any other company and press Enter. The first one is used by default.</span>
+        </div>
         <label class="lbl">Target roles <input class="field" name="target_roles" required autocomplete="off" placeholder="e.g. Software Engineer, Data Analyst…"></label>
         <div class="form-grid">
           <label class="lbl">Placement date <input class="field" name="placement_date" type="date" autocomplete="off" required></label>

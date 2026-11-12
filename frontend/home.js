@@ -8,11 +8,15 @@
 
   const list = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
 
+  // Several target companies: chips plus a searchable list from the knowledge base.
+  const companies = UI.multiPick(form.elements.target_companies, { placeholder: "Search or type, e.g. TCS, Zoho…", label: "Target companies" });
+
   function fillForm(p) {
     for (const [k, v] of Object.entries(p)) {
       const f = form.elements[k];
       if (f) f.value = Array.isArray(v) ? v.join(", ") : v ?? "";
     }
+    companies.sync();
   }
 
   function readForm() {
@@ -86,10 +90,8 @@
     finally { UI.busy(e.currentTarget, false); }
   });
 
-  // Company autocomplete from the knowledge base.
-  PP.companies().then((names) => {
-    $("#companies").append(...names.map((n) => el("option", { value: n })));
-  }).catch(() => {});
+  // Company list from the knowledge base.
+  PP.companies().then((names) => companies.setOptions(names)).catch(() => {});
 
   let dirty = false;
   form.addEventListener("input", () => { dirty = true; });

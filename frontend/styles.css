@@ -189,7 +189,7 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 /* ---------- form fields ---------- */
 .form { display: grid; gap: 1rem; }
 .form-grid { display: grid; gap: 1rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-label.lbl { display: grid; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 400; color: var(--text-2); }
+label.lbl, div.lbl { display: grid; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 400; color: var(--text-2); }
 .field {
   width: 100%; font: inherit; font-size: 1rem; color: var(--text);
   background: var(--bg); border: 1px solid var(--separator); border-radius: 10px;
@@ -622,3 +622,29 @@ html.lh-busy { overflow: hidden; }
   .lh-sheen, .lh-streak { display: none; }
   .logo-hero.is-launch .lh-rays { animation: none; }
 }
+
+/* ---------- multi-select picker (target companies) ---------- */
+.mp-wrap { position: relative; }
+.field.mp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; padding: 0.3125rem 0.5rem; min-height: 2.5rem; cursor: text; }
+.field.mp:focus-within { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.mp-chips { display: contents; }
+.mp-chip { font-size: 0.8125rem; padding: 0.1875rem 0.25rem 0.1875rem 0.625rem; gap: 0.125rem; color: var(--text); }
+.mp-x { appearance: none; border: 0; background: transparent; color: var(--text-2); cursor: pointer; font: inherit;
+  font-size: 1rem; line-height: 1; width: 1.25rem; height: 1.25rem; border-radius: 50%; display: grid; place-items: center; }
+.mp-x:hover { background: var(--fill-strong); color: var(--text); }
+.mp-input { flex: 1 1 8rem; min-width: 6rem; border: 0; outline: none; background: transparent; font: inherit; font-size: 1rem;
+  color: var(--text); padding: 0.1875rem 0.3125rem; }
+.mp-input::placeholder { color: var(--text-3); }
+.mp-list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 0.375rem); z-index: 30; max-height: 15rem; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--separator); border-radius: 12px; padding: 0.25rem;
+  box-shadow: 0 12px 32px rgba(20, 20, 19, 0.18); overscroll-behavior: contain;
+}
+.mp-opt { display: flex; align-items: center; gap: 0.625rem; padding: 0.4375rem 0.625rem; border-radius: 8px;
+  font-size: 0.9375rem; color: var(--text); cursor: pointer; user-select: none; }
+.mp-opt:hover, .mp-opt.is-active { background: var(--fill); }
+.mp-check { width: 1rem; height: 1rem; flex: none; border-radius: 5px; border: 1.5px solid var(--text-3); display: grid; place-items: center; }
+.mp-opt[aria-selected="true"] .mp-check { background: var(--accent); border-color: var(--accent); }
+.mp-opt[aria-selected="true"] .mp-check::after { content: ""; width: 0.3rem; height: 0.55rem; border: solid var(--on-accent);
+  border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.mp-empty { padding: 0.5rem 0.625rem; font-size: 0.8125rem; color: var(--text-3); }
