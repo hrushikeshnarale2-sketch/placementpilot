@@ -38,8 +38,8 @@
   /* Ease that settles without overshoot, close to a critically damped spring. */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.25, 0.9, 0.3, 1);
-  --font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-display: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font: "Helvetica Neue", "Segoe UI Variable Text", "Segoe UI", Helvetica, Arial, system-ui, sans-serif;
+  --font-display: "Helvetica Neue", "Segoe UI Variable Display", "Segoe UI", Helvetica, Arial, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
@@ -88,18 +88,18 @@ a:hover { text-decoration: underline; }
 ::selection { background: var(--accent-soft); }
 
 /* ---------- typography: negative tracking grows with size ---------- */
-h1, h2, h3 { font-family: var(--font-display); margin: 0; font-weight: 700; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; font-weight: 600; text-wrap: balance; }
 p, li { text-wrap: pretty; }
 .display { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.07; letter-spacing: -0.028em; }
 h1 { font-size: 2rem; line-height: 1.12; letter-spacing: -0.024em; }
-h2 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.018em; font-weight: 700; }
-h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font-weight: 700; }
+h2 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.018em; font-weight: 600; }
+h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font-weight: 600; }
 .lede { font-size: 1.1875rem; line-height: 1.42; color: var(--text-2); letter-spacing: -0.014em; margin: 0.5rem 0 0; }
 .small { font-size: 0.8125rem; letter-spacing: -0.004em; }
 .caption { font-size: 0.75rem; letter-spacing: 0.002em; color: var(--text-3); }
 .muted { color: var(--text-2); }
 .mono { font-family: var(--mono); font-size: 0.875em; }
-.eyebrow { font-size: 0.8125rem; font-weight: 700; color: var(--accent-text); letter-spacing: 0; text-transform: none; }
+.eyebrow { font-size: 0.8125rem; font-weight: 600; color: var(--accent-text); letter-spacing: 0; text-transform: none; }
 
 /* ---------- translucent top navigation ---------- */
 .nav {
@@ -156,7 +156,7 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 .card.link-card { display: block; color: var(--text); transition: transform 150ms var(--ease-out), box-shadow 300ms var(--ease); }
 .card.link-card:hover { text-decoration: none; box-shadow: var(--shadow-lg); }
 .card.link-card:active { transform: scale(0.98); transition-duration: 100ms; }
-.link-card .num { display: block; margin-bottom: 0.75rem; color: var(--accent-text); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.link-card .num { display: block; margin-bottom: 0.75rem; color: var(--accent-text); font-weight: 600; font-size: 0.875rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .link-card p { margin: 0.25rem 0 0; color: var(--text-2); font-size: 0.9375rem; }
 
 /* ---------- buttons: highlight on press, instantly ---------- */
@@ -164,9 +164,9 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
   --btn-bg: var(--fill); --btn-fg: var(--accent-text);
   appearance: none; border: 0; cursor: pointer; font: inherit;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
-  min-height: 2.75rem; padding: 0.625rem 1.25rem; border-radius: 12px;
+  min-height: 2.5rem; padding: 0.5rem 1.125rem; border-radius: 10px;
   background: var(--btn-bg); color: var(--btn-fg);
-  font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+  font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; white-space: nowrap;
   transition: transform 100ms ease-out, background-color 200ms var(--ease), opacity 200ms ease, filter 100ms ease-out;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
 }
@@ -180,24 +180,24 @@ h3, .h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.012em; font
 .btn-danger { --btn-fg: var(--bad); }
 .btn-plain { --btn-bg: transparent; padding-inline: 0.5rem; }
 .btn-plain:hover { background: var(--fill); }
-.btn-lg { min-height: 3rem; padding: 0.75rem 1.5rem; font-size: 1.0625rem; }
+.btn-lg { min-height: 2.75rem; padding: 0.625rem 1.375rem; font-size: 0.9375rem; }
 .btn-sm { min-height: 2rem; padding: 0.3rem 0.8rem; font-size: 0.8125rem; border-radius: 9px; }
-.btn-icon { width: 2.75rem; padding: 0; }
+.btn-icon { width: 2.5rem; padding: 0; }
 .btn[disabled] { opacity: 0.4; cursor: default; pointer-events: none; }
 .btn .spin { width: 1em; height: 1em; }
 
 /* ---------- form fields ---------- */
 .form { display: grid; gap: 1rem; }
 .form-grid { display: grid; gap: 1rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-label.lbl { display: grid; gap: 0.375rem; font-size: 0.8125rem; font-weight: 500; color: var(--text-2); }
+label.lbl { display: grid; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 400; color: var(--text-2); }
 .field {
   width: 100%; font: inherit; font-size: 1rem; color: var(--text);
-  background: var(--fill); border: 1px solid transparent; border-radius: var(--radius-sm);
-  padding: 0.6875rem 0.875rem; outline: none;
+  background: var(--bg); border: 1px solid var(--separator); border-radius: 10px;
+  padding: 0.5rem 0.8125rem; line-height: 1.4; outline: none;
   transition: background-color 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 .field::placeholder { color: var(--text-3); }
-.field:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.field:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 textarea.field { resize: vertical; min-height: 6rem; line-height: 1.45; }
 select.field { appearance: none; padding-right: 2.25rem;
   background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
@@ -523,7 +523,9 @@ label.task { cursor: pointer; }
 .auth { max-width: 26.5rem; margin: 0 auto; padding-top: clamp(1rem, 6vh, 4rem); }
 .auth .brand { justify-content: center; margin-bottom: 1.5rem; }
 .auth .brand-mark { width: 2.75rem; height: 2.75rem; } .auth .brand-word { height: 1.5rem; }
-.auth h1 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 0 0 0.25rem; }
+.auth h1 { font-size: 1.375rem; font-weight: 500; letter-spacing: -0.015em; margin: 0 0 0.25rem; }
+.auth .card { padding: 1.75rem; }
+.auth .form { gap: 0.875rem; }
 .auth .seg { width: 100%; } .auth .seg button { flex: 1; }
 .auth .btn-primary { width: 100%; }
 .num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
