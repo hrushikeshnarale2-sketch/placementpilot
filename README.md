@@ -292,3 +292,4 @@ Interview experiences are summarised from [GeeksforGeeks](https://www.geeksforge
 [AmbitionBox](https://www.ambitionbox.com/) with links to each original post. Job descriptions are from public Kaggle
 datasets (see below). CS notes cite OSTEP, the PostgreSQL tutorial, the Java Tutorials, cppreference and the
 Python tutorial as further reading.
+The dotted arrow icon is based on [Up Arrow by Icons8](https://icons8.com/icon/set/up-arrow) (dots slightly enlarged for small sizes).

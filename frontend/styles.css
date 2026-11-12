@@ -445,8 +445,10 @@ tr:last-child td { border-bottom: 0; }
 .sources { margin-top: 0.75rem; border-top: 0.5px solid var(--separator); padding-top: 0.5rem; }
 .sources summary { cursor: pointer; font-size: 0.8125rem; color: var(--text-2); font-weight: 500; list-style: none; display: flex; gap: 0.375rem; align-items: center; }
 .sources summary::-webkit-details-marker { display: none; }
-.sources summary::before { content: "›"; display: inline-block; transition: transform 250ms var(--ease); font-size: 1rem; }
-.sources[open] summary::before { transform: rotate(90deg); }
+.sources summary::before { content: ""; width: 0.875rem; height: 0.875rem; flex: none; background: currentColor;
+  -webkit-mask: url(arrow.svg) center / contain no-repeat; mask: url(arrow.svg) center / contain no-repeat;
+  transform: rotate(90deg); transition: transform 250ms var(--ease); }
+.sources[open] summary::before { transform: rotate(180deg); }
 .sources ol { margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.8125rem; display: grid; gap: 0.25rem; }
 .sources li.flash { animation: flash 1.2s ease; border-radius: 4px; }
 @keyframes flash { 0%, 40% { background: var(--accent-soft); } }
@@ -746,3 +748,11 @@ html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, co
 .acct-item:hover, .acct-item:focus-visible { background: var(--fill); outline: none; text-decoration: none; }
 .acct-sep { height: 1px; background: var(--separator); margin: 0.3125rem 0.375rem; }
 @media (prefers-reduced-motion: reduce) { .acct-menu { transform: none !important; } }
+
+/* ---------- the site's arrow (dotted, from arrow.svg), coloured by the text colour ---------- */
+.arrow { display: inline-block; width: 1em; height: 1em; flex: none; vertical-align: -0.125em; background: currentColor;
+  -webkit-mask: url(arrow.svg) center / contain no-repeat; mask: url(arrow.svg) center / contain no-repeat; }
+.arrow-left { rotate: -90deg; } .arrow-right { rotate: 90deg; } .arrow-down { rotate: 180deg; }
+.send .arrow { width: 1.25rem; height: 1.25rem; }
+.back-link { display: inline-flex; align-items: center; gap: 0.375rem; }
+.back-link:hover .arrow { translate: -2px 0; } .back-link .arrow { transition: translate 200ms var(--ease); }
