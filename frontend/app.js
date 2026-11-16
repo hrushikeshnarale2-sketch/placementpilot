@@ -581,3 +581,68 @@ const UI = (() => {
   return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, multiPick, themeToggle, md, inline,
     fmtDate, fmtDay, fmtDateTime, agentLabel, logToChat, runTurn, canAutofocus, confirmTap, param, guardUnsaved, TYPE_LABELS, lineChart, barList, ring, scoreTone, busy };
 })();
+
+/* ---------- 3D icon tiles + cards that follow the cursor ----------
+   Any element with data-icon="name" gets an orange icon tile in front of it. Cards get a soft light
+   that follows the pointer, and small cards (links, stats) tilt slightly toward it. */
+(() => {
+  const P = {
+    chat: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-5 4V6a1 1 0 0 1 1-1Z"/><path d="M9 10h6"/>',
+    resume: '<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v4h4M9.5 12h5M9.5 16h5"/>',
+    calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    interview: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-5 4V6a1 1 0 0 1 1-1Z"/><path d="m9 10.5 2 2 4-4"/>',
+    trend: '<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18"/>',
+    gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/>',
+    bars: '<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>',
+    tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+    check: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7Z"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3Z"/>',
+    code: '<path d="m9 8-4 4 4 4M15 8l4 4-4 4"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+    history: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6M12 8v4l3 2"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',
+    graph: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="10" cy="18" r="2"/><path d="M8 6.3l8 1.4M6.8 8l2.4 8M16.7 9.6l-5.4 7"/>',
+    play: '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5 3.5-5 3.5Z"/>',
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.sparkle}</svg>`;
+  /** An orange 3D icon tile; size "sm" for card headings. */
+  UI.tile = (k, size = "") => UI.el("span", { class: `tile ${size ? "tile-" + size : ""}`, "aria-hidden": "true", html: svg(k) });
+  UI.decorate = (root = document) => {
+    root.querySelectorAll("[data-icon]:not([data-tiled])").forEach((host) => {
+      host.dataset.tiled = "1";
+      const t = UI.tile(host.dataset.icon, host.classList.contains("card-head") ? "sm" : "");
+      const anchor = host.querySelector(":scope > .num");
+      anchor ? anchor.after(t) : host.prepend(t);
+    });
+  };
+
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const TILT = ".link-card, .stat.card, .card.tilt";
+  let frame = 0;
+  document.addEventListener("pointermove", (e) => {
+    if (!fine.matches) return;
+    const card = e.target.closest?.(".card:not(.form)");
+    if (!card) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+      if (!calm.matches && card.matches(TILT)) {   // at most 4 degrees: a hint of depth, not a wobble
+        card.style.setProperty("--ry", `${((x - 0.5) * 8).toFixed(2)}deg`);
+        card.style.setProperty("--rx", `${((0.5 - y) * 8).toFixed(2)}deg`);
+      }
+    });
+  }, { passive: true });
+  document.addEventListener("pointerout", (e) => {
+    const card = e.target.closest?.(".card");
+    if (card && !card.contains(e.relatedTarget)) { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); }
+  });
+  UI.decorate();
+})();

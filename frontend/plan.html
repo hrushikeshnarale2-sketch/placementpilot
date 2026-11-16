@@ -27,8 +27,7 @@
       <span class="small muted" id="status" aria-live="polite"></span>
     </div>
 
-    <section id="empty" class="card empty hidden">
-      <svg class="glyph" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    <section id="empty" class="card empty hidden" data-icon="calendar">
       <h2>No Approved Plan Yet</h2>
       <p>Make one and approve it. It then shows up here, ready to tick off.</p>
     </section>
@@ -39,7 +38,7 @@
         <div class="card" id="summary"></div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Sessions</h2>
+        <div class="card-head" data-icon="list"><h2>Sessions</h2>
           <div class="seg" id="filter" data-value="upcoming"><button data-value="upcoming">Upcoming</button><button data-value="all">All</button><button data-value="done">Done</button></div>
         </div>
         <div id="days"></div>

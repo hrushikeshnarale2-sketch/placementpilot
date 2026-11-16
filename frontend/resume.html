@@ -21,17 +21,17 @@
 
     <div class="grid grid-2">
       <section class="card">
-        <div class="card-head"><h2>1. Your Resume</h2></div>
+        <div class="card-head" data-icon="upload"><h2>1. Your Resume</h2></div>
         <label class="drop" id="drop">
           <input type="file" id="file" name="resume" accept=".pdf,.docx" class="sr-only" aria-describedby="file-hint">
-          <svg class="glyph" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg>
+          <span class="tile-host" data-icon="upload"></span>
           <strong id="file-label">Choose a PDF or DOCX</strong>
           <span class="small" id="file-hint">or drop it here · up to 5&nbsp;MB</span>
         </label>
       </section>
 
       <section class="card">
-        <div class="card-head"><h2>2. Job Description</h2>
+        <div class="card-head" data-icon="briefcase"><h2>2. Job Description</h2>
           <div class="seg" id="jd-mode" data-value="kb"><button data-value="kb">Knowledge base</button><button data-value="paste">Paste</button></div>
         </div>
         <div id="jd-kb" class="form">
@@ -55,29 +55,29 @@
     <section id="report" class="hidden stack">
       <div class="grid grid-2">
         <div class="card">
-          <div class="card-head"><h2>ATS Score</h2><span class="caption" id="jd-source"></span></div>
+          <div class="card-head" data-icon="gauge"><h2>ATS Score</h2><span class="caption" id="jd-source"></span></div>
           <div id="gauge"></div>
           <p class="small muted" style="text-align:center;margin:.75rem 0 0">Computed in Python from five parts, so you can see exactly where points are lost.</p>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Breakdown</h2></div>
+          <div class="card-head" data-icon="bars"><h2>Breakdown</h2></div>
           <div id="breakdown"></div>
         </div>
       </div>
       <div class="grid grid-2">
-        <div class="card"><div class="card-head"><h3>Missing Keywords</h3><span class="caption">add only what you really know</span></div><div class="chips" id="missing"></div></div>
-        <div class="card"><div class="card-head"><h3>Matched Keywords</h3></div><div class="chips" id="matched"></div></div>
+        <div class="card"><div class="card-head" data-icon="tag"><h3>Missing Keywords</h3><span class="caption">add only what you really know</span></div><div class="chips" id="missing"></div></div>
+        <div class="card"><div class="card-head" data-icon="check"><h3>Matched Keywords</h3></div><div class="chips" id="matched"></div></div>
       </div>
       <div class="card hidden" id="bullets-card">
-        <div class="card-head"><h2>Stronger Bullets</h2><span class="caption">fill the [placeholders] with your real numbers</span></div>
+        <div class="card-head" data-icon="sparkle"><h2>Stronger Bullets</h2><span class="caption">fill the [placeholders] with your real numbers</span></div>
         <div id="bullets"></div>
       </div>
-      <div class="card hidden" id="suggestions-card"><div class="card-head"><h3>Suggestions</h3></div><ul id="suggestions" class="small" style="margin:0;padding-left:1.1rem"></ul></div>
+      <div class="card hidden" id="suggestions-card"><div class="card-head" data-icon="bulb"><h3>Suggestions</h3></div><ul id="suggestions" class="small" style="margin:0;padding-left:1.1rem"></ul></div>
       <details class="card sources hidden" id="notes-card" style="margin-top:1rem"><summary>Coach’s Notes</summary><div class="md" id="notes" style="margin-top:.75rem"></div></details>
     </section>
 
     <section class="card" style="margin-top:2rem">
-      <div class="card-head"><h2>GitHub</h2><span class="caption" id="gh-user"></span>
+      <div class="card-head" data-icon="code"><h2>GitHub</h2><span class="caption" id="gh-user"></span>
         <button class="btn" id="github" type="button">Analyze GitHub</button></div>
       <div id="gh-empty" class="small muted">Find which repositories to put on your resume and what is missing from them.</div>
       <div id="gh-report" class="hidden grid grid-2">

@@ -758,3 +758,65 @@ html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, co
 .send .arrow { width: 1.25rem; height: 1.25rem; }
 .back-link { display: inline-flex; align-items: center; gap: 0.375rem; }
 .back-link:hover .arrow { translate: -2px 0; } .back-link .arrow { transition: translate 200ms var(--ease); }
+
+/* ---------- 3D icon tiles + glass cards (matches the motion graphic) ---------- */
+:root { --card-bg: var(--surface); --card-edge: rgba(20, 20, 19, 0.06); --card-gloss: rgba(255, 255, 255, 0.9); --spot: rgba(217, 119, 87, 0.09); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --card-bg: linear-gradient(160deg, #2b2a28 0%, #1d1c1b 100%); --card-edge: rgba(250, 249, 245, 0.09); --card-gloss: rgba(255, 255, 255, 0.07); --spot: rgba(217, 119, 87, 0.13); } }
+:root[data-theme="dark"] { --card-bg: linear-gradient(160deg, #2b2a28 0%, #1d1c1b 100%); --card-edge: rgba(250, 249, 245, 0.09); --card-gloss: rgba(255, 255, 255, 0.07); --spot: rgba(217, 119, 87, 0.13); }
+
+.tile {
+  --t: 3rem; position: relative; flex: none; width: var(--t); height: var(--t); border-radius: calc(var(--t) * 0.27);
+  display: inline-grid; place-items: center; color: #fff;
+  background: linear-gradient(150deg, #f4ab8d 0%, #e3845f 45%, #bd5732 100%);
+  /* bright top edge + darker bottom inside = the "bulge"; the warm drop shadow lifts it off the card */
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.55), inset 0 -0.2rem 0.4rem rgba(122, 42, 14, 0.45),
+              0 0.5rem 1.1rem rgba(189, 87, 50, 0.3), 0 0.125rem 0.25rem rgba(0, 0, 0, 0.22);
+  transition: transform 500ms cubic-bezier(.2, .9, .3, 1.25), box-shadow 400ms var(--ease);
+}
+.tile::before {
+  content: ""; position: absolute; inset: 1px 1px 48% 1px; border-radius: calc(var(--t) * 0.25) calc(var(--t) * 0.25) 40% 40% / calc(var(--t) * 0.25) calc(var(--t) * 0.25) 30% 30%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0)); pointer-events: none;
+}
+.tile svg { position: relative; width: 50%; height: 50%; filter: drop-shadow(0 1px 1px rgba(110, 35, 10, 0.35)); }
+.tile-sm { --t: 2.25rem; }
+.link-card > .tile { margin-bottom: 1rem; }
+.card-head:has(> .tile) { align-items: center; }
+
+.card {
+  position: relative; isolation: isolate; background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--card-edge), inset 0 1px 0 var(--card-gloss), var(--shadow-sm);
+}
+/* light that follows the pointer */
+.card:not(.form)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 0%), var(--spot), transparent 60%);
+  transition: opacity 400ms var(--ease);
+}
+.card:not(.form):hover::before { opacity: 1; }
+/* the faded orange line along the bottom of link and stat cards */
+.link-card::after, .stat.card::after {
+  content: ""; position: absolute; left: 1.5rem; bottom: 1rem; height: 3px; width: 55%; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(90deg, var(--accent), rgba(217, 119, 87, 0)); transform-origin: left center; transform: scaleX(0.75);
+  opacity: 0.85; transition: transform 600ms cubic-bezier(.2, .9, .3, 1), opacity 400ms var(--ease);
+}
+.link-card { padding-bottom: 2.25rem; }
+.stat.card { padding-bottom: 2rem; }
+.link-card:hover::after, .stat.card:hover::after { transform: scaleX(1.25); opacity: 1; }
+/* tilt toward the pointer, smoothed by the transition */
+.card.link-card, .stat.card, .card.tilt {
+  transform: perspective(56rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0)) scale(var(--press, 1));
+  transition: transform 450ms cubic-bezier(.2, .8, .2, 1), box-shadow 300ms var(--ease);
+}
+.card.link-card:hover, .stat.card:hover, .card.tilt:hover { --lift: -3px; }
+.card.link-card:active { --press: 0.98; transform: perspective(56rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.98); }
+.card:hover .tile { transform: translateY(-2px) scale(1.06) rotate(-3deg);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.6), inset 0 -0.2rem 0.4rem rgba(122, 42, 14, 0.45),
+              0 0.8rem 1.6rem rgba(189, 87, 50, 0.38), 0 0.125rem 0.25rem rgba(0, 0, 0, 0.22); }
+@media (prefers-reduced-motion: reduce) {
+  .card.link-card, .stat.card, .card.tilt, .tile, .link-card::after, .stat.card::after { transition: none; }
+  .card:hover .tile { transform: none; }
+}
+.empty > .tile, .tile-host > .tile { margin: 0 auto 0.75rem; }
+.tile-host { display: block; }
+.drop:hover .tile { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
