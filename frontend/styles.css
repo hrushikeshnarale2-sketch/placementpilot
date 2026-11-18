@@ -234,9 +234,15 @@ label.lbl, div.lbl { display: grid; gap: 0.3125rem; font-size: 0.8125rem; font-w
 .field::placeholder { color: var(--text-3); }
 .field:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 textarea.field { resize: vertical; min-height: 6rem; line-height: 1.45; padding: 0.625rem 1.125rem; }
-select.field { appearance: none; padding-right: 2.5rem;
+/* One chevron for drop-downs and type-ahead fields (company): centred 1.2rem from the right edge, so it
+   sits as far in as the text does on the left. */
+select.field, input.field[list] {
   background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
   background-position: calc(100% - 1.35rem) 52%, calc(100% - 1.05rem) 52%; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; }
+select.field { appearance: none; padding-right: 2.5rem; }
+/* The browser's own list arrow stays clickable (it opens the list) but invisible, laid over our chevron. */
+input.field[list] { padding-right: 0.8rem; }
+input.field[list]::-webkit-calendar-picker-indicator { opacity: 0; width: 0.8rem; height: 1.4em; margin: 0; padding: 0; cursor: pointer; }
 .hint { font-size: 0.75rem; color: var(--text-3); font-weight: 400; }
 
 /* Segmented control with a sliding thumb */
