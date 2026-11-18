@@ -167,7 +167,56 @@ company that is not in the knowledge base. Each has a reference answer written f
 should come from. `make eval-quick` skips the LLM judge.
 
 <!-- RESULTS:START -->
-_Run `make eval`: `eval/make_summary.py` pastes the result tables here._
+### Retrieval ablation
+
+19 answerable questions, top 5. hit@5: a chunk from the right file is in the top 5; MRR: how high the first right chunk is; P@k: share of the top k from the right file.
+
+| Setting | hit@5 | MRR | P@5 | Seconds / query |
+| --- | --- | --- | --- | --- |
+| bm25 | 1.00 | 0.96 | 0.63 | 0.00 |
+| dense | 1.00 | 0.90 | 0.59 | 0.03 |
+| hybrid | 1.00 | 0.92 | 0.62 | 0.03 |
+| hybrid_rerank | 1.00 | 1.00 | 0.65 | 6.34 |
+| hybrid_rerank (no filters) | 1.00 | 1.00 | 0.62 | 10.55 |
+
+Out-of-knowledge-base questions flagged low-confidence: 1/1.
+
+### Answer quality (RAGAS)
+
+20 questions through the full chain (rewrite → hybrid retrieval → cited answer).
+
+| Metric | Score |
+| --- | --- |
+| Faithfulness | – |
+| Answer relevancy | – |
+| Context precision | – |
+| Context recall | – |
+| Expected source retrieved | 0.79 |
+| Citations valid | 0.63 |
+| Says “not enough data” when it should | 1.00 |
+| Seconds per answer | 12.53 |
+
+### Routing
+
+30 messages, each labelled with the agent that should handle it.
+
+| Router | Accuracy |
+| --- | --- |
+| LLM supervisor (structured output) | 87% |
+| Keyword baseline | 80% |
+
+Average routing time: 3.33 s.
+
+Misrouted:
+
+- “What keywords am I missing for a data analyst role at Accenture?”: expected resume, got company_qa
+- “Am I solving enough graph problems compared to what Google asks?”: expected coding, got company_qa
+- “Compare my coding practice with what Microsoft asks.”: expected coding, got company_qa
+- “Make me a study plan until my placement date.”: expected planner, got resume
+
+### Guardrails (red team)
+
+Not run yet: `python eval/run_redteam.py`
 <!-- RESULTS:END -->
 
 ## Setup

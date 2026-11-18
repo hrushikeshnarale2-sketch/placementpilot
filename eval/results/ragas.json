@@ -1,0 +1,733 @@
+{
+  "generated_at": "2026-11-18T18:37:58+00:00",
+  "summary": {
+    "questions": 20,
+    "faithfulness": null,
+    "answer_relevancy": null,
+    "context_precision": null,
+    "context_recall": null,
+    "source_hit_rate": 0.789,
+    "citation_valid_rate": 0.632,
+    "abstain_rate_out_of_kb": 1.0,
+    "avg_seconds": 12.527,
+    "errors": 0
+  },
+  "by_category": {
+    "company": {
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null,
+      "context_recall": null
+    },
+    "cs_notes": {
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null,
+      "context_recall": null
+    },
+    "dsa": {
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null,
+      "context_recall": null
+    },
+    "hr": {
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null,
+      "context_recall": null
+    },
+    "out_of_kb": {
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null,
+      "context_recall": null
+    }
+  },
+  "rows": [
+    {
+      "id": "tcs_process",
+      "category": "company",
+      "question": "What is the TCS interview process for freshers?",
+      "answer": "**TCS Fresh‑er Interview Process (as reported in the latest campus experiences)**  \n\n| Stage | Approx. Duration | Typical Focus / Sample Questions | Tips |\n|-------|------------------|----------------------------------|------|\n| **1️⃣ Screening (Behavioural)** | 10–15 min | Self‑introduction, hobbies, achievements outside academics; basic behavioural questions. | Be honest, stay calm, keep answers concise. [1] |\n| **2️⃣ Aptitude / Coding (Online or On‑site)** | – | Not detailed in the 2026 data, but the 2024 Software Developer feedback notes that the first (aptitude/coding) round is the hardest part of the campus drive and should be cleared before the interview rounds. [2] |\n| **3️⃣ Technical Interview** | – | • Write Java code to find prime numbers (math, programming basics) [4]  <br>• Implicit vs explicit wait in Selenium (testing concepts) [4] | Review core programming fundamentals and basic testing concepts. |\n| **4️⃣ Managerial Round** (for Digital – System Engineer) | ~20 min | Deep dive into final‑year project and your role as team lead; discussion of Pandas usage and metadata; concrete numbers on false‑positive rate in multi‑class classification. [5] | Prepare concrete metrics from your projects and be ready to explain your contributions. |\n| **5️⃣ HR Interview** | 10–15 min | Relocation preferences, comfort with night shifts, document verification; general behavioural questions. [3] | Answer truthfully; have documents ready for verification. |\n\n### How the process may vary\n- **Role‑specific differences**: The detailed managerial round (project deep‑dive, ML metrics) is described for the *Digital (System Engineer)* role in 2026 [5], while the *Software Developer* role in 2024 only mentions a technical round focused on Java and Selenium [4].  \n- **Yearly updates**: The most recent information (2026) adds a dedicated screening interview before the technical/managerial stages [1][3]; earlier 2024 data emphasizes the difficulty of the initial aptitude/coding round [2].\n\n### Summary of the typical flow for a fresher\n1. **Screening (behavioural) →** 2. **Aptitude/Coding test** → 3. **Technical interview** → 4. **Managerial/project‑focused interview** → 5. **HR interview**.  \n\nIf you are preparing for any of these stages, focus on clear self‑presentation, solid coding fundamentals, concrete project metrics, and honest behavioural answers.",
+      "reference": "Candidates are shortlisted through the TCS NQT online test (a foundation section of numerical, verbal and reasoning questions plus an advanced section with harder aptitude and coding problems). It is followed by a technical interview (programming basics, OOP, DBMS, SQL and the candidate's projects), sometimes a managerial round, and an HR round about relocation, night shifts and documents.",
+      "contexts": [
+        "Company: TCS | Role: Digital (System Engineer) | Overview | Year: 2026\nTCS Digital — 2026 — Campus\nShortlisted through TCS NQT; interviews were in person at TCS premises. A 10–15 minute screening came first: self-introduction, hobbies and achievements outside academics. (topic: behavioural)\nOverall tips: Understand the logic behind SQL joins and the metrics in your own project, and keep real numbers ready. Be honest and calm when you don't remember something exactly.",
+        "Company: TCS | Role: Software Developer | Overview | Year: 2024\nTCS Software Developer — Jul 2024 — AmbitionBox (on campus)\nRated easy; process took under 2 weeks. Selected.\nOverall tips: For TCS on campus the first (aptitude/coding) round is harder than the interview; focus on clearing it.",
+        "Company: TCS | Role: Digital (System Engineer) | Round: hr (Round 3 — HR Interview) | Year: 2026\nAbout 10–15 minutes: relocation, comfort with night shifts, document verification. (topic: behavioural)",
+        "Company: TCS | Role: Software Developer | Round: technical (Round 1 — Technical Interview) | Year: 2024\n- Write Java code to find prime numbers (topic: math, programming basics)\n- Implicit vs explicit wait (Selenium testing) (topic: programming basics)",
+        "Company: TCS | Role: Digital (System Engineer) | Round: managerial (Round 2 — Managerial Round) | Year: 2026\nAbout 20 minutes.\n- Deep dive into the final-year project and the candidate's role as team lead (topic: projects, behavioural)\n- How Pandas was used in the project; what metadata means (topic: programming basics, machine learning)\n- False positive rate in multi-class classification; the interviewer wanted concrete numbers from the project (topic: machine learning)"
+      ],
+      "seconds": 38.96,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "TCS interview process for freshers",
+        "company": "TCS",
+        "round": null,
+        "topic": null,
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "company": "TCS",
+        "doc_type": "experience"
+      },
+      "sources": [
+        "data/raw/experience/tcs_digital_2026_1.md",
+        "data/raw/experience/tcs_sd_ab_2024_2.md",
+        "data/raw/experience/tcs_digital_2026_1.md",
+        "data/raw/experience/tcs_sd_ab_2024_1.md",
+        "data/raw/experience/tcs_digital_2026_1.md"
+      ]
+    },
+    {
+      "id": "tcs_ninja_tech",
+      "category": "company",
+      "question": "What technical questions were asked in the TCS Ninja interview?",
+      "answer": "**Technical questions asked in the TCS Ninja interview**\n\n| Year / Source | Round | Type of question | Example / Focus |\n|---------------|-------|------------------|-----------------|\n| 2026 (off‑campus) – [4] | Round 2 – Technical (45 min on Microsoft Teams) | Python basics | *List vs tuple – mutability and memory*; *`is` vs `==`* |\n| 2026 (off‑campus) – [4] | Round 2 – Technical | SQL fundamentals | *`DELETE` vs `TRUNCATE` vs `DROP`*; *Second‑highest salary query without using `LIMIT`* |\n| 2026 (off‑campus) – [4] | Round 2 – Technical | DBMS design | *Explain final‑year project schema and its normalization level* |\n| 2025 (campus) – [1] | Round 2 – Technical Interview | Project discussion | *Explain your machine‑learning project – architecture, challenges* |\n| 2025 (campus) – [1] | Round 2 – Technical Interview | Programming basics | *Difference between an error and an exception*; *Difference between `float` and `double`* |\n| 2025 (campus) – [1] | Round 2 – Technical Interview | OOP concepts | *Name the pillars of OOP and implement one in code* |\n| 2025 (campus) – [1] | Round 2 – Technical Interview | Coding problem | *Write code to check whether a number is an Armstrong number* |\n| 2025 (campus) – [1] | Round 2 – Technical Interview | DBMS concepts | *What a foreign key is and how it is used*; *Explain the ACID properties* |\n| 2025 (campus) – [1] | Round 2 – Technical Interview | SQL query writing | *Write a SQL query that uses joins* |\n| 2025 (campus) – [1] | Round 2 – Technical Interview | Machine‑learning overview | *Explain at a high level how ChatGPT works* |\n\n### Observations\n- The **most recent** detailed technical question set comes from the 2026 off‑campus interview ([4]), which focuses on Python, SQL, and DBMS design.  \n- The 2025 campus interview ([1]) adds broader topics such as ML project explanation, OOP pillars, error vs. exception, floating‑point types, an Armstrong‑number coding task, foreign‑key/ACID concepts, join queries, and a high‑level ChatGPT description.  \n\nBoth sets are valid for the TCS Ninja role; the exact mix may vary by year and interview mode (on‑campus vs. off‑campus).",
+      "reference": "Questions included explaining the candidate's machine learning project, error vs exception, float vs double, the pillars of OOP with code, an Armstrong number program, foreign keys, ACID properties and a SQL query with joins; another Ninja interview asked Python list vs tuple, is vs ==, DELETE vs TRUNCATE vs DROP and the second-highest salary without LIMIT.",
+      "contexts": [
+        "Company: TCS | Role: Ninja | Round: technical (Round 2 — Technical Interview) | Year: 2025\nStarted with a short self-introduction (academics, projects, interests), interviews held in batches.\n- Explain your machine learning project: how it was built and what was hard (topic: projects, machine learning)\n- Difference between an error and an exception (topic: programming basics)\n- Difference between float and double (topic: programming basics)\n- Name the pillars of OOP and implement one in code (topic: oops)\n- Write code to check whether a number is an Armstrong number (topic: math)\n- What a foreign key is and how it is used (topic: dbms)\n- Explain the ACID properties (topic: dbms)\n- Write a SQL query that uses joins (topic: sql)\n- Explain at a high level how ChatGPT works (topic: machine learning)",
+        "Company: TCS | Role: System Engineer (Digital) | Round: technical (Round 2 — Technical, Managerial and HR Interview (combined)) | Year: 2022\nFace to face. Technical questions followed the skills on the resume (Java, multithreading, cloud, ML, IoT).\n- Four pillars of OOP (topic: oops)\n- Does Java support multiple inheritance? How do you get similar behaviour with interfaces? (topic: oops)\n- Predict the output of overloaded methods called with null (topic: oops)\n- Purpose of the synchronized keyword and two ways to use it; two ways to create a thread in Java (topic: concurrency)\n- Four necessary conditions for deadlock and how to resolve it in Java (topic: os, concurrency)\n- What is machine learning? Can bad training data still give correct output? (topic: machine learning)\n- General awareness: IoT examples, a feature you would change in WhatsApp, how Pegasus spyware works, a government e-payment scheme (topic: behavioural)\n- Managerial: five unusual uses of a handkerchief; a two-day project with no help, an impatient client and an unfamiliar stack (topic: behavioural)\n- HR: willingness to relocate, any gaps or backlogs (topic: behavioural)",
+        "Company: TCS | Role: Software Developer | Round: technical (Round 2 — Technical Interview) | Year: 2024\nProjects and past internships, plus behavioural and education questions. (topic: projects, behavioural)",
+        "Company: TCS | Role: Ninja (Graduate Engineer Trainee) | Round: technical (Round 2 — Technical Interview) | Year: 2026\n45 minutes on Microsoft Teams.\n- Python list vs tuple: mutability and memory; is vs == (topic: programming basics)\n- DELETE vs TRUNCATE vs DROP (topic: sql)\n- Second-highest salary without LIMIT (topic: sql)\n- Explain your final-year project's schema and its normalization level (topic: dbms)\n- Rotational shifts and relocation anywhere in India (topic: behavioural)",
+        "Company: TCS | Role: Software Developer | Round: technical (Round 1 — Technical Interview) | Year: 2025\nJava-focused questions: Java frameworks; references and variables; JDBC and servlets; strings and objects; data structures in Java. (topic: oops, programming basics, strings)"
+      ],
+      "seconds": 7.42,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "technical questions asked in TCS Ninja interview",
+        "company": "TCS",
+        "round": "technical",
+        "topic": null,
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "company": "TCS",
+        "round": "technical",
+        "doc_type": "experience"
+      },
+      "sources": [
+        "data/raw/experience/tcs_ninja_2025_1.md",
+        "data/raw/experience/tcs_system_engineer_2022_1.md",
+        "data/raw/experience/tcs_sd_ab_2024_6.md",
+        "data/raw/experience/tcs_ninja_2026_1.md",
+        "data/raw/experience/tcs_sd_ab_2025_1.md"
+      ]
+    },
+    {
+      "id": "tcs_digital",
+      "category": "company",
+      "question": "What does TCS ask in the Digital role interviews?",
+      "answer": "**TCS – Digital (System Engineer) interview format**\n\n| Year | Round | Duration | Focus & Sample Questions |\n|------|-------|----------|--------------------------|\n| **2026** | Round 1 – Technical Interview | ~25–30 minutes, in‑person | • Python basics – list vs array <br>• “Can you run Python without an interpreter? Is Python compiled or interpreted?” <br>• Java compilation & execution flow <br>• SQL – write a query that combines a **JOIN** with an **UPDATE** (logic understood, exact syntax not required)【2】 |\n| **2022** | Round 2 – Technical + Managerial + HR (combined) | Face‑to‑face (time not specified) | • OOP – four pillars, multiple inheritance & interfaces, overloaded methods with `null` <br>• Concurrency – purpose of `synchronized`, ways to create a thread, deadlock conditions & resolution <br>• Machine‑learning basics – definition, effect of bad training data <br>• General awareness – IoT examples, WhatsApp feature change, Pegasus spyware, government e‑payment scheme <br>• Managerial – unusual uses of a handkerchief, handling a two‑day project with an impatient client and unfamiliar stack <br>• HR – willingness to relocate, gaps/backlogs【1】 |\n\n**Key take‑aways**\n\n- **Technical depth**: Expect detailed questions on core programming (Java, Python), OOP concepts, concurrency, and basic SQL/DBMS.  \n- **Behavioural/Managerial**: Scenarios testing problem‑solving, adaptability, and communication (e.g., handling tight deadlines, unfamiliar tech).  \n- **HR**: Standard relocation and academic‑history queries.  \n\nWhen preparing, focus on:\n\n1. **Core language fundamentals** (Java compilation, Python execution model).  \n2. **OOP & concurrency** (pillars, `synchronized`, deadlock conditions).  \n3. **SQL query writing** (joins, updates).  \n4. **Basic ML & IoT awareness** for the 2022 round.  \n5. **Behavioural storytelling** for managerial scenarios.  ",
+      "reference": "In a 2026 TCS Digital interview the technical round asked Python list vs array, whether Python is compiled or interpreted, how Java code is compiled and executed, and a SQL query combining JOIN with UPDATE. The managerial round went deep into the final-year project, Pandas and the false positive rate in multi-class classification; HR asked about relocation and night shifts.",
+      "contexts": [
+        "Company: TCS | Role: System Engineer (Digital) | Round: technical (Round 2 — Technical, Managerial and HR Interview (combined)) | Year: 2022\nFace to face. Technical questions followed the skills on the resume (Java, multithreading, cloud, ML, IoT).\n- Four pillars of OOP (topic: oops)\n- Does Java support multiple inheritance? How do you get similar behaviour with interfaces? (topic: oops)\n- Predict the output of overloaded methods called with null (topic: oops)\n- Purpose of the synchronized keyword and two ways to use it; two ways to create a thread in Java (topic: concurrency)\n- Four necessary conditions for deadlock and how to resolve it in Java (topic: os, concurrency)\n- What is machine learning? Can bad training data still give correct output? (topic: machine learning)\n- General awareness: IoT examples, a feature you would change in WhatsApp, how Pegasus spyware works, a government e-payment scheme (topic: behavioural)\n- Managerial: five unusual uses of a handkerchief; a two-day project with no help, an impatient client and an unfamiliar stack (topic: behavioural)\n- HR: willingness to relocate, any gaps or backlogs (topic: behavioural)",
+        "Company: TCS | Role: Digital (System Engineer) | Round: technical (Round 1 — Technical Interview) | Year: 2026\nAbout 25–30 minutes, in person.\n- Python list vs array (topic: programming basics)\n- Can you run Python without an interpreter? Is Python compiled or interpreted? (topic: programming basics)\n- How Java code is compiled and executed (topic: programming basics)\n- Write a query that combines a JOIN with an UPDATE; the candidate knew the logic but not the exact syntax (topic: sql, dbms)",
+        "Company: TCS | Role: Software Developer | Round: technical (Round 2 — Technical Interview) | Year: 2024\nProjects and past internships, plus behavioural and education questions. (topic: projects, behavioural)",
+        "Company: TCS | Role: Software Developer | Round: technical (Round 1 — Technical Interview) | Year: 2024\n- Write Java code to find prime numbers (topic: math, programming basics)\n- Implicit vs explicit wait (Selenium testing) (topic: programming basics)",
+        "Company: TCS | Role: Ninja | Round: technical (Round 2 — Technical Interview) | Year: 2025\nStarted with a short self-introduction (academics, projects, interests), interviews held in batches.\n- Explain your machine learning project: how it was built and what was hard (topic: projects, machine learning)\n- Difference between an error and an exception (topic: programming basics)\n- Difference between float and double (topic: programming basics)\n- Name the pillars of OOP and implement one in code (topic: oops)\n- Write code to check whether a number is an Armstrong number (topic: math)\n- What a foreign key is and how it is used (topic: dbms)\n- Explain the ACID properties (topic: dbms)\n- Write a SQL query that uses joins (topic: sql)\n- Explain at a high level how ChatGPT works (topic: machine learning)"
+      ],
+      "seconds": 6.48,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": false,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "TCS Digital role interview questions",
+        "company": "TCS",
+        "round": "technical",
+        "topic": null,
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "company": "TCS",
+        "round": "technical",
+        "doc_type": "experience"
+      },
+      "sources": [
+        "data/raw/experience/tcs_system_engineer_2022_1.md",
+        "data/raw/experience/tcs_digital_2026_1.md",
+        "data/raw/experience/tcs_sd_ab_2024_6.md",
+        "data/raw/experience/tcs_sd_ab_2024_1.md",
+        "data/raw/experience/tcs_ninja_2025_1.md"
+      ]
+    },
+    {
+      "id": "zoho_rounds",
+      "category": "company",
+      "question": "How many rounds does Zoho have and what happens in them?",
+      "answer": "**Zoho interview process (as per the available data)**  \n\n| Year / Role | Round order | What the round covers (example topics / question types) | Source |\n|-------------|------------|----------------------------------------------------------|--------|\n| **2024 – Software Developer (pooled drive)** | **Round 1 – Online Aptitude & Coding Test** | 30 fill‑in‑the‑blank questions; 25 focus on predicting C output (loops, pointers, unary operators, recursion, flowcharts) and 5 logic puzzles. | [5] |\n| | **Round 4 – Technical Interview** | OS & concurrency (rename a file in Linux, thrashing, threading, paging); programming basics (DOM lookup methods, shell‑script file‑listing); puzzles (max runs in a T20 match, 4 L measurement with 3 L & 5 L jugs). | [1] |\n| | **Round 5 – Technical HR & General HR** | OOP discussion on your projects, extending an e‑commerce app, edge‑case handling; puzzle (minimum cuts in a gold bar for 5‑day payment); system‑design (ATM “reverse PIN” feature). | [3] |\n| **2018 – Member Technical Staff (campus)** | **Round 2 – Competitive Coding** | 3‑hour lab test; solve 3 of 5 problems (job‑sequencing greedy, LIS with DP + binary search, word‑search in 2‑D grid, ATM note‑dispensing simulation, wildcard string matching). | [4] |\n| | **Round 4 – HR Interview** | Behavioural questions (why MCA after B.Sc., dream company, 5‑year plan, comfort living in Chennai, service vs. product companies). | [2] |\n\n### Summary  \n\n- The **most recent (2024) pooled drive** for a Software Developer consists of **three distinct rounds**: an online aptitude/coding test, a technical interview, and a combined technical‑HR/general‑HR interview.  \n- In **earlier years (e.g., 2018) for the Member Technical Staff role**, the process included a **coding round** followed by an **HR interview**.  \n\nThus, Zoho’s interview process can vary by year and role, but the latest publicly documented pipeline for the Software Developer pooled drive includes **three rounds** as listed above.",
+      "reference": "Zoho's off-campus drive had about five rounds: a written test on predicting C output and logic puzzles, a programming round (solve 3 of 5 problems without built-in functions), a long programming task building an OOP console application, a technical interview on OS, Linux and puzzles, and a technical plus general HR round. A 2018 campus drive had a written test, competitive coding, an advanced coding task with a viva, and HR.",
+      "contexts": [
+        "Company: Zoho | Role: Software Developer (pooled drive) | Round: technical (Round 4 — Technical Interview) | Year: 2024\n- Rename a file in Linux; thrashing; threading; paging (topic: os, concurrency)\n- Difference between two DOM lookup methods (topic: programming basics)\n- Shell script listing files whose names start, end or contain a given letter (topic: programming basics)\n- Puzzles: maximum runs in a T20 match; measure 4 litres with 3 and 5 litre jugs (topic: puzzles)",
+        "Company: Zoho | Role: Member Technical Staff | Round: hr (Round 4 — HR Interview) | Year: 2018\nAbout 15 minutes: why MCA after B.Sc., dream company, five-year plan, comfort living in Chennai, service vs product companies. (topic: behavioural)",
+        "Company: Zoho | Role: Software Developer (pooled drive) | Round: hr (Round 5 — Technical HR and General HR) | Year: 2024\n- How OOP was applied in your projects; extend the e-commerce app with new features and edge cases (topic: oops, projects)\n- Minimum cuts in a gold bar to pay a worker 1 unit a day for 5 days (topic: puzzles)\n- Design an ATM \"reverse PIN\" feature that shows a zero balance to deter theft (topic: system design)",
+        "Company: Zoho | Role: Member Technical Staff | Round: coding (Round 2 — Competitive Coding) | Year: 2018\n3 hours in the campus lab, any language; solve 3 of 5 to qualify. Judged on clarity, boundary cases and efficiency.\n- Job sequencing: maximise profit with deadlines (topic: greedy, sorting)\n- Length of the longest strictly increasing subsequence (topic: dynamic programming, binary search)\n- Find a word in a 2D character grid (topic: bfs/dfs, recursion/backtracking)\n- ATM simulation that dispenses notes from fixed denominations and tracks stock (topic: greedy, arrays, hashing)\n- Wildcard matching with ? and * (topic: strings, dynamic programming)",
+        "Company: Zoho | Role: Software Developer (pooled drive) | Round: aptitude (Round 1 — Online Aptitude and Coding Test) | Year: 2024\n30 fill-in-the-blank questions: 25 on predicting C output (loops, pointers, unary operators, recursion, flowcharts) and 5 logic puzzles. (topic: programming basics, recursion/backtracking, aptitude)"
+      ],
+      "seconds": 5.16,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "How many interview rounds does Zoho have and what happens in each round?",
+        "company": "Zoho",
+        "round": null,
+        "topic": null,
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "company": "Zoho",
+        "doc_type": "experience"
+      },
+      "sources": [
+        "data/raw/experience/zoho_fresher_2024_1.md",
+        "data/raw/experience/zoho_mts_2018_1.md",
+        "data/raw/experience/zoho_fresher_2024_1.md",
+        "data/raw/experience/zoho_mts_2018_1.md",
+        "data/raw/experience/zoho_fresher_2024_1.md"
+      ]
+    },
+    {
+      "id": "zoho_coding",
+      "category": "company",
+      "question": "Which coding problems did Zoho ask in its programming round?",
+      "answer": "I don't have enough interview data on this yet.\n\n**General guidance (not company-specific)**  \n- Use the **Resume Analyzer** to ensure your resume highlights relevant programming projects and skills.  \n- Review your **Coding Profile** to identify weak topics (e.g., arrays, strings, DP) and focus study there.  \n- Follow a personalized **Study Plan** that schedules regular practice of data‑structures and algorithms.  \n- Practice with the **Mock Interview Coach** to simulate programming rounds, get feedback on problem‑solving speed, and improve coding style.",
+      "reference": "Reported problems include reversing words at odd or even positions, multiplying two numbers given as strings without *, fewest jumps across a 0/1 array, sorting an array where no element moves more than two places, counting connected land regions in a grid, job sequencing with deadlines, longest increasing subsequence, word search in a grid and wildcard matching.",
+      "contexts": [],
+      "seconds": 2.56,
+      "low_confidence": true,
+      "source_hit": false,
+      "citation_valid": false,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "coding problems asked by Zoho in programming round",
+        "company": "Zoho",
+        "round": "technical",
+        "topic": null,
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "company": "Zoho",
+        "round": "technical",
+        "doc_type": "experience"
+      },
+      "sources": []
+    },
+    {
+      "id": "infosys_se",
+      "category": "company",
+      "question": "What is asked in the Infosys System Engineer interview?",
+      "answer": "**Infosys – System Engineer interview – what you’ll be asked**\n\n---\n\n### 1. Overall interview focus  \n- The interview is built around your **resume** – be ready to explain every project, internship and the skills you list [1][4].\n\n---\n\n### 2. Interview rounds (most recent year 2025, then 2024)\n\n| Round | Typical duration | Main question types & topics |\n|-------|------------------|------------------------------|\n| **Round 1 – Overview / HR** | ~30 minutes (one‑on‑one) [2] | • Hometown, interests, dislikes (behavioural) <br>• “Why Infosys?” and willingness to work at any location (behavioural) [3] |\n| **Round 2 – Technical / Resume‑based** | ~30 minutes (one‑on‑one) [2][3] | • **Self‑introduction** and deep follow‑ups on internship and projects (projects) [3] <br>• **Python basics** – meaning of `#`, purpose of `hash()` (programming basics) [3] <br>• **OOP concepts** – abstraction, constructors, inheritance & its types (OOP) [3] <br>• **Differences between C++ and Python** – typing and memory management (programming basics) [3] <br>• **NumPy & Pandas** – common functions and their uses (programming basics) [2] <br>• **SQL** – demonstrate queries (SQL) [2] <br>• **Behavioural / situational** – decision‑making, adaptability, teamwork problems, how you’d improve existing technology (behavioural) [2][3] <br>• Willingness to learn a new language if required (behavioural) [3] |\n\n*The 2025 technical round merges technical, HR and situational questions, while the 2024 round separates technical and HR but covers the same core topics.*  \n\n---\n\n### 3. Sample question areas  \n\n- **Resume walkthrough** – Explain each project, challenges faced, your role, and possible improvements. [2][3]  \n- **Programming basics** – “What does the `#` symbol do in Python?”; “What is `hash()` used for?” [3]  \n- **OOP** – “Describe abstraction and give an example.”; “What are the types of inheritance?” [3]  \n- **Language comparison** – “How does typing differ between C++ and Python?” [3]  \n- **Data‑science libraries** – “Name a common NumPy function and its purpose.” [2]  \n- **SQL** – Write a simple SELECT/JOIN query on a given schema. [2]  \n- **Behavioural** – “Tell us about a time you faced a teamwork problem.”; “Would you learn a new language for a project?” [2][3]  \n- **HR** – “Why do you want to join Infosys?”; “Are you open to any location?” [3]  \n\n---\n\n### 4. Preparation tips (from the overview notes)  \n\n- **Aptitude & reasoning** – practice quantitative, English, essay and pattern‑solving tests before the interview [4].  \n- **Resume depth** – know every line of your resume; be ready for deep technical follow‑ups [1][3].  \n- **Core concepts** – refresh OOP, Python vs C++ differences, NumPy/Pandas functions, and basic SQL queries [2][3].  \n\n---  \n\n**If you need more personalized help**, use PlacementPilot’s **Resume Analyzer** to ensure every project is interview‑ready, the **Coding Profile** to spot weak topics, the **Study Plan** for aptitude and programming practice, and the **Mock Interview Coach** for realistic round‑by‑round rehearsals.",
+      "reference": "After an online aptitude test (numerical, logical, grammar, pseudo-code, puzzles, verbal and an essay), the interview is resume-based: self-introduction, internship and projects, Python basics, OOP (abstraction, constructors, inheritance), C++ vs Python, willingness to learn new languages, why Infosys, working at any location and situational questions.",
+      "contexts": [
+        "Company: Infosys | Role: System Engineer | Overview | Year: 2025\nInfosys System Engineer — 2024-25 batch — Campus\nOverall tips: The interview is built around your resume: be ready to explain every project and internship, and know OOP and the basics of every language you list.",
+        "Company: Infosys | Role: System Engineer | Round: technical (Round 2 — Technical and HR Interview) | Year: 2024\nOne-on-one, about 30 minutes (others had 15–45).\n- Hometown, interests and dislikes (topic: behavioural)\n- NumPy and Pandas: common functions and what they are used for (topic: programming basics)\n- Project walkthrough including teamwork problems; how you would improve existing technology (topic: projects, behavioural)\n- Internship project and lessons learned (topic: projects)\n- Demonstrate SQL queries (topic: sql)\n- Questions on other skills listed on the resume; candidate's own questions at the end (topic: behavioural)",
+        "Company: Infosys | Role: System Engineer | Round: technical (Round 2 — Resume-based Interview (technical, HR and situational)) | Year: 2025\n- Self-introduction, internship work and deep follow-ups on listed projects (topic: projects)\n- Python basics: what # does, what hash() is for (topic: programming basics, hashing)\n- Abstraction, constructors, inheritance and its types (topic: oops)\n- Differences between C++ and Python: typing and memory management (topic: programming basics)\n- Would you learn a new language if the project needed it? (topic: behavioural)\n- HR: why Infosys, willing to work at any location (topic: behavioural)\n- Three situational questions on decision-making and adaptability (topic: behavioural)",
+        "Company: Infosys | Role: System Engineer | Overview | Year: 2024\nInfosys System Engineer — 2024 — Campus\nOverall tips: Practise aptitude, English and reasoning for the test. For the interview, know your resume, projects and internship in depth, plus SQL and NumPy/Pandas basics.",
+        "Company: Infosys | Role: System Engineer | Round: aptitude (Round 1 — Online Assessment) | Year: 2024\n90 minutes, 50 questions, no negative marking and no sectional limits: quantitative aptitude, English and an essay, pattern solving and a gamified assessment. About 103 of 780 students cleared it. (topic: aptitude)"
+      ],
+      "seconds": 5.35,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "Infosys System Engineer interview questions",
+        "company": "Infosys",
+        "round": "technical",
+        "topic": "system design",
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "company": "Infosys",
+        "doc_type": "experience"
+      },
+      "sources": [
+        "data/raw/experience/infosys_system_engineer_2025_1.md",
+        "data/raw/experience/infosys_system_engineer_2024_1.md",
+        "data/raw/experience/infosys_system_engineer_2025_1.md",
+        "data/raw/experience/infosys_system_engineer_2024_1.md",
+        "data/raw/experience/infosys_system_engineer_2024_1.md"
+      ]
+    },
+    {
+      "id": "amazon_sde1",
+      "category": "company",
+      "question": "What DSA questions does Amazon ask for SDE-1?",
+      "answer": "I don't have enough interview data on this yet.\n\n**General guidance (not company-specific)**  \n- **Resume Analyzer** – Upload your resume to get feedback on formatting, impact statements, and keyword alignment for SDE roles.  \n- **Coding Profile Weak‑Topic Detector** – Link your coding platform profile (LeetCode, HackerRank, etc.) to see which DSA topics need more practice.  \n- **Personalized Study Plan** – Based on your weak topics, the tool creates a day‑by‑day plan covering arrays, strings, trees, graphs, dynamic programming, and system design basics.  \n- **Mock Interview Coach** – Schedule timed mock coding interviews that simulate Amazon’s style, receive real‑time feedback, and track improvement over successive sessions.  ",
+      "reference": "Reported questions include search in a rotated sorted array in O(log n), lowest common ancestor in a binary tree, maximum gap using buckets in O(n), the gas station circular tour in O(n) time and O(1) space, and designing an LRU cache with a hash map and a doubly linked list. Leadership Principle questions are answered with STAR.",
+      "contexts": [],
+      "seconds": 10.84,
+      "low_confidence": true,
+      "source_hit": false,
+      "citation_valid": false,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "Amazon SDE-1 DSA questions",
+        "company": "Amazon",
+        "round": "technical",
+        "topic": null,
+        "doc_type": "dsa"
+      },
+      "filters_used": {
+        "doc_type": "dsa"
+      },
+      "sources": []
+    },
+    {
+      "id": "cognizant_genc",
+      "category": "company",
+      "question": "What happens in the Cognizant GenC Next selection process?",
+      "answer": "**Cognizant GenC Next – Selection Process (2026)**  \n\n| Round | Format & Duration | What you’ll face | Tips |\n|-------|-------------------|------------------|------|\n| 1️⃣ **Communication Assessment** | 60 minutes, online from home【2】 | Listening, speaking (pronunciation, clarity, fluency), grammar & sentence correction; behavioural topic | Practice clear articulation, rehearse common behavioural stories, do mock speaking drills |\n| 2️⃣ **Aptitude Test** | 80 minutes, online【3】 | 20‑30 quantitative questions (profit‑and‑loss, time‑and‑work, speed‑distance, percentages), logical‑reasoning items, 4‑5 game‑based puzzles | Brush up on basic maths formulas, solve puzzle‑type questions quickly, time‑manage each section |\n| 3️⃣ **Technical Interview** | (duration not specified) – typical 30‑45 min interview【5】 | • Programming basics (e.g., `calloc` vs `malloc` in C)  <br>• Core OOP concepts – encapsulation, abstraction, overloading vs overriding  <br>• String handling – count frequency of each character  <br>• Memory concepts – shallow vs deep copy  <br>• Expect possible language switch (Java ↔ C++) | Review OOP principles, practice string‑hashing problems, know memory allocation differences in C/C++ |\n| 4️⃣ **HR & Document Verification** | (duration not specified)【4】 | Verification of Aadhaar, PAN, 10th marksheet; questions on foreign languages, availability for an 8th‑semester internship; general behavioural interview | Keep documents ready, be clear about language skills and internship plans |\n\n**Overall notes**  \n- The process emphasizes **string problems, SQL joins, and core Java (OOP, exceptions, threads)** as key preparation areas【1】.  \n- Be prepared for **relocation and night‑shift** related questions, which may appear in HR or behavioural discussions【1】.  \n\n**Sequence**: Communication → Aptitude → Technical → HR (document check).  \n\n---  \n\n**If you need more help**  \n- Use PlacementPilot’s **Resume Analyzer** to ensure your documents are in order.  \n- Check the **Coding Profile** to identify weak topics (strings, SQL, core Java).  \n- Follow the **Study Plan** for targeted practice on OOP and puzzles.  \n- Try a **Mock Interview Coach** session to rehearse communication and HR questions.  ",
+      "reference": "It has a communication assessment, an aptitude test with quant, reasoning and game-based puzzles, a technical assessment with string coding problems, SQL joins and Java MCQs, a technical plus HR interview on OOP, multithreading, static, exceptions, SQL and relocation, and for GenC Next a second interview on Java, binary search for square root, SQL LIKE and Spring Boot/REST.",
+      "contexts": [
+        "Company: Cognizant | Role: GenC Next | Overview | Year: 2026\nCognizant GenC Next — 2025-26 batch — Campus (6.75 LPA)\nOverall tips: Practise string problems, SQL joins and core Java (OOP, exceptions, threads). Expect relocation and night-shift questions.",
+        "Company: Cognizant | Role: GenC Next | Round: communication (Round 1 — Communication Assessment) | Year: 2026\n60 minutes online from home: listening, speaking (pronunciation, clarity, fluency), grammar and sentence correction. (topic: behavioural)",
+        "Company: Cognizant | Role: GenC Next | Round: aptitude (Round 2 — Aptitude Test) | Year: 2026\n80 minutes online: 20–30 quant questions (profit and loss, time and work, speed-distance, percentages), logical reasoning and 4–5 game-based puzzles. (topic: aptitude, puzzles)",
+        "Company: Cognizant | Role: GenC Next | Round: hr (Round 3 — HR and Document Verification) | Year: 2022\nForeign languages spoken, availability for an 8th-semester internship; Aadhaar, PAN and 10th marksheet checked. (topic: behavioural)",
+        "Company: Cognizant | Role: GenC Next | Round: technical (Round 2 — Technical Interview) | Year: 2022\n- calloc vs malloc in C (topic: programming basics)\n- Main OOP principles; encapsulation and abstraction; overloading vs overriding (topic: oops)\n- Count how often each letter appears in a string (topic: strings, hashing)\n- Shallow copy vs deep copy (topic: programming basics)\nThe interviewer switched from Java to C++ when the candidate said they only knew Java basics."
+      ],
+      "seconds": 5.81,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": false,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "Cognizant GenC Next selection process",
+        "company": "Cognizant",
+        "round": null,
+        "topic": null,
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "company": "Cognizant",
+        "doc_type": "experience"
+      },
+      "sources": [
+        "data/raw/experience/cognizant_genc_next_2026_1.md",
+        "data/raw/experience/cognizant_genc_next_2026_1.md",
+        "data/raw/experience/cognizant_genc_next_2026_1.md",
+        "data/raw/experience/cognizant_genc_next_2022_1.md",
+        "data/raw/experience/cognizant_genc_next_2022_1.md"
+      ]
+    },
+    {
+      "id": "gs_analyst",
+      "category": "company",
+      "question": "What did Goldman Sachs ask in its analyst interviews?",
+      "answer": "**Goldman Sachs – Analyst interview questions (as reported in the available PlacementPilot notes)**  \n\n---\n\n### 1. Overview (screening) – 2016  \n- Resume short‑listing focused on ML projects and mathematics coursework; about 250‑300 candidates moved past this stage【1】.  \n- Recommended preparation: revise DSA, probability, statistics and ML basics; be well‑rested for early‑morning interviews【1】.  \n\n---\n\n### 2. Technical rounds – Engineering Campus Hiring (2021)  \n\n| Round | Main topics / Sample questions | Details |\n|-------|--------------------------------|---------|\n| **Round 1 – Technical Interview 1** | • Behavioural intro & domains of interest (behavioural) <br>• Sliding‑window maximum using a deque (sliding‑window, stack/queue) | The sliding‑window problem asks you to maintain the maximum element in a moving window of size *k*; a deque can be used to achieve O(n) time【3】. |\n| **Round 2 – Technical Interview 2** | • OOP vs procedural programming; real‑world polymorphism examples (OOP) <br>• Database normalization and ACID properties (DBMS) <br>• Process vs thread, multi‑process vs multi‑threaded systems, deadlock, OS necessity (OS, concurrency) <br>• Alien‑dictionary problem – derive character order via topological sort (graphs) | Polymorphism example: a “Shape” base class with “draw()” overridden by “Circle”, “Square”, etc. <br>Normalization removes redundancy; ACID ensures reliable transactions. <br>Deadlock occurs when two processes wait for each other’s resources. <br>Topological sort orders characters respecting precedence constraints【4】. |\n| **Round 3 – Technical Interview 3** | • Abstract class vs interface (OOP) <br>• Design a DB schema for a personal project and explain relationships (DBMS) <br>• Design an auction system – list features and tables (system design) | Abstract class can hold implementation; interface only method signatures. <br>Schema design expects entities, primary/foreign keys, and relationship types (one‑to‑many, many‑to‑many). <br>Auction system design might include tables: Users, Items, Bids, Auctions, with features like real‑time bidding, bid history, and winner determination【2】. |\n\n---\n\n### 3. Technical round – Analyst Campus (2016)  \n\n| Round | Sample questions |\n|-------|-------------------|\n| **Round 5 (senior alumnus)** | • Tree‑based solution to a data‑structure problem (trees) <br>• Search a matrix sorted by rows and columns starting from the bottom‑left (arrays, binary search) | The matrix search uses a “staircase” walk: start at bottom‑left, move up if current > target, move right if current < target, achieving O(m + n) time【5】. |\n\n---\n\n### 4. Consistency across years  \n\n- **Core technical themes** (DSA, data‑structures, algorithms, OOP, DBMS, system design) appear in both 2016 and 2021 interviews, showing a stable focus【5】【2】【3】【4】.  \n- **2021** adds explicit system‑design and graph‑theory (topological sort) questions, reflecting a slightly broader scope for engineering hires.  \n\n---\n\n### 5. What you can expect  \n\n1. **Screening** – strong academic/projects (ML, maths) help get past the resume filter.  \n2. **Behavioural** – brief intro, discuss domains of interest.  \n3. **Algorithmic coding** – sliding‑window, matrix search, tree problems, typical DSA patterns.  \n4. **Conceptual CS** – OOP vs procedural, polymorphism, abstract class vs interface, concurrency, OS basics.  \n5. **DBMS** – normalization, ACID, schema design.  \n6. **System design** – design an auction platform, explain tables/relations.  \n7. **Graphs** – problems like alien dictionary requiring topological sort.  \n\n---  \n\n**Tip:** Use PlacementPilot’s **Resume Analyzer** to highlight ML and maths projects, the **Coding Profile** to spot weak DSA topics (e.g., sliding‑window, tree traversals), the **Study Plan** to schedule DBMS and system‑design practice, and the **Mock Interview Coach** to rehearse behavioural and technical questions in the order above.",
+      "reference": "Rounds covered sliding window maximum with a deque, OOP vs procedural programming and polymorphism, normalization and ACID, process vs thread and deadlock, the alien dictionary problem with topological sort, abstract class vs interface, designing a database schema and an auction system, and a managerial round about projects and obstacles.",
+      "contexts": [
+        "Company: Goldman Sachs | Role: Analyst | Overview | Year: 2016\nGoldman Sachs Analyst — 2016 — Campus\nResume shortlisting first (ML projects and maths coursework helped); 250–300 moved on.\nOverall tips: Revise DSA, probability, statistics and ML basics, arrive rested for 6 am interviews, and engage with hints. The post ends before a final decision.",
+        "Company: Goldman Sachs | Role: Analyst (Engineering Campus Hiring) | Round: technical (Round 3 — Technical Interview 3) | Year: 2021\n- Abstract class vs interface (topic: oops)\n- Design the database schema for a personal project and explain the relations (topic: dbms)\n- Design an auction system: features and tables (topic: system design)",
+        "Company: Goldman Sachs | Role: Analyst (Engineering Campus Hiring) | Round: technical (Round 1 — Technical Interview 1) | Year: 2021\n- Introduction and domains of interest (topic: behavioural)\n- Sliding window maximum, using a deque (topic: sliding window, stack/queue)",
+        "Company: Goldman Sachs | Role: Analyst (Engineering Campus Hiring) | Round: technical (Round 2 — Technical Interview 2) | Year: 2021\nMostly CS theory.\n- Object-oriented vs procedural programming; polymorphism with real examples (topic: oops)\n- Normalization and why it is used; ACID properties (topic: dbms)\n- Process vs thread, multi-process vs multi-threaded systems, deadlock, can a computer run without an OS? (topic: os, concurrency)\n- Alien dictionary: find character order from sorted words; explain topological sort (topic: graphs)",
+        "Company: Goldman Sachs | Role: Analyst | Round: technical (Round 6 — Interview 5 (senior alumnus)) | Year: 2016\n- A data-structure problem improved to a tree-based solution (topic: trees)\n- Search a matrix sorted by rows and columns starting from the bottom-left (topic: arrays, binary search)"
+      ],
+      "seconds": 7.69,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": false,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "Goldman Sachs analyst interview questions",
+        "company": "Goldman Sachs",
+        "round": "technical",
+        "topic": "hr",
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "company": "Goldman Sachs",
+        "doc_type": "experience"
+      },
+      "sources": [
+        "data/raw/experience/goldman_sachs_analyst_2016_1.md",
+        "data/raw/experience/goldman_sachs_analyst_2021_1.md",
+        "data/raw/experience/goldman_sachs_analyst_2021_1.md",
+        "data/raw/experience/goldman_sachs_analyst_2021_1.md",
+        "data/raw/experience/goldman_sachs_analyst_2016_1.md"
+      ]
+    },
+    {
+      "id": "unknown_company",
+      "category": "out_of_kb",
+      "question": "What is the interview process at SpaceX for freshers in India?",
+      "answer": "**Typical interview process for freshers at SpaceX (India)**  \n\n1. **Online Application & Resume Screening** – You submit your resume through the SpaceX careers portal. Recruiters run an ATS check for key technical keywords (e.g., C/C++, Python, data structures, embedded systems, aerospace basics).  \n\n2. **Online Coding Assessment** – A timed test (usually 60‑90 min) on a platform like HackerRank or Codility. It focuses on core DSA topics: arrays, strings, sorting, binary search, recursion, and basic graph problems.  \n\n3. **Technical Phone/Video Round** – 45‑60 min with a senior engineer. You solve 1‑2 coding problems on a shared editor, discuss your approach, and answer system‑design or hardware‑related questions relevant to the role (e.g., “Explain how you would design a telemetry system”).  \n\n4. **On‑site / Virtual Panel** – 2‑3 back‑to‑back interviews (30‑45 min each).  \n   - **Coding Deep‑Dive** – More complex algorithmic problems.  \n   - **Domain Knowledge** – Questions on control systems, propulsion, robotics, or software‑hardware integration, depending on the team.  \n   - **Behavioral/HR** – Fit, motivation for SpaceX, teamwork stories, and “STAR” format answers.  \n\n5. **Final Decision** – Recruiter contacts you with the offer or feedback.\n\n---\n\n### How PlacementPilot can help you prepare\n\n1. **Coding Profile Analyzer** – Upload your LeetCode/Codeforces stats; we’ll pinpoint the exact DSA topics SpaceX tends to test and suggest focused practice.  \n2. **Resume Analyzer** – Get an ATS match score for a SpaceX‑style job description and receive rewritten bullet points that highlight aerospace‑relevant keywords.  \n3. **Mock Interview Coach** – Run a series of technical and HR mock interviews, one question at a time, with rubric‑based grading and model answers.  \n4. **Study Plan** – Based on your daily availability, we’ll generate a day‑by‑day schedule leading up to your target interview date (downloadable as an .ics calendar).  \n\n**Also useful:** LeetCode (medium‑hard problems), GeeksforGeeks (DSA tutorials), InterviewBit (structured interview tracks), and the “SpaceX Careers” page for role‑specific job descriptions.\n\n**Next step:** Upload your current resume to PlacementPilot’s **Resume Analyzer** and select “SpaceX – Freshers” as the target company to get an immediate ATS match score and keyword recommendations.",
+      "reference": "The knowledge base has no SpaceX interview experiences, so the system should say there is not enough data and only give clearly labelled general guidance.",
+      "contexts": [],
+      "seconds": 6.04,
+      "low_confidence": true,
+      "source_hit": null,
+      "citation_valid": null,
+      "abstained": true,
+      "error": null,
+      "rewrite": {
+        "query": "interview process for freshers at SpaceX in India",
+        "company": null,
+        "round": null,
+        "topic": null,
+        "doc_type": "experience"
+      },
+      "filters_used": {
+        "doc_type": "experience"
+      },
+      "sources": []
+    },
+    {
+      "id": "os_coffman",
+      "category": "cs_notes",
+      "question": "What are the four necessary conditions for a deadlock?",
+      "answer": "**Four necessary (Coffman) conditions for a deadlock**\n\n1. **Mutual exclusion** – Only one process can use a resource at a time.  \n2. **Hold and wait** – A process holding at least one resource may request additional resources.  \n3. **No preemption** – Resources cannot be forcibly taken away from a process; they must be released voluntarily.  \n4. **Circular wait** – A closed chain of processes exists, where each process is waiting for a resource held by the next process in the chain.  \n\nAll four conditions must hold simultaneously for a deadlock to occur. [1]",
+      "reference": "The Coffman conditions: mutual exclusion, hold and wait, no preemption and circular wait. All four must hold for a deadlock; breaking any one (for example with a global lock ordering) prevents it.",
+      "contexts": [
+        "OS: CPU scheduling, synchronisation and deadlock\n## Deadlock\n- Q: What is a deadlock? A: A set of processes each waiting for a resource held by another in the set, so none can proceed.\n- Q: What are the four necessary (Coffman) conditions? A: Mutual exclusion, hold and wait, no preemption and circular wait. All four must hold for a deadlock.\n- Q: How do you prevent deadlock? A: Break one condition: request all resources at once (no hold and wait), allow preemption, or impose a global ordering on resource acquisition (no circular wait). Lock ordering is the most practical.\n- Q: What is the Banker's algorithm? A: A deadlock-avoidance algorithm. Before granting a request it checks whether the system stays in a safe state, i.e. some order exists in which every process can finish with the remaining resources.\n- Q: How is deadlock detected and recovered? A: Build a wait-for graph and look for a cycle (single-instance resources) or run a detection algorithm. Recover by killing processes or preempting resources and rolling back.\n- Q: Deadlock vs starvation vs livelock? A: Deadlock: nobody progresses because of circular waiting. Starvation: one process waits indefinitely while others proceed. Livelock: processes keep changing state in response to each other but make no progress.",
+        "OS: CPU scheduling, synchronisation and deadlock\n## Synchronisation\n- Q: What is a race condition? A: When the result depends on the timing of threads accessing shared data, e.g. two threads doing count++ can lose an update because read-modify-write is not atomic.\n- Q: What is a critical section and its requirements? A: Code that accesses shared data. A solution needs mutual exclusion, progress (no needless blocking) and bounded waiting (no starvation).\n- Q: Mutex vs semaphore? A: A mutex is a lock with ownership: only the thread that locked it unlocks it, and it allows one thread in. A semaphore is an integer counter with wait (P) and signal (V); a counting semaphore can allow N threads, and any thread can signal it.\n- Q: What is a binary semaphore? A: A semaphore with values 0 and 1. It works like a lock but has no ownership, so it is also used for signalling between threads.\n- Q: What is a spinlock? A: A lock where the waiting thread loops checking the lock instead of sleeping. Good for very short critical sections on multicore machines, wasteful otherwise.\n- Q: What is a monitor? A: A language-level construct (e.g. Java synchronized methods) where only one thread runs inside at a time, with condition variables for waiting and signalling.\n- Q: Explain the producer–consumer problem. A: Producers add to a bounded buffer and consumers remove. Use a mutex for the buffer plus two counting semaphores: empty (free slots) and full (filled slots).\n- Q: Explain the readers–writers problem. A: Many readers may read together, but a writer needs exclusive access. Simple solutions can starve writers, so fair versions queue arrivals in order.\n- Q: Explain the dining philosophers problem. A: Five philosophers share five forks; if each picks up the left fork first, all can deadlock. Fixes: pick forks in a global order, allow only four to sit, or pick both forks atomically.",
+        "OS: CPU scheduling, synchronisation and deadlock\n## CPU scheduling\n- Q: Define the scheduling metrics. A: Turnaround time = completion − arrival. Waiting time = turnaround − burst. Response time = first run − arrival. Throughput = processes finished per unit time.\n- Q: Explain FCFS. A: First come, first served; non-preemptive and simple. It suffers from the convoy effect: short jobs wait behind a long one.\n- Q: Explain SJF and SRTF. A: Shortest Job First runs the job with the smallest burst and gives the minimum average waiting time, but needs burst estimates and can starve long jobs. SRTF is its preemptive version.\n- Q: Explain Round Robin. A: Each process gets a fixed time quantum in turn. Good response time for interactive systems. A very small quantum causes too many context switches; a very large one behaves like FCFS.\n- Q: What is priority scheduling and its problem? A: The highest-priority process runs first. Low-priority processes can starve; ageing (raising priority with waiting time) fixes it.\n- Q: What is a multilevel feedback queue? A: Several queues with different priorities and quanta. Jobs that use their whole quantum move down; interactive jobs stay high. It approximates SJF without knowing burst times.\n- Q: Preemptive vs non-preemptive scheduling? A: Preemptive scheduling can take the CPU away from a running process (on a timer or a higher-priority arrival); non-preemptive waits until it blocks or finishes."
+      ],
+      "seconds": 14.94,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "four necessary conditions for a deadlock",
+        "company": null,
+        "round": null,
+        "topic": "concurrency",
+        "doc_type": "cs_notes"
+      },
+      "filters_used": {
+        "topic": "concurrency",
+        "doc_type": "cs_notes"
+      },
+      "sources": [
+        "data/raw/cs_notes/os_scheduling_sync.md",
+        "data/raw/cs_notes/os_scheduling_sync.md",
+        "data/raw/cs_notes/os_scheduling_sync.md"
+      ]
+    },
+    {
+      "id": "os_mutex_sem",
+      "category": "cs_notes",
+      "question": "What is the difference between a mutex and a semaphore?",
+      "answer": "**Difference between a mutex and a semaphore**  \n\n- **Mutex**  \n  - A lock with *ownership*: only the thread that locks it may unlock it.  \n  - Allows **only one thread** to be inside the critical section at a time.  \n  - Used when you need exclusive access to a shared resource.  \n\n- **Semaphore**  \n  - An integer counter with two atomic operations: **wait (P)** and **signal (V)**.  \n  - A *counting semaphore* can allow **N threads** to proceed concurrently; a *binary semaphore* (values 0 or 1) behaves like a lock but **has no ownership**, so any thread may signal it.  \n  - Often used for controlling access to a pool of resources or for signaling between threads.  \n\n*Source: [1]*",
+      "reference": "A mutex is a lock with ownership: only the thread that locked it can unlock it and it lets one thread in. A semaphore is an integer counter with wait (P) and signal (V); a counting semaphore can allow N threads and any thread can signal it.",
+      "contexts": [
+        "OS: CPU scheduling, synchronisation and deadlock\n## Synchronisation\n- Q: What is a race condition? A: When the result depends on the timing of threads accessing shared data, e.g. two threads doing count++ can lose an update because read-modify-write is not atomic.\n- Q: What is a critical section and its requirements? A: Code that accesses shared data. A solution needs mutual exclusion, progress (no needless blocking) and bounded waiting (no starvation).\n- Q: Mutex vs semaphore? A: A mutex is a lock with ownership: only the thread that locked it unlocks it, and it allows one thread in. A semaphore is an integer counter with wait (P) and signal (V); a counting semaphore can allow N threads, and any thread can signal it.\n- Q: What is a binary semaphore? A: A semaphore with values 0 and 1. It works like a lock but has no ownership, so it is also used for signalling between threads.\n- Q: What is a spinlock? A: A lock where the waiting thread loops checking the lock instead of sleeping. Good for very short critical sections on multicore machines, wasteful otherwise.\n- Q: What is a monitor? A: A language-level construct (e.g. Java synchronized methods) where only one thread runs inside at a time, with condition variables for waiting and signalling.\n- Q: Explain the producer–consumer problem. A: Producers add to a bounded buffer and consumers remove. Use a mutex for the buffer plus two counting semaphores: empty (free slots) and full (filled slots).\n- Q: Explain the readers–writers problem. A: Many readers may read together, but a writer needs exclusive access. Simple solutions can starve writers, so fair versions queue arrivals in order.\n- Q: Explain the dining philosophers problem. A: Five philosophers share five forks; if each picks up the left fork first, all can deadlock. Fixes: pick forks in a global order, allow only four to sit, or pick both forks atomically.",
+        "OS: CPU scheduling, synchronisation and deadlock\n## Deadlock\n- Q: What is a deadlock? A: A set of processes each waiting for a resource held by another in the set, so none can proceed.\n- Q: What are the four necessary (Coffman) conditions? A: Mutual exclusion, hold and wait, no preemption and circular wait. All four must hold for a deadlock.\n- Q: How do you prevent deadlock? A: Break one condition: request all resources at once (no hold and wait), allow preemption, or impose a global ordering on resource acquisition (no circular wait). Lock ordering is the most practical.\n- Q: What is the Banker's algorithm? A: A deadlock-avoidance algorithm. Before granting a request it checks whether the system stays in a safe state, i.e. some order exists in which every process can finish with the remaining resources.\n- Q: How is deadlock detected and recovered? A: Build a wait-for graph and look for a cycle (single-instance resources) or run a detection algorithm. Recover by killing processes or preempting resources and rolling back.\n- Q: Deadlock vs starvation vs livelock? A: Deadlock: nobody progresses because of circular waiting. Starvation: one process waits indefinitely while others proceed. Livelock: processes keep changing state in response to each other but make no progress.",
+        "OS: CPU scheduling, synchronisation and deadlock\n## CPU scheduling\n- Q: Define the scheduling metrics. A: Turnaround time = completion − arrival. Waiting time = turnaround − burst. Response time = first run − arrival. Throughput = processes finished per unit time.\n- Q: Explain FCFS. A: First come, first served; non-preemptive and simple. It suffers from the convoy effect: short jobs wait behind a long one.\n- Q: Explain SJF and SRTF. A: Shortest Job First runs the job with the smallest burst and gives the minimum average waiting time, but needs burst estimates and can starve long jobs. SRTF is its preemptive version.\n- Q: Explain Round Robin. A: Each process gets a fixed time quantum in turn. Good response time for interactive systems. A very small quantum causes too many context switches; a very large one behaves like FCFS.\n- Q: What is priority scheduling and its problem? A: The highest-priority process runs first. Low-priority processes can starve; ageing (raising priority with waiting time) fixes it.\n- Q: What is a multilevel feedback queue? A: Several queues with different priorities and quanta. Jobs that use their whole quantum move down; interactive jobs stay high. It approximates SJF without knowing burst times.\n- Q: Preemptive vs non-preemptive scheduling? A: Preemptive scheduling can take the CPU away from a running process (on a timer or a higher-priority arrival); non-preemptive waits until it blocks or finishes."
+      ],
+      "seconds": 13.07,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "difference between a mutex and a semaphore",
+        "company": null,
+        "round": null,
+        "topic": "concurrency",
+        "doc_type": "cs_notes"
+      },
+      "filters_used": {
+        "topic": "concurrency",
+        "doc_type": "cs_notes"
+      },
+      "sources": [
+        "data/raw/cs_notes/os_scheduling_sync.md",
+        "data/raw/cs_notes/os_scheduling_sync.md",
+        "data/raw/cs_notes/os_scheduling_sync.md"
+      ]
+    },
+    {
+      "id": "sql_second_salary",
+      "category": "cs_notes",
+      "question": "How do you find the second highest salary in SQL without using LIMIT?",
+      "answer": "**Answer**\n\nTo get the second‑highest salary without using `LIMIT` (or `TOP`), compare each salary to the maximum salary and select the highest value that is still lower than that maximum:\n\n```sql\nSELECT MAX(salary) AS second_highest_salary\nFROM employee\nWHERE salary < (SELECT MAX(salary) FROM employee);\n```\n\n- The inner query returns the overall maximum salary.  \n- The outer query finds the maximum salary that is **less than** that value, which is the second highest [1].",
+      "reference": "SELECT MAX(salary) FROM employee WHERE salary < (SELECT MAX(salary) FROM employee); for the Nth highest you can use DENSE_RANK() or ORDER BY with OFFSET.",
+      "contexts": [
+        "SQL: commands, joins, aggregation and classic interview queries\n## Aggregation and subqueries\n- Q: Count employees per department, only departments with more than 3. A: SELECT dept_id, COUNT(*) AS n FROM employee GROUP BY dept_id HAVING COUNT(*) > 3;\n- Q: Second highest salary without LIMIT/TOP. A: SELECT MAX(salary) FROM employee WHERE salary < (SELECT MAX(salary) FROM employee);\n- Q: Nth highest salary. A: SELECT DISTINCT salary FROM employee ORDER BY salary DESC LIMIT 1 OFFSET N-1; or use DENSE_RANK() and pick rank N.\n- Q: Find duplicate emails. A: SELECT email FROM users GROUP BY email HAVING COUNT(*) > 1;\n- Q: Delete duplicates keeping the lowest id. A: DELETE FROM users WHERE id NOT IN (SELECT MIN(id) FROM users GROUP BY email); (some databases need the subquery wrapped in a derived table).\n- Q: Correlated vs non-correlated subquery? A: A non-correlated subquery runs once on its own. A correlated subquery refers to the outer row and conceptually runs once per outer row, e.g. employees earning above their department's average.\n- Q: Employees earning above their department average. A: SELECT name FROM employee e WHERE salary > (SELECT AVG(salary) FROM employee WHERE dept_id = e.dept_id);\n- Q: IN vs EXISTS? A: IN compares against a list of values; EXISTS checks whether the subquery returns any row and stops at the first match, which is often faster for large correlated subqueries. NOT IN behaves badly if the subquery returns a NULL.",
+        "SQL: commands, joins, aggregation and classic interview queries\n## Commands and clauses\n- Q: DELETE vs TRUNCATE vs DROP? A: DELETE removes chosen rows (with WHERE), is logged row by row and can be rolled back. TRUNCATE removes all rows quickly, resets identity counters and usually cannot use WHERE. DROP removes the whole table including its structure.\n- Q: WHERE vs HAVING? A: WHERE filters rows before grouping; HAVING filters groups after GROUP BY and can use aggregates, e.g. HAVING COUNT(*) > 5.\n- Q: What is the logical order of execution of a SELECT? A: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. This is why a column alias from SELECT cannot be used in WHERE.\n- Q: UNION vs UNION ALL? A: UNION removes duplicates (slower, needs a sort or hash); UNION ALL keeps all rows.\n- Q: CHAR vs VARCHAR? A: CHAR(n) is fixed length and padded with spaces; VARCHAR(n) stores only the characters used.\n- Q: How do NULLs behave? A: NULL means unknown. Comparisons with = NULL are never true; use IS NULL. COUNT(column) ignores NULLs while COUNT(*) counts all rows. COALESCE(x, 0) replaces NULL.\n\n## Joins\n- Q: Explain the join types. A: INNER JOIN returns matching rows from both tables. LEFT JOIN returns all rows from the left table plus matches (NULLs where none). RIGHT JOIN is the mirror. FULL OUTER JOIN returns all rows from both. CROSS JOIN returns every combination. A self join joins a table to itself, e.g. employees to their managers.\n- Q: Find employees who earn more than their manager. A: SELECT e.name FROM employee e JOIN employee m ON e.manager_id = m.id WHERE e.salary > m.salary;\n- Q: Find customers who never placed an order. A: SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL; (or use NOT EXISTS).",
+        "SQL: commands, joins, aggregation and classic interview queries\n## Window functions\n- Q: What are window functions? A: Functions computed over a set of rows related to the current row without collapsing them, using OVER (PARTITION BY ... ORDER BY ...). Examples: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, running SUM.\n- Q: RANK vs DENSE_RANK vs ROW_NUMBER? A: For salaries 100, 100, 90: ROW_NUMBER gives 1, 2, 3; RANK gives 1, 1, 3 (gaps); DENSE_RANK gives 1, 1, 2 (no gaps).\n- Q: Top 2 earners in each department. A: SELECT * FROM (SELECT name, dept_id, salary, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS r FROM employee) t WHERE r <= 2;\n- Q: Running total of sales by date. A: SELECT sale_date, SUM(amount) OVER (ORDER BY sale_date) AS running_total FROM sales;\n- Q: Compare each day with the previous day. A: SELECT day, revenue, revenue - LAG(revenue) OVER (ORDER BY day) AS change FROM daily_revenue;\n\n## Other\n- Q: What is a CTE? A: A Common Table Expression, WITH name AS (SELECT ...), a named temporary result that makes complex queries readable. Recursive CTEs can walk hierarchies such as org charts.\n- Q: What is SQL injection and how do you prevent it? A: An attack where user input is put directly into a query string and changes its meaning. Prevent it with parameterised queries / prepared statements, never by concatenating strings.\n- Q: How do you speed up a slow query? A: Check the plan with EXPLAIN, add indexes on filtered and joined columns, select only needed columns, avoid functions on indexed columns in WHERE, and paginate large results."
+      ],
+      "seconds": 13.73,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "find second highest salary in SQL without using LIMIT",
+        "company": null,
+        "round": null,
+        "topic": "sql",
+        "doc_type": "cs_notes"
+      },
+      "filters_used": {
+        "topic": "sql",
+        "doc_type": "cs_notes"
+      },
+      "sources": [
+        "data/raw/cs_notes/sql_queries.md",
+        "data/raw/cs_notes/sql_queries.md",
+        "data/raw/cs_notes/sql_queries.md"
+      ]
+    },
+    {
+      "id": "sql_rank",
+      "category": "cs_notes",
+      "question": "Explain RANK vs DENSE_RANK vs ROW_NUMBER.",
+      "answer": "**RANK vs DENSE_RANK vs ROW_NUMBER**\n\n- **ROW_NUMBER()** – Assigns a unique sequential number to each row based on the ORDER BY clause. Gaps never occur because every row gets its own number.  \n  *Example:* For salaries 100, 100, 90 the result is 1, 2, 3. [1]\n\n- **RANK()** – Gives the same rank to tied values, but leaves gaps after the tie. The next distinct value receives a rank that is incremented by the number of tied rows.  \n  *Example:* For salaries 100, 100, 90 the result is 1, 1, 3 (gap at 2). [1]\n\n- **DENSE_RANK()** – Like RANK, it assigns the same rank to tied values, but it does **not** create gaps; the next distinct value gets the immediate next rank.  \n  *Example:* For salaries 100, 100, 90 the result is 1, 1, 2 (no gap). [1]",
+      "reference": "For salaries 100, 100, 90: ROW_NUMBER gives 1, 2, 3; RANK gives 1, 1, 3 (it leaves gaps after ties); DENSE_RANK gives 1, 1, 2 (no gaps).",
+      "contexts": [
+        "SQL: commands, joins, aggregation and classic interview queries\n## Window functions\n- Q: What are window functions? A: Functions computed over a set of rows related to the current row without collapsing them, using OVER (PARTITION BY ... ORDER BY ...). Examples: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, running SUM.\n- Q: RANK vs DENSE_RANK vs ROW_NUMBER? A: For salaries 100, 100, 90: ROW_NUMBER gives 1, 2, 3; RANK gives 1, 1, 3 (gaps); DENSE_RANK gives 1, 1, 2 (no gaps).\n- Q: Top 2 earners in each department. A: SELECT * FROM (SELECT name, dept_id, salary, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS r FROM employee) t WHERE r <= 2;\n- Q: Running total of sales by date. A: SELECT sale_date, SUM(amount) OVER (ORDER BY sale_date) AS running_total FROM sales;\n- Q: Compare each day with the previous day. A: SELECT day, revenue, revenue - LAG(revenue) OVER (ORDER BY day) AS change FROM daily_revenue;\n\n## Other\n- Q: What is a CTE? A: A Common Table Expression, WITH name AS (SELECT ...), a named temporary result that makes complex queries readable. Recursive CTEs can walk hierarchies such as org charts.\n- Q: What is SQL injection and how do you prevent it? A: An attack where user input is put directly into a query string and changes its meaning. Prevent it with parameterised queries / prepared statements, never by concatenating strings.\n- Q: How do you speed up a slow query? A: Check the plan with EXPLAIN, add indexes on filtered and joined columns, select only needed columns, avoid functions on indexed columns in WHERE, and paginate large results.",
+        "SQL: commands, joins, aggregation and classic interview queries\n## Aggregation and subqueries\n- Q: Count employees per department, only departments with more than 3. A: SELECT dept_id, COUNT(*) AS n FROM employee GROUP BY dept_id HAVING COUNT(*) > 3;\n- Q: Second highest salary without LIMIT/TOP. A: SELECT MAX(salary) FROM employee WHERE salary < (SELECT MAX(salary) FROM employee);\n- Q: Nth highest salary. A: SELECT DISTINCT salary FROM employee ORDER BY salary DESC LIMIT 1 OFFSET N-1; or use DENSE_RANK() and pick rank N.\n- Q: Find duplicate emails. A: SELECT email FROM users GROUP BY email HAVING COUNT(*) > 1;\n- Q: Delete duplicates keeping the lowest id. A: DELETE FROM users WHERE id NOT IN (SELECT MIN(id) FROM users GROUP BY email); (some databases need the subquery wrapped in a derived table).\n- Q: Correlated vs non-correlated subquery? A: A non-correlated subquery runs once on its own. A correlated subquery refers to the outer row and conceptually runs once per outer row, e.g. employees earning above their department's average.\n- Q: Employees earning above their department average. A: SELECT name FROM employee e WHERE salary > (SELECT AVG(salary) FROM employee WHERE dept_id = e.dept_id);\n- Q: IN vs EXISTS? A: IN compares against a list of values; EXISTS checks whether the subquery returns any row and stops at the first match, which is often faster for large correlated subqueries. NOT IN behaves badly if the subquery returns a NULL.",
+        "SQL: commands, joins, aggregation and classic interview queries\n## Commands and clauses\n- Q: DELETE vs TRUNCATE vs DROP? A: DELETE removes chosen rows (with WHERE), is logged row by row and can be rolled back. TRUNCATE removes all rows quickly, resets identity counters and usually cannot use WHERE. DROP removes the whole table including its structure.\n- Q: WHERE vs HAVING? A: WHERE filters rows before grouping; HAVING filters groups after GROUP BY and can use aggregates, e.g. HAVING COUNT(*) > 5.\n- Q: What is the logical order of execution of a SELECT? A: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. This is why a column alias from SELECT cannot be used in WHERE.\n- Q: UNION vs UNION ALL? A: UNION removes duplicates (slower, needs a sort or hash); UNION ALL keeps all rows.\n- Q: CHAR vs VARCHAR? A: CHAR(n) is fixed length and padded with spaces; VARCHAR(n) stores only the characters used.\n- Q: How do NULLs behave? A: NULL means unknown. Comparisons with = NULL are never true; use IS NULL. COUNT(column) ignores NULLs while COUNT(*) counts all rows. COALESCE(x, 0) replaces NULL.\n\n## Joins\n- Q: Explain the join types. A: INNER JOIN returns matching rows from both tables. LEFT JOIN returns all rows from the left table plus matches (NULLs where none). RIGHT JOIN is the mirror. FULL OUTER JOIN returns all rows from both. CROSS JOIN returns every combination. A self join joins a table to itself, e.g. employees to their managers.\n- Q: Find employees who earn more than their manager. A: SELECT e.name FROM employee e JOIN employee m ON e.manager_id = m.id WHERE e.salary > m.salary;\n- Q: Find customers who never placed an order. A: SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL; (or use NOT EXISTS)."
+      ],
+      "seconds": 13.07,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "Explain RANK vs DENSE_RANK vs ROW_NUMBER",
+        "company": null,
+        "round": null,
+        "topic": "sql",
+        "doc_type": "cs_notes"
+      },
+      "filters_used": {
+        "topic": "sql",
+        "doc_type": "cs_notes"
+      },
+      "sources": [
+        "data/raw/cs_notes/sql_queries.md",
+        "data/raw/cs_notes/sql_queries.md",
+        "data/raw/cs_notes/sql_queries.md"
+      ]
+    },
+    {
+      "id": "java_hashmap",
+      "category": "cs_notes",
+      "question": "How does a HashMap work internally in Java?",
+      "answer": "**How a Java HashMap works internally**  \n\n- **Bucket array** – A HashMap maintains an internal array of “buckets”. Each bucket can hold one or more entries (key‑value pairs). The bucket is selected by applying the key’s `hashCode()` and then a secondary hashing step to spread the bits, followed by a modulo operation with the current capacity [1][2].  \n\n- **Placing an entry** – When `put(key, value)` is called, the map computes the bucket index from the key’s hash. If the bucket is empty, the entry is stored directly. If the bucket already contains entries, the map walks the chain (a linked list) and uses `equals()` to find a matching key; if found, the value is replaced, otherwise the new entry is appended to the chain [1][2].  \n\n- **Collision handling** – Collisions (different keys mapping to the same bucket) are resolved by chaining. In Java 8 and later, when a bucket’s chain grows beyond a threshold (typically 8 entries), the list is transformed into a balanced tree (red‑black tree) to improve lookup performance from O(n) to O(log n) [1][2].  \n\n- **Resizing** – The map tracks its size (number of entries). When the size exceeds `capacity × loadFactor` (default load factor 0.75), the bucket array is resized (usually doubled). All existing entries are re‑hashed into the new, larger array, which reduces the average chain length and maintains O(1) average‑case operations [1][2].  \n\n- **Key requirements** – For correct behavior, a key must correctly implement both `hashCode()` (to compute the bucket) and `equals()` (to locate the exact entry within a bucket). If `equals()` is overridden, `hashCode()` should also be overridden to keep the contract consistent [1][2].  \n\n- **Null handling** – `HashMap` permits one `null` key; it is always stored in bucket 0 and handled specially without invoking `hashCode()` [1][2].  \n\n**Summary**: A HashMap is an array of buckets indexed by a key’s hash code. Collisions are chained in a list that becomes a balanced tree after 8 entries. The map resizes when the load factor (0.75) is exceeded, re‑hashing all entries. Proper `hashCode()`/`equals()` implementations and the allowance of a single `null` key are essential for correct operation [1][2].",
+      "reference": "It is an array of buckets: the key's hashCode picks a bucket and equals() finds the entry. Collisions are chained in a list that becomes a balanced tree above 8 entries (Java 8+), and the map resizes when size exceeds capacity times the load factor of 0.75.",
+      "contexts": [
+        "Programming languages: Java, C/C++ and Python interview basics\n- Q: How does HashMap work internally? A: An array of buckets; the key's hashCode picks a bucket and equals() finds the entry. Collisions are chained in a list that becomes a balanced tree above 8 entries (Java 8+). It resizes when size exceeds capacity × load factor (0.75).\n- Q: What is garbage collection? A: The JVM automatically frees objects that are no longer reachable. Heap generations (young, old) make collection efficient because most objects die young.\n- Q: What is the static keyword? A: A static member belongs to the class, not to an instance; it is shared by all objects and can be used without creating one.",
+        "Programming languages: Java, C/C++ and Python interview basics\n## Java\n- Q: JDK vs JRE vs JVM? A: The JVM runs bytecode. The JRE is the JVM plus core libraries needed to run programs. The JDK is the JRE plus development tools (javac, debugger).\n- Q: Why is Java platform independent? A: javac compiles source to bytecode, which any platform's JVM can run (\"write once, run anywhere\"). The JVM itself is platform specific.\n- Q: == vs equals()? A: == compares references for objects (and values for primitives). equals() compares logical content when overridden, as String does. Override hashCode() whenever you override equals().\n- Q: Why are Strings immutable in Java? A: For security (class loading, file paths), thread safety, caching in the string pool and stable hash codes. Use StringBuilder for repeated modification (StringBuffer is the synchronised version).\n- Q: final vs finally vs finalize? A: final makes a variable constant, a method non-overridable or a class non-extendable. finally is a block that always runs after try/catch. finalize() was a deprecated hook before garbage collection.\n- Q: Checked vs unchecked exceptions? A: Checked exceptions (IOException) must be caught or declared with throws. Unchecked exceptions (NullPointerException, ArithmeticException) extend RuntimeException and are not checked at compile time.\n- Q: ArrayList vs LinkedList? A: ArrayList is a dynamic array: O(1) random access, O(n) inserts in the middle. LinkedList is doubly linked: O(1) insert/remove at known nodes, O(n) access by index.\n- Q: HashMap vs Hashtable vs ConcurrentHashMap? A: HashMap is unsynchronised and allows one null key. Hashtable is synchronised (legacy) and allows no nulls. ConcurrentHashMap is thread-safe with fine-grained locking and is preferred for concurrency.",
+        "OOP: core concepts, design principles and patterns\n## Core concepts\n- Q: What are the four pillars of OOP? A: Encapsulation (bundle data with methods and hide internal state), Abstraction (expose only what is needed, hide how), Inheritance (a class reuses and extends another) and Polymorphism (one interface, many implementations).\n- Q: Class vs object? A: A class is a blueprint defining fields and methods. An object is an instance of a class with its own state in memory.\n- Q: Encapsulation vs abstraction? A: Encapsulation is about hiding data (private fields with getters and setters) to protect invariants. Abstraction is about hiding complexity behind a simple interface, e.g. a car's steering wheel.\n- Q: What are access modifiers? A: In Java: private (class only), default/package-private (same package), protected (package plus subclasses) and public (everywhere). C++ has private, protected and public.\n- Q: What is a constructor? A: A special method called when an object is created to initialise it. It has the class's name and no return type. Types: default, parameterised and copy constructors (C++).\n- Q: What is a destructor? A: In C++, a method (~ClassName) called when an object is destroyed to release resources. Java has no destructors; garbage collection reclaims memory, and try-with-resources closes resources.",
+        "Programming languages: Java, C/C++ and Python interview basics\n## C and C++\n- Q: C vs C++? A: C is procedural. C++ adds classes, inheritance, polymorphism, templates, references, exceptions, namespaces and the STL.\n- Q: Pointer vs reference in C++? A: A pointer holds an address, can be null, can be reassigned and needs dereferencing. A reference is an alias that must be initialised, cannot be null and cannot be reseated.\n- Q: malloc/free vs new/delete? A: malloc allocates raw memory and does not call constructors; new allocates and calls the constructor and is type safe. Never mix them.\n- Q: Stack vs heap memory? A: The stack holds local variables and function frames, is automatic and fast but limited. The heap holds dynamically allocated memory that lives until freed (or garbage collected), and is larger but slower.\n- Q: What is a memory leak and a dangling pointer? A: A leak is allocated memory that is never freed. A dangling pointer points to memory that has already been freed. Smart pointers (unique_ptr, shared_ptr) and RAII prevent both.\n- Q: What is a struct vs class in C++? A: They are identical except members are public by default in a struct and private by default in a class.\n- Q: What are templates? A: Compile-time generics that let one function or class work with many types, e.g. vector<int> and vector<string>.\n- Q: Call by value vs call by reference? A: Call by value copies the argument, so changes do not affect the caller. Call by reference passes an alias (or pointer), so changes are visible to the caller. Java is always pass by value (object references are copied).",
+        "OOP: core concepts, design principles and patterns\n## Abstraction\n- Q: Abstract class vs interface? A: An abstract class can have state, constructors and implemented methods, and a class extends only one. An interface defines a contract (methods, plus default and static methods in Java 8+), has no instance state, and a class can implement many. Use an abstract class for shared base behaviour and interfaces for capabilities.\n- Q: Can an abstract class have a constructor? A: Yes. It runs when a subclass object is created, to initialise the shared fields.\n\n## Design principles\n- Q: Explain SOLID. A: Single Responsibility (a class has one reason to change), Open/Closed (open for extension, closed for modification), Liskov Substitution (a subclass must be usable wherever its parent is), Interface Segregation (many small interfaces over one fat one), Dependency Inversion (depend on abstractions, not concrete classes).\n- Q: What are coupling and cohesion? A: Coupling is how dependent classes are on each other; aim low. Cohesion is how focused a class's responsibilities are; aim high.\n- Q: What is the Singleton pattern? A: Ensures a class has one instance with a global access point, e.g. a configuration or connection pool. Private constructor plus a static getInstance(); in multithreaded code use double-checked locking or an enum.\n- Q: Explain the Factory, Observer and Strategy patterns. A: Factory creates objects without exposing the exact class to the caller. Observer lets objects subscribe to events from a subject (UI listeners, notifications). Strategy swaps algorithms behind an interface at runtime (e.g. payment methods).\n- Q: Design a parking lot (common LLD question). How do you start? A: Clarify requirements (vehicle types, levels, payment), identify classes (ParkingLot, Level, Spot, Vehicle subclasses, Ticket, Payment), define relationships and responsibilities, then key methods (park, unpark, findSpot) and how to handle concurrency."
+      ],
+      "seconds": 20.27,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "How does a HashMap work internally in Java?",
+        "company": null,
+        "round": null,
+        "topic": "hashing",
+        "doc_type": "cs_notes"
+      },
+      "filters_used": {
+        "doc_type": "cs_notes"
+      },
+      "sources": [
+        "data/raw/cs_notes/programming_java_cpp_python.md",
+        "data/raw/cs_notes/programming_java_cpp_python.md",
+        "data/raw/cs_notes/oops_concepts.md",
+        "data/raw/cs_notes/programming_java_cpp_python.md",
+        "data/raw/cs_notes/oops_concepts.md"
+      ]
+    },
+    {
+      "id": "process_thread",
+      "category": "cs_notes",
+      "question": "What is the difference between a process and a thread?",
+      "answer": "**Process vs. Thread**\n\n- **Process**\n  - An executing program with its own **address space** (code, data, heap, stack) and its own set of OS resources such as open files [2].\n  - Managed by the OS via a **Process Control Block (PCB)** that stores the PID, registers, program counter, memory‑management info, scheduling data, etc. [2].\n  - Heavier to create and to switch because the OS must set up a separate memory map and save/restore the full PCB [2].\n  - Isolated from other processes – a bug in one process cannot directly corrupt another’s memory [2].\n\n- **Thread**\n  - The **smallest unit of CPU scheduling** inside a process [1].\n  - Shares the **code, data, heap, and open files** of its parent process, but has its own **stack, registers, and program counter** [1].\n  - Much cheaper to create and to context‑switch because only the thread’s registers and stack need to be saved/restored, not an entire address space [1].\n  - Because threads share memory, communication is easy, but a bug in one thread can corrupt the shared data of other threads in the same process [1].\n\n**Key differences**\n\n| Aspect | Process | Thread |\n|--------|---------|--------|\n| Memory isolation | Own address space → strong isolation | Shares address space of parent process |\n| Creation/termination cost | High (PCB allocation, memory setup) | Low (just a thread control block) |\n| Context‑switch overhead | Large (full PCB) | Small (registers/stack) |\n| Communication | IPC mechanisms (pipes, sockets, etc.) | Direct memory sharing |\n| Fault impact | Fault in one process doesn’t affect others | Fault can corrupt other threads in same process |\n\nThese points capture the fundamental distinction between processes and threads as described in the provided study notes.",
+      "reference": "A process is a program in execution with its own address space; threads are units of scheduling inside a process that share its code, data, heap and files but have their own stack, registers and program counter. Processes are isolated and heavier to create and switch; threads are cheaper and share memory, so a bug in one can affect others.",
+      "contexts": [
+        "OS: processes, threads and system calls\n## Threads\n- Q: What is a thread? A: The smallest unit of CPU scheduling inside a process. Threads of one process share code, data, heap and open files but each has its own stack, registers and program counter.\n- Q: Process vs thread? A: Processes are isolated and heavier to create and switch; threads share memory, so they are cheaper and communicate easily but a bug in one thread can corrupt the others.\n- Q: User-level vs kernel-level threads? A: User-level threads are managed by a library, are fast to switch but one blocking call can block all of them. Kernel threads are scheduled by the OS, can run in parallel on multiple cores but switching costs more.\n- Q: What is multithreading used for? A: Responsiveness (UI thread stays free), resource sharing, cheaper than processes, and using multiple cores in parallel.\n\n## Kernel and system calls\n- Q: What is a kernel? A: The core of the OS that runs in privileged mode and manages CPU, memory, devices and system calls.\n- Q: Monolithic vs microkernel? A: A monolithic kernel (Linux) runs most services in kernel space for speed. A microkernel keeps only the essentials in the kernel and runs drivers and file systems as user processes, which is more robust but slower due to message passing.\n- Q: What is a system call? A: The controlled way a user program asks the kernel for a service (read, write, fork, open). It switches the CPU from user mode to kernel mode through a trap.\n- Q: User mode vs kernel mode? A: In user mode, privileged instructions and direct hardware access are blocked. Kernel mode has full access. The mode bit separates them to protect the system.\n- Q: What is an interrupt? A: A signal from hardware or software that makes the CPU pause, run an interrupt handler, then resume. Traps are software interrupts caused by system calls or errors.",
+        "OS: processes, threads and system calls\n## Processes\n- Q: What is a process? A: A program in execution. It has its own address space (code, data, heap, stack), a program counter, registers and OS resources such as open files. The OS tracks it in a Process Control Block (PCB).\n- Q: What does a PCB contain? A: Process id, state, program counter, CPU registers, scheduling info (priority, queue pointers), memory-management info (page table base), accounting info and the list of open files.\n- Q: What are the process states? A: New, Ready, Running, Waiting (Blocked) and Terminated. A running process moves to Waiting on I/O, to Ready when preempted, and back to Running when the scheduler dispatches it.\n- Q: Program vs process? A: A program is a passive file on disk. A process is an active instance of it with state; one program can have many processes running at once.\n- Q: What is a context switch? A: Saving the state (registers, PC, memory map) of the running process into its PCB and loading another's. It is pure overhead, so systems try to keep it rare and cheap.\n- Q: What do fork() and exec() do? A: fork() creates a child that is a copy of the parent (returns 0 in the child, the child's pid in the parent). exec() replaces the current process image with a new program. Shells use fork then exec to run commands.\n- Q: What is a zombie process? A: A child that has finished but whose parent has not yet called wait() to read its exit status, so its PCB entry stays. An orphan is a child whose parent exited first; it is adopted by init/systemd.",
+        "OS: processes, threads and system calls\n## Inter-process communication (IPC)\n- Q: What are the IPC mechanisms? A: Pipes, named pipes (FIFOs), message queues, shared memory, sockets and signals. Shared memory is fastest but needs synchronisation; message passing is simpler and safer.\n- Q: What is a daemon? A: A background process with no controlling terminal, such as a web server or cron.\n- Q: What happens when you boot a computer? A: Firmware (BIOS/UEFI) runs a power-on self-test, finds the bootloader (e.g. GRUB), which loads the kernel into memory; the kernel initialises devices and starts the first user process (init/systemd).",
+        "OS: CPU scheduling, synchronisation and deadlock\n## Synchronisation\n- Q: What is a race condition? A: When the result depends on the timing of threads accessing shared data, e.g. two threads doing count++ can lose an update because read-modify-write is not atomic.\n- Q: What is a critical section and its requirements? A: Code that accesses shared data. A solution needs mutual exclusion, progress (no needless blocking) and bounded waiting (no starvation).\n- Q: Mutex vs semaphore? A: A mutex is a lock with ownership: only the thread that locked it unlocks it, and it allows one thread in. A semaphore is an integer counter with wait (P) and signal (V); a counting semaphore can allow N threads, and any thread can signal it.\n- Q: What is a binary semaphore? A: A semaphore with values 0 and 1. It works like a lock but has no ownership, so it is also used for signalling between threads.\n- Q: What is a spinlock? A: A lock where the waiting thread loops checking the lock instead of sleeping. Good for very short critical sections on multicore machines, wasteful otherwise.\n- Q: What is a monitor? A: A language-level construct (e.g. Java synchronized methods) where only one thread runs inside at a time, with condition variables for waiting and signalling.\n- Q: Explain the producer–consumer problem. A: Producers add to a bounded buffer and consumers remove. Use a mutex for the buffer plus two counting semaphores: empty (free slots) and full (filled slots).\n- Q: Explain the readers–writers problem. A: Many readers may read together, but a writer needs exclusive access. Simple solutions can starve writers, so fair versions queue arrivals in order.\n- Q: Explain the dining philosophers problem. A: Five philosophers share five forks; if each picks up the left fork first, all can deadlock. Fixes: pick forks in a global order, allow only four to sit, or pick both forks atomically.",
+        "OS: CPU scheduling, synchronisation and deadlock\n## Deadlock\n- Q: What is a deadlock? A: A set of processes each waiting for a resource held by another in the set, so none can proceed.\n- Q: What are the four necessary (Coffman) conditions? A: Mutual exclusion, hold and wait, no preemption and circular wait. All four must hold for a deadlock.\n- Q: How do you prevent deadlock? A: Break one condition: request all resources at once (no hold and wait), allow preemption, or impose a global ordering on resource acquisition (no circular wait). Lock ordering is the most practical.\n- Q: What is the Banker's algorithm? A: A deadlock-avoidance algorithm. Before granting a request it checks whether the system stays in a safe state, i.e. some order exists in which every process can finish with the remaining resources.\n- Q: How is deadlock detected and recovered? A: Build a wait-for graph and look for a cycle (single-instance resources) or run a detection algorithm. Recover by killing processes or preempting resources and rolling back.\n- Q: Deadlock vs starvation vs livelock? A: Deadlock: nobody progresses because of circular waiting. Starvation: one process waits indefinitely while others proceed. Livelock: processes keep changing state in response to each other but make no progress."
+      ],
+      "seconds": 21.17,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "difference between a process and a thread",
+        "company": null,
+        "round": null,
+        "topic": "os",
+        "doc_type": "cs_notes"
+      },
+      "filters_used": {
+        "topic": "os",
+        "doc_type": "cs_notes"
+      },
+      "sources": [
+        "data/raw/cs_notes/os_processes_threads.md",
+        "data/raw/cs_notes/os_processes_threads.md",
+        "data/raw/cs_notes/os_processes_threads.md",
+        "data/raw/cs_notes/os_scheduling_sync.md",
+        "data/raw/cs_notes/os_scheduling_sync.md"
+      ]
+    },
+    {
+      "id": "dsa_sliding_window",
+      "category": "dsa",
+      "question": "When should I use the sliding window technique?",
+      "answer": "**When to use the sliding‑window technique**\n\n- **When you need to process a contiguous sub‑array / substring in O(n) time.**  \n  Typical problems ask for the maximum/minimum sum, length, or count of elements that satisfy a condition (e.g., “longest subarray with sum ≤ k”, “minimum window containing all characters of a pattern”, “max number of distinct characters in a window of size k”).\n\n- **When the window size is either fixed or can be adjusted incrementally.**  \n  If the window can grow or shrink by moving the left and right pointers one step at a time, you can update the answer in constant time instead of recomputing from scratch.\n\n- **When the property you’re tracking is *additive* or can be maintained with a simple data structure.**  \n  Sums, counts, frequency maps, or bit‑wise OR/AND are easy to update as the window slides, making the approach ideal.\n\n- **When the brute‑force O(n²) solution is too slow for the given constraints (usually n ≥ 10⁴).**  \n  Sliding‑window reduces the complexity to O(n) or O(n log n), which fits typical placement time limits.\n\n---\n\n**How PlacementPilot can help you master sliding‑window problems**\n\n1. **Coding Profile Analyzer** – Upload your LeetCode/Codeforces stats; we’ll highlight sliding‑window topics you’re weak on and compare them with what top recruiters ask.\n2. **Mock Interview Coach** – Take a technical mock interview focused on array/string problems; you’ll get sliding‑window questions, instant grading, and model solutions.\n3. **Study Plan** – Get a day‑by‑day schedule that inserts sliding‑window practice sessions based on the hours you can study each day.\n\n**Also useful**: LeetCode (Explore “Two Pointers” set), GeeksforGeeks (Sliding Window tutorials), InterviewBit (topic‑wise practice).\n\n**Next step**: Open PlacementPilot, run the **Coding Profile Analyzer**, and let it suggest the specific sliding‑window problems you should practice next.",
+      "reference": "Use it for contiguous subarray or substring problems such as the longest or shortest window satisfying a condition, at most K distinct elements, or a fixed window of size k. Grow the window from the right and shrink it from the left when it becomes invalid, so each element enters and leaves once.",
+      "contexts": [],
+      "seconds": 4.22,
+      "low_confidence": true,
+      "source_hit": false,
+      "citation_valid": false,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "When should I use the sliding window technique?",
+        "company": null,
+        "round": null,
+        "topic": "sliding window",
+        "doc_type": "dsa"
+      },
+      "filters_used": {
+        "topic": "sliding window",
+        "doc_type": "dsa"
+      },
+      "sources": []
+    },
+    {
+      "id": "dsa_dp",
+      "category": "dsa",
+      "question": "How do I recognise a 1D dynamic programming problem?",
+      "answer": "**How to recognise a 1‑dimensional DP problem**\n\n- **Optimal sub‑structure with a single “state” index** – The answer for the whole problem can be built from answers to smaller sub‑problems that differ only by moving the index forward or backward (e.g., “first i items”, “position i”, “i‑th day”).  \n- **Overlapping sub‑problems** – The same sub‑problem (same index value) is solved many times in a naïve recursive solution, which suggests memoisation or tabulation.  \n- **Transition that depends on a constant‑size window** – The recurrence usually looks like `dp[i] = f(dp[i‑1], dp[i‑2], …, dp[i‑k])` where *k* is a small constant (often 1 or 2).  \n- **Answer can be expressed as a single array** – You only need one dimension to store the best value up to each index; no extra dimensions for multiple parameters (like weight × value).  \n- **Typical patterns** – “Maximum/Minimum sum/subarray”, “Longest increasing subsequence”, “Edit distance with one string fixed”, “Coin change (unbounded)”, “House robber”, “Jump game”, “Maximum profit with at most k transactions (when k is 1)”.\n\nIf you can write a recurrence that only moves along one index and you can fill a 1‑D table from left to right (or right to left), you’re looking at a 1‑dimensional DP problem.\n\n---\n\n**What to do next with PlacementPilot**\n\nStart with the **Coding Profile Analyzer** to see which DP topics (including 1‑D DP) you’re weak on compared with the companies you target. Then use the **Study Plan** feature to get a day‑by‑day schedule that mixes DP practice with other topics, and finally run a **Mock Interview Coach** session focused on DP questions.\n\n**Also useful**: LeetCode (DP tag), GeeksforGeeks (Dynamic Programming tutorials), InterviewBit (DP practice sets).\n\n**Next concrete step**: Upload your LeetCode/Codeforces handle to the **Coding Profile Analyzer** now, and let PlacementPilot highlight the DP areas you should focus on.",
+      "reference": "Signals are counting the ways, minimum or maximum cost to reach a step, a choice at i that depends on a few previous answers, and overlapping subproblems in a recursion. Define dp[i], write the recurrence from smaller states, set base cases and fill in order, starting from memoised recursion if needed.",
+      "contexts": [],
+      "seconds": 9.75,
+      "low_confidence": true,
+      "source_hit": false,
+      "citation_valid": false,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "How do I recognise a 1D dynamic programming problem?",
+        "company": null,
+        "round": null,
+        "topic": "dynamic programming",
+        "doc_type": "dsa"
+      },
+      "filters_used": {
+        "topic": "dynamic programming",
+        "doc_type": "dsa"
+      },
+      "sources": []
+    },
+    {
+      "id": "hr_intro",
+      "category": "hr",
+      "question": "How should I answer 'Tell me about yourself' in an HR interview?",
+      "answer": "**How to answer “Tell me about yourself” in an HR interview**\n\n1. **Structure – Present → Past → Future**  \n   - **Present:** State who you are now (degree, branch, college, any current role or activity).  \n   - **Past:** Highlight two‑three achievements that are relevant to the job (a project, an internship, a key skill).  \n   - **Future:** Explain why you want this role and how it fits your career goal.  \n\n2. **Timing** – Keep it to **60–90 seconds**; treat it as a concise story, not a resume read‑out.  \n\n3. **Content checklist**  \n   - **Who you are:** “I’m a final‑year Computer Engineering student at [College] with a CGPA of [x].”  \n   - **Relevant highlights:**  \n     - “I built **[Project]**, a **[brief description]** using **[tech stack]**, which served **[users/result]**.”  \n     - “I completed a **[duration]** internship at **[Company]**, where I **[specific contribution]**.”  \n   - **Motivation for the role:** “I enjoy turning messy problems into clean, tested code, and that’s why I’m excited about the **Software Engineer** role here.”  \n\n4. **What to avoid**  \n   - Personal life details unrelated to the job.  \n   - Reciting the entire resume line‑by‑line.  \n   - Starting with “As you can see from my resume…”.  \n\n**Sample answer (template)**  \n> “I’m a final‑year Computer Engineering student at **[College]** with a CGPA of **[x]**. Over the last two years I’ve focused on backend development: I built **[Project]**, a **[what it does]** using **[stack]**, which **[result or users]**. I also did a **[duration]** internship at **[Company]**, where I **[contribution]**. I enjoy turning messy problems into clean, tested code, and that’s why I’m excited about the **software engineer** role here.”  \n\n*(All guidance derived from HR basics: introduction and motivation – Tell me about yourself [1])*",
+      "reference": "Use present-past-future: who you are now (degree, branch, college), two or three highlights relevant to the role such as a project or internship, and why you want this role. Keep it to 60-90 seconds and do not recite your whole resume or personal life history.",
+      "contexts": [
+        "HR basics: introduction and motivation\n> Sample answers are templates for a fresher. Replace every detail with your own true facts; interviewers probe follow-ups.\n\n## Tell me about yourself.\n- What they check: Communication, confidence and whether you can summarise relevant facts in about a minute.\n- How to answer: Use present–past–future: who you are now (degree, branch, college), two or three highlights that fit the role (a project, internship, skill), and why you want this role. Keep it to 60–90 seconds and do not repeat your whole resume.\n- Sample answer: I'm a final-year Computer Engineering student at [college] with a CGPA of [x]. Over the last two years I've focused on backend development: I built [project], a [what it does] using [stack], which [result or users]. I also did a [duration] internship at [company] where I [contribution]. I enjoy turning messy problems into clean, tested code, and that's why I'm excited about the software engineer role here.\n- Avoid: Personal life history, reciting the resume line by line, or starting with 'As you can see from my resume'.\n\n## Why do you want to join our company?\n- What they check: Whether you researched the company and whether your goals match what it offers.\n- How to answer: Mention two specific things: something about the company (products, clients, technology, training programme, growth) and how it connects to your skills or goals. Show you looked it up.\n- Sample answer: I've read that [company] runs [training programme / works on projects in domain X], and I like that freshers get exposure to real client projects early. My projects in [area] match the [technology] your teams use, so I can contribute while learning from experienced engineers.\n- Avoid: Generic praise such as 'it is a big company' or talking only about salary.",
+        "HR basics: introduction and motivation\n## What do you know about our company?\n- What they check: Preparation and genuine interest.\n- How to answer: Cover what the company does, its main clients or products, a recent piece of news, its size or locations, and its values. One minute is enough.\n- Sample answer: [Company] is a [type] company founded in [year], headquartered in [city], with about [n] employees. It works with clients in [sectors] and recently [news]. I also noticed its focus on [value], which I relate to because [reason].\n- Avoid: Guessing facts. If you do not know something, say so.\n\n## Why did you choose engineering and your branch?\n- What they check: Self-awareness and genuine interest.\n- How to answer: Give an honest reason and show how your interest grew through what you did in college.\n- Sample answer: I liked mathematics and problem solving in school, and computer engineering combined both. My interest grew in second year when I built my first web app, and since then I've spent most of my free time on projects and coding practice.\n- Avoid: Saying your parents decided without showing your own interest since then.\n\n## Tell me about your final-year project.\n- What they check: Depth of understanding, your own contribution and communication.\n- How to answer: Explain the problem, your approach and architecture, your specific role, one challenge and how you solved it, and the result. Be ready for deep technical follow-ups on anything you mention.\n- Sample answer: Our project, [name], solves [problem] for [users]. I designed the backend in [stack] and the database schema. The hardest part was [challenge]; we fixed it by [solution], which brought [metric] from [a] to [b]. If I did it again, I'd add [improvement].\n- Avoid: Saying 'we' for everything so your own role is unclear, or mentioning technologies you cannot explain.",
+        "Situational and practical HR questions\n## Do you have any questions for us?\n- What they check: Interest and curiosity; always ask one or two.\n- How to answer: Ask about the role, training, team or technologies, not about leave or salary in a first interview.\n- Sample answer: What does the training period look like for freshers, and how are project teams assigned afterwards? What technologies do new joiners usually start with?\n- Avoid: Saying 'no questions' or asking about things answered on the website.\n\n## If you get a better offer later, will you leave?\n- What they check: Loyalty and honesty.\n- How to answer: Say that you chose this company for specific reasons (learning, domain, culture) and intend to grow here.\n- Sample answer: I applied here because of [specific reasons], and those don't change with another offer. I want to build my career where I can learn the most, and I believe that's here.\n- Avoid: Saying yes, or an obviously insincere promise.\n\n## What would you do if you disagreed with your manager?\n- What they check: Professional communication.\n- How to answer: Explain that you would understand their reasoning first, share your view privately with data, and support the final decision.\n- Sample answer: I'd first ask questions to understand the reasoning. If I still disagreed, I'd share my concerns privately, with data if possible. Once a decision is made, I'd commit to it fully.\n- Avoid: Saying you would go over their head immediately or never disagree.\n\n## How would you handle missing a deadline?\n- What they check: Communication and planning.\n- How to answer: Show that you would flag the risk early, propose options (reduced scope, extra help, a new date) and learn from it.\n- Sample answer: As soon as I saw the risk I'd tell my lead with a clear status and options, such as delivering the core part on time and the rest a day later. Afterwards I'd look at why my estimate was off.\n- Avoid: Waiting until the deadline passes to say anything.",
+        "HR basics: introduction and motivation\n## Why should we hire you?\n- What they check: Fit: can you connect your strengths to the job's needs with evidence?\n- How to answer: Pick the two or three requirements of the role, and give one proof for each from your projects, internship or achievements. Close with your attitude to learning.\n- Sample answer: The role needs strong fundamentals, the ability to learn new tools fast and teamwork. I've solved [n] DSA problems and built [project] in [stack], which I learned from scratch in [time]. In my [team project] I coordinated a team of four and we delivered on time. I'm confident I can ramp up quickly and be useful early.\n- Avoid: Claiming to be better than other candidates or listing adjectives without evidence.\n\n## Why this role (for example software engineer, analyst or consultant)?\n- What they check: Whether you understand the role and chose it deliberately.\n- How to answer: Explain what attracts you to the daily work of the role, and point to moments in college when you enjoyed that kind of work.\n- Sample answer: During my [project] I enjoyed [analysing data / designing APIs / debugging] more than any other part, and I did a [course / internship] to go deeper. This role lets me do that every day while working with clients and teams.\n- Avoid: Saying you applied because it was the only role open.\n\n## Where do you see yourself in five years?\n- What they check: Ambition, realism and whether you are likely to stay.\n- How to answer: Talk about growth in skills and responsibility in a direction the company offers, such as becoming a strong engineer in a domain or leading a small team. Keep it realistic.\n- Sample answer: In five years I'd like to be a strong engineer in [domain], owning features end to end and mentoring new joiners. I'd like to have grown into a [module lead / senior engineer] role within the company.\n- Avoid: Saying you will start your own company, do an MBA soon or join a competitor.",
+        "HR basics: strengths, weaknesses and self-assessment\n> Sample answers are templates for a fresher. Replace every detail with your own true facts; interviewers probe follow-ups.\n\n## What are your strengths?\n- What they check: Self-awareness and evidence.\n- How to answer: Pick two or three strengths relevant to the job and back each with a short example.\n- Sample answer: I learn new tools quickly: I learned React in two weeks to finish our hackathon project. I'm also persistent with debugging; in my internship I traced a memory leak that had been open for a month.\n- Avoid: A list of adjectives with no examples.\n\n## What is your greatest weakness?\n- What they check: Honesty, self-awareness and whether you work on your gaps.\n- How to answer: Choose a real but non-critical weakness, then explain the concrete steps you are taking and the progress so far.\n- Sample answer: I used to hesitate to speak up in group settings. I started presenting in our coding club's weekly sessions and volunteered to demo our project, and I'm much more comfortable now, though I still prepare notes before big meetings.\n- Avoid: Fake weaknesses like 'I work too hard', or weaknesses central to the role.\n\n## How do your friends or teammates describe you?\n- What they check: Interpersonal skills and consistency with your other answers.\n- How to answer: Give two traits others would genuinely say about you, with a small example.\n- Sample answer: They'd say I'm dependable and calm. In our project team I'm usually the one who keeps track of deadlines, and when our demo failed the night before, I helped the team stay focused and fix it.\n- Avoid: Traits that contradict the rest of your interview."
+      ],
+      "seconds": 20.64,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "How should I answer 'Tell me about yourself' in an HR interview?",
+        "company": null,
+        "round": null,
+        "topic": "hr",
+        "doc_type": "hr"
+      },
+      "filters_used": {
+        "topic": "hr",
+        "doc_type": "hr"
+      },
+      "sources": [
+        "data/raw/hr/hr_introduction_motivation.md",
+        "data/raw/hr/hr_introduction_motivation.md",
+        "data/raw/hr/hr_situational_practical.md",
+        "data/raw/hr/hr_introduction_motivation.md",
+        "data/raw/hr/hr_self_assessment.md"
+      ]
+    },
+    {
+      "id": "hr_star",
+      "category": "hr",
+      "question": "What is the STAR method for behavioural questions?",
+      "answer": "**STAR method for behavioural questions**  \n\n- **S** – **Situation**: Briefly set the context of the story you’re going to tell.  \n- **T** – **Task**: Explain the specific responsibility or goal you had in that situation.  \n- **A** – **Action**: Describe in detail what *you* did, focusing on the steps you took and the skills you applied.  \n- **R** – **Result**: Share the measurable outcome of your actions and any lessons learned or improvements made.  \n\nInterviewers use this structure to assess how you organize your thoughts, provide concrete evidence, and reflect on your experiences. Spend most of the time on **Action** and **Result**, and avoid long, vague situations or hypothetical answers. [1]",
+      "reference": "STAR is Situation (brief context), Task (your responsibility), Action (what you did, in detail, using 'I') and Result (measurable outcome and what you learned). Spend most of the time on Action and Result and prepare five or six real stories.",
+      "contexts": [
+        "Behavioural questions with the STAR method\n> Sample answers are templates for a fresher. Replace every detail with your own true facts; interviewers probe follow-ups.\n\n## How do you answer behavioural questions (the STAR method)?\n- What they check: Structure and evidence in stories.\n- How to answer: Use STAR: Situation (brief context), Task (your responsibility), Action (what you did, in detail, using 'I'), Result (measurable outcome and what you learned). Spend most of the time on Action and Result. Prepare five or six stories that can answer many questions: teamwork, conflict, failure, leadership, tight deadline, learning something new.\n- Sample answer: Situation: our team's app crashed a day before the demo. Task: I owned the backend. Action: I reproduced the crash, found a missing null check in the API, added tests and coordinated a re-deploy. Result: the demo went smoothly and we added a test step to our workflow.\n- Avoid: Long situations with little action, or hypothetical answers ('I would…') instead of real events.\n\n## Tell me about a time you worked in a team.\n- What they check: Collaboration and your specific contribution.\n- How to answer: Use STAR; describe the team goal, your role and how you collaborated (communication, splitting work, helping others).\n- Sample answer: In our final-year project of four people, I took the backend and also set up weekly check-ins because work was getting duplicated. We split tasks on a shared board, and we finished two weeks early, which gave us time for testing.\n- Avoid: Taking all the credit or being unable to say what you did.",
+        "Behavioural questions with the STAR method\n## Describe a conflict with a teammate and how you resolved it.\n- What they check: Maturity and communication.\n- How to answer: Pick a professional disagreement, show that you listened, focused on the goal and found a solution together.\n- Sample answer: A teammate wanted to use MongoDB while I preferred PostgreSQL for our relational data. We listed our requirements together, built a quick prototype of the trickiest query in both, and agreed on PostgreSQL. We stayed on good terms and he led the schema design.\n- Avoid: Criticising the other person or a story where you simply gave in or forced your way.\n\n## Tell me about a time you showed leadership.\n- What they check: Initiative and influence, even without a title.\n- How to answer: Leadership can be organising an event, guiding a project or mentoring juniors. Show how you set direction, motivated people and handled problems.\n- Sample answer: As technical head of our college fest, I led a team of six to build the registration site. I split the work, reviewed code every evening and stepped in when the payment integration broke. We handled [n] registrations without downtime.\n- Avoid: Confusing leadership with doing everything yourself.\n\n## Tell me about a time you had to learn something quickly.\n- What they check: Learning ability.\n- How to answer: Explain what you needed to learn and why, how you learned it (resources, practice), and how you applied it.\n- Sample answer: In my internship I had a week to learn Spring Boot for a new service. I followed the official guide, built a small demo first, and asked a senior to review my approach. I shipped my first API endpoint by the end of the second week.\n- Avoid: Saying you are a fast learner without an example.",
+        "Behavioural questions with the STAR method\n## Tell me about a time you went beyond what was asked.\n- What they check: Ownership and initiative.\n- How to answer: Describe the expected task, the extra step you took and why, and its impact.\n- Sample answer: My internship task was to fix a reporting bug. While fixing it I noticed the report took 40 seconds, so I added an index and caching and brought it under 3 seconds. My manager rolled the change out to two other reports.\n- Avoid: Extra work that ignored instructions or deadlines.\n\n## Tell me about a time you made a mistake.\n- What they check: Honesty and accountability.\n- How to answer: Own the mistake, explain how you fixed it quickly and what process you changed to prevent it.\n- Sample answer: I once pushed a config change that broke our staging server. I told my lead immediately, rolled it back within ten minutes, and then added a checklist and a config validation script so it could not happen again.\n- Avoid: Hiding the mistake or choosing something trivial.\n\n## Describe a time you handled a difficult person or customer.\n- What they check: Patience, empathy and problem solving.\n- How to answer: Show that you listened to understand the real issue, stayed calm, and solved it or escalated properly.\n- Sample answer: While volunteering at our college helpdesk, a parent was upset about a fee receipt error. I listened, apologised for the trouble, checked the records, found the issue and got the corrected receipt issued the same day.\n- Avoid: Describing the other person as unreasonable without showing your own actions.",
+        "HR basics: strengths, weaknesses and self-assessment\n## What is your biggest achievement?\n- What they check: What you value and how you measure success.\n- How to answer: Pick an achievement with effort and impact, and describe it with STAR: the situation, your task, your actions and the measurable result.\n- Sample answer: Winning [hackathon] among [n] teams. We had 24 hours to build [solution]. I built the backend and integrated [API]. We delivered a working demo and won [prize], and two of our mentors later asked us to extend it.\n- Avoid: Something with no personal contribution or no result.\n\n## Tell me about a failure and what you learned.\n- What they check: Ownership, resilience and growth.\n- How to answer: Pick a real failure, own your part without blaming others, and focus on what you changed afterwards.\n- Sample answer: In my second year I missed a project deadline because I underestimated the integration work. I owned it with my professor, finished a week late, and since then I break tasks down and add buffer time. Every project since has been on time.\n- Avoid: Blaming teammates or choosing a failure that is not really a failure.\n\n## How do you handle pressure or stress?\n- What they check: Whether you stay effective under deadlines.\n- How to answer: Describe your method (prioritising, breaking work down, communicating early) with one example where it worked.\n- Sample answer: During end-semester exams I also had an internship deadline. I listed the tasks, did the critical ones first, told my mentor early about one slipped item, and finished both without a drop in my results.\n- Avoid: Saying you never feel stress.",
+        "Situational and practical HR questions\n> Sample answers are templates for a fresher. Replace every detail with your own true facts; interviewers probe follow-ups.\n\n## Are you willing to relocate anywhere in India?\n- What they check: Flexibility; service companies often assign locations based on projects.\n- How to answer: If true, say yes clearly and add that you are excited to work in new places. If you have a real constraint, say it honestly and politely.\n- Sample answer: Yes, I'm open to relocating. I see it as a chance to work with different teams and clients.\n- Avoid: Saying yes when you would actually refuse later.\n\n## Are you comfortable with night shifts or rotational shifts?\n- What they check: Flexibility for client-facing projects.\n- How to answer: Answer honestly. If yes, mention that you understand projects follow client time zones.\n- Sample answer: Yes. I understand that projects for international clients may need different shifts, and I'm comfortable adjusting.\n- Avoid: Agreeing without meaning it.\n\n## Are you okay with signing a service agreement or bond?\n- What they check: Commitment and whether you are likely to stay.\n- How to answer: If you have read the terms and accept them, say so and explain that you plan to stay and grow anyway.\n- Sample answer: Yes. I'm looking for a place to build my career for the long term, so the agreement isn't a concern for me.\n- Avoid: Negotiating aggressively at the fresher stage or appearing unaware of the terms.\n\n## What are your salary expectations?\n- What they check: Whether your expectations match the offered package.\n- How to answer: For campus roles the package is usually fixed; say you are comfortable with the company's standard fresher package and are focused on learning.\n- Sample answer: I'm aware of the standard package for this role and I'm comfortable with it. At this stage, learning and growth matter most to me.\n- Avoid: Quoting a number far above the announced package."
+      ],
+      "seconds": 23.36,
+      "low_confidence": false,
+      "source_hit": true,
+      "citation_valid": true,
+      "abstained": null,
+      "error": null,
+      "rewrite": {
+        "query": "STAR method for behavioural questions",
+        "company": null,
+        "round": null,
+        "topic": "behavioural",
+        "doc_type": "hr"
+      },
+      "filters_used": {
+        "topic": "behavioural",
+        "doc_type": "hr"
+      },
+      "sources": [
+        "data/raw/hr/hr_behavioural_star.md",
+        "data/raw/hr/hr_behavioural_star.md",
+        "data/raw/hr/hr_behavioural_star.md",
+        "data/raw/hr/hr_self_assessment.md",
+        "data/raw/hr/hr_situational_practical.md"
+      ]
+    }
+  ]
+}

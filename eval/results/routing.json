@@ -1,0 +1,330 @@
+{
+  "generated_at": "2026-11-18T18:33:46+00:00",
+  "cases": 30,
+  "llm_accuracy": 0.867,
+  "keyword_accuracy": 0.8,
+  "avg_seconds": 3.33,
+  "confusion": [
+    {
+      "expected": "FINISH",
+      "predicted": "FINISH",
+      "count": 2
+    },
+    {
+      "expected": "coding",
+      "predicted": "coding",
+      "count": 3
+    },
+    {
+      "expected": "coding",
+      "predicted": "company_qa",
+      "count": 2
+    },
+    {
+      "expected": "company_qa",
+      "predicted": "company_qa",
+      "count": 7
+    },
+    {
+      "expected": "interview",
+      "predicted": "interview",
+      "count": 5
+    },
+    {
+      "expected": "planner",
+      "predicted": "planner",
+      "count": 4
+    },
+    {
+      "expected": "planner",
+      "predicted": "resume",
+      "count": 1
+    },
+    {
+      "expected": "resume",
+      "predicted": "company_qa",
+      "count": 1
+    },
+    {
+      "expected": "resume",
+      "predicted": "resume",
+      "count": 5
+    }
+  ],
+  "errors": [
+    {
+      "message": "What keywords am I missing for a data analyst role at Accenture?",
+      "expected": "resume",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User asks for missing keywords for a data analyst role at Accenture, a factual company-specific question. No prior reports or documents provided. The appropriate agent is company_qa.",
+      "seconds": 4.56
+    },
+    {
+      "message": "Am I solving enough graph problems compared to what Google asks?",
+      "expected": "coding",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User asks a general question about Google interview graph problem frequency. No reports or specific data needed. Use company_qa to provide factual answer.",
+      "seconds": 3.24
+    },
+    {
+      "message": "Compare my coding practice with what Microsoft asks.",
+      "expected": "coding",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User wants a comparison of their coding practice with Microsoft’s requirements. This is a factual company‑specific question that can be answered by the company_qa agent. No prior reports or handles are provided, so we cannot run coding analysis. Therefore, the next step is to use company_qa.",
+      "seconds": 6.88
+    },
+    {
+      "message": "Make me a study plan until my placement date.",
+      "expected": "planner",
+      "llm": "resume",
+      "keyword": "planner",
+      "reason": "User requests a study plan, but no resume or coding reports exist. First gather resume details to assess strengths and gaps, then proceed to coding and planner.",
+      "seconds": 3.24
+    }
+  ],
+  "rows": [
+    {
+      "message": "What is Zoho's interview process?",
+      "expected": "company_qa",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User asked a factual question about Zoho's interview process, which is a company-specific query. No prior answer has been provided, so the appropriate agent is company_qa.",
+      "seconds": 0.89
+    },
+    {
+      "message": "Which DBMS questions does Deloitte usually ask?",
+      "expected": "company_qa",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User is asking a factual question about Deloitte’s interview content. No prior agent has answered this, and it requires company-specific knowledge. The appropriate agent is company_qa.",
+      "seconds": 0.34
+    },
+    {
+      "message": "How many rounds are there in the Infosys hiring drive?",
+      "expected": "company_qa",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "The user is asking a factual question about Infosys hiring rounds, which is a company-specific query. No prior answer has been provided, so the appropriate agent is company_qa.",
+      "seconds": 0.54
+    },
+    {
+      "message": "Explain the difference between a process and a thread.",
+      "expected": "company_qa",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "The user asked a general technical question about processes and threads. No prior agent has addressed this. The appropriate agent for general placement or technical explanations is company_qa.",
+      "seconds": 0.63
+    },
+    {
+      "message": "What does Amazon look for in the bar raiser round?",
+      "expected": "company_qa",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User asks a factual question about Amazon's bar raiser round. No prior answer. The appropriate agent is company_qa.",
+      "seconds": 0.41
+    },
+    {
+      "message": "Is the TCS NQT hard? What topics come in it?",
+      "expected": "company_qa",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User asks about difficulty and topics of TCS NQT, a factual company question. No prior answer provided. Use company_qa agent.",
+      "seconds": 0.73
+    },
+    {
+      "message": "How should I answer 'why should we hire you'?",
+      "expected": "company_qa",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User asks for general interview advice on answering 'why should we hire you', which is a factual/strategic question that can be answered by the company_qa agent. No reports or other data needed.",
+      "seconds": 0.45
+    },
+    {
+      "message": "Score my resume against the TCS job description.",
+      "expected": "resume",
+      "llm": "resume",
+      "keyword": "resume",
+      "reason": "User requests resume scoring against TCS JD. No resume provided yet, so need to gather resume first. The resume agent can parse and score once resume is available.",
+      "seconds": 0.7
+    },
+    {
+      "message": "Here is my CV, how ATS friendly is it?",
+      "expected": "resume",
+      "llm": "resume",
+      "keyword": "resume",
+      "reason": "User wants ATS friendliness assessment of CV. No resume report yet. Need resume agent to parse and score.",
+      "seconds": 0.43
+    },
+    {
+      "message": "Rewrite my project bullets so they sound stronger.",
+      "expected": "resume",
+      "llm": "resume",
+      "keyword": "company_qa",
+      "reason": "User wants stronger project bullets, which is a resume task. No prior resume analysis exists. No other agent needed.",
+      "seconds": 0.39
+    },
+    {
+      "message": "Which of my GitHub repos should I show recruiters?",
+      "expected": "resume",
+      "llm": "resume",
+      "keyword": "resume",
+      "reason": "User wants guidance on which GitHub repos to showcase. This requires analysis of the GitHub profile, which is handled by the resume agent. No other agent is relevant at this point.",
+      "seconds": 1.28
+    },
+    {
+      "message": "What keywords am I missing for a data analyst role at Accenture?",
+      "expected": "resume",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User asks for missing keywords for a data analyst role at Accenture, a factual company-specific question. No prior reports or documents provided. The appropriate agent is company_qa.",
+      "seconds": 4.56
+    },
+    {
+      "message": "Is my resume good enough for product companies?",
+      "expected": "resume",
+      "llm": "resume",
+      "keyword": "resume",
+      "reason": "User asks about resume quality for product companies. No resume provided yet, so need to parse/score resume. No other agent has addressed this.",
+      "seconds": 3.49
+    },
+    {
+      "message": "Check my LeetCode profile and tell me my weak topics.",
+      "expected": "coding",
+      "llm": "coding",
+      "keyword": "coding",
+      "reason": "User wants analysis of LeetCode profile to identify weak topics. No coding report exists yet, so coding agent should run.",
+      "seconds": 5.47
+    },
+    {
+      "message": "Which DSA topics should I practise for Amazon given what I've solved?",
+      "expected": "coding",
+      "llm": "coding",
+      "keyword": "coding",
+      "reason": "User wants advice on DSA topics to practice for Amazon based on their solved problems. This is a coding profile analysis request. No prior coding report exists, so the coding agent should generate the analysis.",
+      "seconds": 6.55
+    },
+    {
+      "message": "Analyse my Codeforces handle.",
+      "expected": "coding",
+      "llm": "coding",
+      "keyword": "coding",
+      "reason": "User wants analysis of Codeforces handle. No coding report yet. Need coding agent.",
+      "seconds": 3.5
+    },
+    {
+      "message": "Am I solving enough graph problems compared to what Google asks?",
+      "expected": "coding",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User asks a general question about Google interview graph problem frequency. No reports or specific data needed. Use company_qa to provide factual answer.",
+      "seconds": 3.24
+    },
+    {
+      "message": "Compare my coding practice with what Microsoft asks.",
+      "expected": "coding",
+      "llm": "company_qa",
+      "keyword": "company_qa",
+      "reason": "User wants a comparison of their coding practice with Microsoft’s requirements. This is a factual company‑specific question that can be answered by the company_qa agent. No prior reports or handles are provided, so we cannot run coding analysis. Therefore, the next step is to use company_qa.",
+      "seconds": 6.88
+    },
+    {
+      "message": "Make me a study plan until my placement date.",
+      "expected": "planner",
+      "llm": "resume",
+      "keyword": "planner",
+      "reason": "User requests a study plan, but no resume or coding reports exist. First gather resume details to assess strengths and gaps, then proceed to coding and planner.",
+      "seconds": 3.24
+    },
+    {
+      "message": "Create a 30 day timetable for DSA and aptitude.",
+      "expected": "planner",
+      "llm": "planner",
+      "keyword": "planner",
+      "reason": "User requests a 30‑day study timetable for DSA and aptitude. No prior reports or plans exist, and the request is for a study plan. The appropriate specialist is the planner agent.",
+      "seconds": 6.55
+    },
+    {
+      "message": "I have 2 hours a day, how should I schedule my preparation?",
+      "expected": "planner",
+      "llm": "planner",
+      "keyword": "planner",
+      "reason": "User wants a schedule for 2 hours a day. No reports yet, but planner can create a study plan. No other agent needed.",
+      "seconds": 5.53
+    },
+    {
+      "message": "Build a roadmap for the next month to crack Zoho.",
+      "expected": "planner",
+      "llm": "planner",
+      "keyword": "planner",
+      "reason": "User requests a month-long roadmap to crack Zoho. No reports or data provided yet, so the next step is to create a study plan. The planner agent will generate a day‑by‑day schedule and export it to a calendar.",
+      "seconds": 4.62
+    },
+    {
+      "message": "Put my preparation into a calendar I can import.",
+      "expected": "planner",
+      "llm": "planner",
+      "keyword": "planner",
+      "reason": "User wants a calendar import of their preparation plan. No study plan exists yet, so the planner agent should create one.",
+      "seconds": 3.46
+    },
+    {
+      "message": "Take a mock interview for TCS.",
+      "expected": "interview",
+      "llm": "interview",
+      "keyword": "interview",
+      "reason": "User explicitly requests a mock interview for TCS. No prior interview agent has run; this is the appropriate next step.",
+      "seconds": 5.24
+    },
+    {
+      "message": "Interview me for an HR round, 3 questions.",
+      "expected": "interview",
+      "llm": "interview",
+      "keyword": "interview",
+      "reason": "User requests a mock HR interview with 3 questions. No prior interview agent has run. The interview agent should handle this request.",
+      "seconds": 3.43
+    },
+    {
+      "message": "Can you quiz me like a Goldman Sachs technical interviewer?",
+      "expected": "interview",
+      "llm": "interview",
+      "keyword": "company_qa",
+      "reason": "User requests a mock technical interview like Goldman Sachs. No prior interview agent has run. The appropriate agent is interview.",
+      "seconds": 5.49
+    },
+    {
+      "message": "Start a practice technical interview on OS and DBMS.",
+      "expected": "interview",
+      "llm": "interview",
+      "keyword": "company_qa",
+      "reason": "User requests a practice technical interview on OS and DBMS. No prior interview has been conducted, so the interview agent should handle this request.",
+      "seconds": 4.47
+    },
+    {
+      "message": "Let's do a company specific mock for Infosys with 5 questions.",
+      "expected": "interview",
+      "llm": "interview",
+      "keyword": "interview",
+      "reason": "User requests a company-specific mock interview with 5 questions for Infosys. No prior interview has been conducted, so the interview agent should handle this request.",
+      "seconds": 5.22
+    },
+    {
+      "message": "Score my resume against the Infosys JD.",
+      "expected": "FINISH",
+      "llm": "FINISH",
+      "keyword": "FINISH",
+      "reason": "The last user request was to score the resume, which was answered by the resume agent. No further action is required.",
+      "seconds": 5.68
+    },
+    {
+      "message": "What is the Wipro interview process?",
+      "expected": "FINISH",
+      "llm": "FINISH",
+      "keyword": "FINISH",
+      "reason": "The user asked a factual question about Wipro’s interview process, which was answered by the company_qa agent. No further action is required.",
+      "seconds": 6.57
+    }
+  ]
+}

@@ -1,0 +1,815 @@
+{
+  "generated_at": "2026-11-18T18:32:02+00:00",
+  "k": 5,
+  "questions": 19,
+  "table": [
+    {
+      "setting": "bm25",
+      "hit_at_k": 1.0,
+      "mrr": 0.961,
+      "precision_at_k": 0.632,
+      "avg_seconds": 0.003
+    },
+    {
+      "setting": "dense",
+      "hit_at_k": 1.0,
+      "mrr": 0.896,
+      "precision_at_k": 0.589,
+      "avg_seconds": 0.03
+    },
+    {
+      "setting": "hybrid",
+      "hit_at_k": 1.0,
+      "mrr": 0.923,
+      "precision_at_k": 0.621,
+      "avg_seconds": 0.031
+    },
+    {
+      "setting": "hybrid_rerank",
+      "hit_at_k": 1.0,
+      "mrr": 1.0,
+      "precision_at_k": 0.653,
+      "avg_seconds": 6.336
+    },
+    {
+      "setting": "hybrid_rerank (no filters)",
+      "hit_at_k": 1.0,
+      "mrr": 1.0,
+      "precision_at_k": 0.621,
+      "avg_seconds": 10.554
+    }
+  ],
+  "unanswerable_flagged": "1/1",
+  "per_question": {
+    "bm25": [
+      {
+        "id": "tcs_process",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.0022579000069526955,
+        "low_confidence": false
+      },
+      {
+        "id": "tcs_ninja_tech",
+        "hit": true,
+        "rr": 0.25,
+        "precision": 0.4,
+        "seconds": 0.0019732999935513362,
+        "low_confidence": false
+      },
+      {
+        "id": "tcs_digital",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 0.001942499991855584,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_rounds",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.001162599990493618,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_coding",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.0011394000030122697,
+        "low_confidence": false
+      },
+      {
+        "id": "infosys_se",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.8,
+        "seconds": 0.0010316000116290525,
+        "low_confidence": false
+      },
+      {
+        "id": "amazon_sde1",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.0012891999940620735,
+        "low_confidence": false
+      },
+      {
+        "id": "cognizant_genc",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.0011932999914279208,
+        "low_confidence": false
+      },
+      {
+        "id": "gs_analyst",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.0010707999899750575,
+        "low_confidence": false
+      },
+      {
+        "id": "os_coffman",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.006262199996854179,
+        "low_confidence": false
+      },
+      {
+        "id": "os_mutex_sem",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.005805699998745695,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_second_salary",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.005738499996368773,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_rank",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 0.005572899986873381,
+        "low_confidence": false
+      },
+      {
+        "id": "java_hashmap",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.8,
+        "seconds": 0.005451099990750663,
+        "low_confidence": false
+      },
+      {
+        "id": "process_thread",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.0055853000085335225,
+        "low_confidence": false
+      },
+      {
+        "id": "dsa_sliding_window",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.004381900012958795,
+        "low_confidence": false
+      },
+      {
+        "id": "dsa_dp",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.004293499994673766,
+        "low_confidence": false
+      },
+      {
+        "id": "hr_intro",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.002980199991725385,
+        "low_confidence": false
+      },
+      {
+        "id": "hr_star",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.0029766000079689547,
+        "low_confidence": false
+      }
+    ],
+    "dense": [
+      {
+        "id": "tcs_process",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.04440990000148304,
+        "low_confidence": false
+      },
+      {
+        "id": "tcs_ninja_tech",
+        "hit": true,
+        "rr": 0.2,
+        "precision": 0.2,
+        "seconds": 0.02998029999434948,
+        "low_confidence": false
+      },
+      {
+        "id": "tcs_digital",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 0.029971500000101514,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_rounds",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.030746699994779192,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_coding",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.026728600001661107,
+        "low_confidence": false
+      },
+      {
+        "id": "infosys_se",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.8,
+        "seconds": 0.029265599994687364,
+        "low_confidence": false
+      },
+      {
+        "id": "amazon_sde1",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.031348000004072674,
+        "low_confidence": false
+      },
+      {
+        "id": "cognizant_genc",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 0.03150160000950564,
+        "low_confidence": false
+      },
+      {
+        "id": "gs_analyst",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.030481699999654666,
+        "low_confidence": false
+      },
+      {
+        "id": "os_coffman",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.03468040000007022,
+        "low_confidence": false
+      },
+      {
+        "id": "os_mutex_sem",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.028533899996546097,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_second_salary",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.027237799993599765,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_rank",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.027236599999014288,
+        "low_confidence": false
+      },
+      {
+        "id": "java_hashmap",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 0.027036899991799146,
+        "low_confidence": false
+      },
+      {
+        "id": "process_thread",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.026673500004108064,
+        "low_confidence": false
+      },
+      {
+        "id": "dsa_sliding_window",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.03313290000369307,
+        "low_confidence": false
+      },
+      {
+        "id": "dsa_dp",
+        "hit": true,
+        "rr": 0.5,
+        "precision": 0.2,
+        "seconds": 0.02660910000849981,
+        "low_confidence": false
+      },
+      {
+        "id": "hr_intro",
+        "hit": true,
+        "rr": 0.3333333333333333,
+        "precision": 0.4,
+        "seconds": 0.031345700001111254,
+        "low_confidence": false
+      },
+      {
+        "id": "hr_star",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.02644279999367427,
+        "low_confidence": false
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "tcs_process",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.029250499996123835,
+        "low_confidence": false
+      },
+      {
+        "id": "tcs_ninja_tech",
+        "hit": true,
+        "rr": 0.2,
+        "precision": 0.2,
+        "seconds": 0.02891269999963697,
+        "low_confidence": false
+      },
+      {
+        "id": "tcs_digital",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.02881329999945592,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_rounds",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.027631400007521734,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_coding",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.027377200007322244,
+        "low_confidence": false
+      },
+      {
+        "id": "infosys_se",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.8,
+        "seconds": 0.027238199996645562,
+        "low_confidence": false
+      },
+      {
+        "id": "amazon_sde1",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.02952170000935439,
+        "low_confidence": false
+      },
+      {
+        "id": "cognizant_genc",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.03021289999014698,
+        "low_confidence": false
+      },
+      {
+        "id": "gs_analyst",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 0.027873700004420243,
+        "low_confidence": false
+      },
+      {
+        "id": "os_coffman",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.03324439999414608,
+        "low_confidence": false
+      },
+      {
+        "id": "os_mutex_sem",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.03451379999751225,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_second_salary",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.0338729999930365,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_rank",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.03348399999958929,
+        "low_confidence": false
+      },
+      {
+        "id": "java_hashmap",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.03256000000692438,
+        "low_confidence": false
+      },
+      {
+        "id": "process_thread",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.032821200002217665,
+        "low_confidence": false
+      },
+      {
+        "id": "dsa_sliding_window",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.030774300001212396,
+        "low_confidence": false
+      },
+      {
+        "id": "dsa_dp",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 0.03127659999881871,
+        "low_confidence": false
+      },
+      {
+        "id": "hr_intro",
+        "hit": true,
+        "rr": 0.3333333333333333,
+        "precision": 0.4,
+        "seconds": 0.03123200000845827,
+        "low_confidence": false
+      },
+      {
+        "id": "hr_star",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 0.029284300006111152,
+        "low_confidence": false
+      }
+    ],
+    "hybrid_rerank": [
+      {
+        "id": "tcs_process",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 4.126016399997752,
+        "low_confidence": true
+      },
+      {
+        "id": "tcs_ninja_tech",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 4.158227700012503,
+        "low_confidence": false
+      },
+      {
+        "id": "tcs_digital",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 4.341506500000833,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_rounds",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 1.8052007000078447,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_coding",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 1.7818671999993967,
+        "low_confidence": false
+      },
+      {
+        "id": "infosys_se",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 1.7922991999948863,
+        "low_confidence": false
+      },
+      {
+        "id": "amazon_sde1",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 1.690626900002826,
+        "low_confidence": false
+      },
+      {
+        "id": "cognizant_genc",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.8,
+        "seconds": 2.209552000000258,
+        "low_confidence": false
+      },
+      {
+        "id": "gs_analyst",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 1.632836100005079,
+        "low_confidence": false
+      },
+      {
+        "id": "os_coffman",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 8.100907800006098,
+        "low_confidence": false
+      },
+      {
+        "id": "os_mutex_sem",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 8.551927499996964,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_second_salary",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 9.694939499997417,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_rank",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 9.154254499997478,
+        "low_confidence": false
+      },
+      {
+        "id": "java_hashmap",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 8.846753999998327,
+        "low_confidence": false
+      },
+      {
+        "id": "process_thread",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 9.408450400005677,
+        "low_confidence": false
+      },
+      {
+        "id": "dsa_sliding_window",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 11.759201199995005,
+        "low_confidence": true
+      },
+      {
+        "id": "dsa_dp",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 11.890204900002573,
+        "low_confidence": true
+      },
+      {
+        "id": "hr_intro",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 9.234351899998728,
+        "low_confidence": false
+      },
+      {
+        "id": "hr_star",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 10.204064399993513,
+        "low_confidence": false
+      }
+    ],
+    "hybrid_rerank (no filters)": [
+      {
+        "id": "tcs_process",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 9.389487799999188,
+        "low_confidence": true
+      },
+      {
+        "id": "tcs_ninja_tech",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 6.065506300001289,
+        "low_confidence": false
+      },
+      {
+        "id": "tcs_digital",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 9.520858599993517,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_rounds",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 11.80779760000587,
+        "low_confidence": false
+      },
+      {
+        "id": "zoho_coding",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.8,
+        "seconds": 9.572823399998015,
+        "low_confidence": false
+      },
+      {
+        "id": "infosys_se",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 8.786283800000092,
+        "low_confidence": false
+      },
+      {
+        "id": "amazon_sde1",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 8.34434140000667,
+        "low_confidence": false
+      },
+      {
+        "id": "cognizant_genc",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.8,
+        "seconds": 5.01207820000127,
+        "low_confidence": false
+      },
+      {
+        "id": "gs_analyst",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 1.0,
+        "seconds": 8.410881600007997,
+        "low_confidence": false
+      },
+      {
+        "id": "os_coffman",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 9.117983300006017,
+        "low_confidence": false
+      },
+      {
+        "id": "os_mutex_sem",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 8.984009899999364,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_second_salary",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 9.713517899988801,
+        "low_confidence": false
+      },
+      {
+        "id": "sql_rank",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 10.193263900000602,
+        "low_confidence": false
+      },
+      {
+        "id": "java_hashmap",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.4,
+        "seconds": 12.454485299997032,
+        "low_confidence": false
+      },
+      {
+        "id": "process_thread",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 13.996469399993657,
+        "low_confidence": false
+      },
+      {
+        "id": "dsa_sliding_window",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 11.119201699999394,
+        "low_confidence": true
+      },
+      {
+        "id": "dsa_dp",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.2,
+        "seconds": 18.344242600011057,
+        "low_confidence": true
+      },
+      {
+        "id": "hr_intro",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 16.018408199990517,
+        "low_confidence": false
+      },
+      {
+        "id": "hr_star",
+        "hit": true,
+        "rr": 1.0,
+        "precision": 0.6,
+        "seconds": 13.680076899996493,
+        "low_confidence": false
+      }
+    ]
+  }
+}
