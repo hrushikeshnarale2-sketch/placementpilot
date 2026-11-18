@@ -7,9 +7,9 @@
    text on light pages uses a darker orange so it stays readable. */
 :root {
   color-scheme: light dark;
-  --bg: #faf9f5;               /* ivory */
-  --surface: #ffffff;
-  --surface-2: #f4f3ee;
+  --bg: #f3eee4;               /* warm beige page */
+  --surface: #faf6ee;          /* off-white cream cards, never pure white */
+  --surface-2: #efe8dc;
   --fill: rgba(20, 20, 19, 0.06);          /* neutral button / field fill, warm like the slate */
   --fill-strong: rgba(20, 20, 19, 0.11);
   --separator: rgba(20, 20, 19, 0.12);
@@ -28,8 +28,8 @@
   --good-soft: rgba(30, 142, 62, 0.12);
   --warn-soft: rgba(176, 120, 0, 0.14);
   --bad-soft: rgba(215, 0, 21, 0.1);
-  --chrome: rgba(250, 249, 245, 0.8);       /* translucent nav / sheet material */
-  --chrome-edge: rgba(255, 255, 255, 0.5);
+  --chrome: rgba(243, 238, 228, 0.82);       /* translucent nav / sheet material */
+  --chrome-edge: rgba(255, 252, 245, 0.45);
   --scrim: rgba(20, 20, 19, 0.32);
   --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04), 0 2px 8px rgba(20, 20, 19, 0.04);
   --shadow-lg: 0 10px 40px rgba(20, 20, 19, 0.16), 0 2px 8px rgba(20, 20, 19, 0.06);
@@ -768,7 +768,7 @@ html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, co
 .back-link:hover .arrow { translate: -2px 0; } .back-link .arrow { transition: translate 200ms var(--ease); }
 
 /* ---------- 3D icon tiles + glass cards (matches the motion graphic) ---------- */
-:root { --card-bg: var(--surface); --card-edge: rgba(20, 20, 19, 0.06); --card-gloss: rgba(255, 255, 255, 0.9); --spot: rgba(217, 119, 87, 0.09); }
+:root { --card-bg: var(--surface); --card-edge: rgba(20, 20, 19, 0.06); --card-gloss: rgba(255, 252, 244, 0.75); --spot: rgba(217, 119, 87, 0.09); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --card-bg: linear-gradient(160deg, #2b2a28 0%, #1d1c1b 100%); --card-edge: rgba(250, 249, 245, 0.09); --card-gloss: rgba(255, 255, 255, 0.07); --spot: rgba(217, 119, 87, 0.13); } }
 :root[data-theme="dark"] { --card-bg: linear-gradient(160deg, #2b2a28 0%, #1d1c1b 100%); --card-edge: rgba(250, 249, 245, 0.09); --card-gloss: rgba(255, 255, 255, 0.07); --spot: rgba(217, 119, 87, 0.13); }

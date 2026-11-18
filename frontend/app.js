@@ -192,7 +192,7 @@ const UI = (() => {
       btn.classList.toggle("is-dark", dark);
       btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
       btn.title = btn.getAttribute("aria-label");
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.removeAttribute("media"); m.content = dark ? "#141413" : "#faf9f5"; });
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.removeAttribute("media"); m.content = dark ? "#141413" : "#f3eee4"; });
     };
     btn.addEventListener("click", () => {
       const next = isDark() ? "light" : "dark";
