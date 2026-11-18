@@ -34,8 +34,9 @@ def main() -> None:
     year = date.today().year
     h = holidays_between(date(year, 1, 1), date(year, 12, 31))
     if h:
-        first = sorted(h.items())[0]
-        print(f"Calendarific: OK - {len(h)} national holidays in {year}, first: {first[1]} on {first[0]}")
+        print(f"Calendarific: OK - {len(h)} national holidays in {year} for country {s.calendarific_country}:")
+        for d, name in sorted(h.items()):
+            print(f"   {d}  {name}")
     else:
         print("Calendarific: no holidays - key missing or rejected (see the API log line above, if any)")
 
