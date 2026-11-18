@@ -73,7 +73,7 @@
     UI.barList($("#gh-langs"), Object.entries(g.top_languages || {}).slice(0, 6).map(([l, v]) => ({
       label: l, value: v > 1 ? v / 100 : v, text: `${Math.round(v > 1 ? v : v * 100)}%` })));
     $("#gh-repos").innerHTML = "";
-    $("#gh-repos").append(...(g.recommended_repos || []).map((r) => el("div", { class: "inline-card", style: "margin:0" },
+    $("#gh-repos").append(...(g.recommended_repos || []).map((r) => el("div", { class: "inline-card" },
       el("div", { class: "row" }, el("a", { href: r.url, target: "_blank", rel: "noopener", text: r.name, style: "font-weight:600" }),
         el("span", { class: "spacer" }), el("span", { class: "caption", text: `★ ${r.stars ?? 0}` })),
       el("p", { class: "small muted", style: "margin:.25rem 0 0", text: r.why }))));
@@ -136,7 +136,7 @@
     if (!r.jobs.length) { $("#jobs-list").append(el("p", { class: "small muted", text: "No open postings found for that search." })); return; }
     $("#jobs-list").append(...r.jobs.map((j) => {
       const pay = j.salary_min && !j.salary_predicted ? ` · ${money(j.salary_min)}${j.salary_max && j.salary_max !== j.salary_min ? "–" + money(j.salary_max) : ""}` : "";
-      return el("div", { class: "inline-card", style: "margin:0" },
+      return el("div", { class: "inline-card" },
         el("div", { class: "row" }, el("a", { href: j.url, target: "_blank", rel: "noopener noreferrer", text: j.title, style: "font-weight:600" }),
           el("span", { class: "spacer" }), el("span", { class: "caption", text: j.posted })),
         el("p", { class: "small", style: "margin:.125rem 0 0", text: [j.company, j.location].filter(Boolean).join(" · ") + pay }),

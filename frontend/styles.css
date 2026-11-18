@@ -489,6 +489,9 @@ textarea.field.code, #session.coding #answer { font-family: ui-monospace, SFMono
 .suggestion:active { transform: scale(0.97); }
 .welcome { text-align: center; padding: 3rem 0 1.5rem; }
 .welcome .lede { margin-bottom: 1.5rem; }
+/* A list of inline cards (job openings, GitHub repos): an even gap, no edge-to-edge cards. */
+.card-list { display: grid; gap: 0.75rem; }
+.card-list > .inline-card { margin: 0; }
 .inline-card { margin-top: 0.75rem; padding: 1rem 1.25rem; border-radius: 1.5rem; background: var(--surface-2); border: 0.5px solid var(--separator); }
 .question-text { font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.35; letter-spacing: -0.016em; font-weight: 600; margin: 0.25rem 0 0.75rem; }
 .progress-dots { display: flex; gap: 4px; }
