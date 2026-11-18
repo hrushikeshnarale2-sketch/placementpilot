@@ -105,6 +105,27 @@ VAGUE_NOUN = re.compile(r"\bproblems?\b", re.I)
 VAGUE_SUMMARY = re.compile(r"^(mixed|general|basic|some|a few|standard|common|usual)\b.*\bquestions?\b", re.I)
 PUZZLE_TAGS = {"puzzles", "math", "aptitude"}
 HR_TAGS = {"behavioural", "projects"}
+# Behavioural questions that write-ups often list inside a combined "Technical + HR" round.
+HR_TEXT = re.compile(
+    # Phrases only, so technical wording like "second highest salary" or "bit shifts" is not caught.
+    r"tell me about yourself|introduce yourself|your strengths?|weakness|why (do you want to )?join"
+    r"|why (this|our) company|why should we hire|relocat|night shifts?|rotational shifts?|five years|5 years"
+    r"|salary expectation|expected (salary|ctc)|\bctc\b|hobbies|your family|family background|\bbond\b"
+    r"|notice period|higher studies|teamwork|conflict with|leadership|career goals?", re.I)
+BEHAVIOURAL_ONLY_TAGS = {"behavioural", "hr", "communication"}
+
+
+def is_hr_question(q: dict) -> bool:
+    """True for a behavioural question, judged by its tags first and its wording second."""
+    tags = set(q.get("topic_tags") or [])
+    if tags:
+        return tags <= BEHAVIOURAL_ONLY_TAGS
+    return bool(HR_TEXT.search(q.get("question", "")))
+
+
+def names_hr(round_name: str) -> bool:
+    """True when a round heading says it includes HR, e.g. "Technical + HR Interview"."""
+    return bool(re.search(r"\bHR\b", round_name or ""))
 
 
 def is_round_note(text: str) -> bool:
@@ -181,7 +202,19 @@ def generate_questions(setup: dict, have: list[dict], count: int, llm=None, note
 def in_round(items: list[dict], round_: str) -> list[dict]:
     """Only the items asked in the round the student picked."""
     allowed = ROUND_MATCH.get(round_, {round_})
-    return [q for q in items if q.get("round") in allowed]
+    kept = [q for q in items if q.get("round") in allowed]
+    if round_ in ("technical", "coding", "oa", "aptitude"):
+        # Combined "Technical + HR" rounds are labelled technical; their HR questions don't belong here.
+        kept = [q for q in kept if not is_hr_question(q)]
+    return kept
+
+
+def combined_hr_questions(company: str) -> list[dict]:
+    """Behavioural questions the company asked inside rounds labelled technical but headed "... + HR"."""
+    chunks = [c for c in get_retriever().chunks
+              if c.metadata.get("doc_type") == "experience" and c.metadata.get("company") == company
+              and c.metadata.get("round") not in ROUND_MATCH["hr"] and names_hr(c.metadata.get("round_name", ""))]
+    return [q for c in chunks for q in split_questions(c) if is_hr_question(q)]
 
 
 def role_questions(role: str, round_: str, skip_company: str, limit: int = 40) -> list[dict]:
@@ -194,7 +227,7 @@ def role_questions(role: str, round_: str, skip_company: str, limit: int = 40) -
               if c.metadata.get("doc_type") == "experience" and c.metadata.get("round") in ROUND_MATCH.get(round_, {round_})
               and c.metadata.get("company") != skip_company and role_family(c.metadata.get("role")) == role_family(role)]
     random.shuffle(chunks)  # a different mix each session, instead of the same first files every time
-    items = [q for c in chunks for q in split_questions(c)
+    items = [q for c in chunks for q in in_round(split_questions(c), round_)
              # "Why TCS?" makes no sense in a CRED interview, and puzzles are company-specific habits
              if q["company"].lower() not in q["question"].lower()
              and not (q["topic_tags"] and set(q["topic_tags"]) <= PUZZLE_TAGS)][:limit]
@@ -225,6 +258,12 @@ def gather_questions(setup: dict) -> tuple[list[dict], str, list[str]]:
     if setup["round"] == "hr":
         # Write-ups often file technical questions under "HR"; keep the behavioural and project ones.
         items = [q for q in items if not q.get("topic_tags") or set(q["topic_tags"]) & HR_TAGS]
+        if company != "General":
+            try:
+                seen = {q["question"] for q in items}
+                items += [q for q in combined_hr_questions(company) if q["question"] not in seen]
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Combined-round HR lookup failed: %s", exc)
     if setup["round"] == "hr" or role_family(role) is None:
         return pick_questions(items, n), "", round_notes(items)
     matching = [q for q in items if same_family(q.get("role"), role)]

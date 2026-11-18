@@ -99,3 +99,29 @@ def test_hr_round_keeps_behavioural_questions(monkeypatch):
     setup = {"company": "Zoho", "round": "hr", "mode": "hr", "n": 3, "role": None}
     questions, _, _ = interview_graph.gather_questions(setup)
     assert [q["question"] for q in questions] == ["Why do you want to join us?"]
+
+
+def test_technical_session_drops_hr_questions_from_combined_round():
+    """A "Technical + HR" round is labelled technical; its HR bullets must not reach a technical session."""
+    items = [
+        {"question": "DELETE vs DROP vs TRUNCATE", "round": "technical", "topic_tags": ["sql", "dbms"]},
+        {"question": "Relocation and night shifts", "round": "technical", "topic_tags": ["behavioural"]},
+        {"question": "Tell me about yourself", "round": "technical", "topic_tags": []},
+        {"question": "Find the second highest salary", "round": "technical", "topic_tags": []},
+        {"question": "Walk me through your final-year project", "round": "technical", "topic_tags": ["projects"]},
+    ]
+    kept = [q["question"] for q in interview_graph.in_round(items, "technical")]
+    assert kept == ["DELETE vs DROP vs TRUNCATE", "Find the second highest salary",
+                    "Walk me through your final-year project"]
+
+
+def test_hr_session_picks_up_hr_questions_from_combined_round(monkeypatch):
+    chunk = RetrievedChunk(
+        chunk_id="t4",
+        text="Company: TCS | Role: SDE | Round: technical\n- OOP basics (topic: oops)\n"
+             "- Relocation and night shifts (topic: behavioural)",
+        metadata={"doc_type": "experience", "company": "TCS", "round": "technical", "role": "SDE",
+                  "round_name": "Round 4 — Technical + HR Interview"})
+    monkeypatch.setattr(interview_graph, "get_retriever", lambda: SimpleNamespace(chunks=[chunk]))
+    assert [q["question"] for q in interview_graph.combined_hr_questions("TCS")] == ["Relocation and night shifts"]
+    assert interview_graph.combined_hr_questions("Infosys") == []

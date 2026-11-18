@@ -28,6 +28,7 @@ def split_questions(chunk: RetrievedChunk) -> list[dict]:
         items.append({
             "question": TOPIC_MARKER.sub("", text).strip(),
             "round": m.get("round", ""),
+            "round_name": m.get("round_name", ""),  # the heading, e.g. "Round 4 — Technical + HR Interview"
             "topic_tags": tags or chunk.topic_tags,
             "company": m.get("company", ""),
             "role": m.get("role", ""),
