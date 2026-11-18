@@ -25,6 +25,8 @@ RUN python -m app.rag.ingest --rebuild --exclude-samples \
  && python -c "from app.core.config import get_settings; from app.rag.reranker import _load_model; _load_model(get_settings().reranker_model)"
 
 EXPOSE 8000
-# --proxy-headers: hosts put a proxy in front of the container, so read the visitor's real address
-# from X-Forwarded-For (rate limits are per address). The container is only reachable through that proxy.
-CMD ["sh", "-c", "uvicorn app.api.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+# The visitor's real address is worked out in app/api/client.py, not by uvicorn: trusting every
+# X-Forwarded-For entry (--forwarded-allow-ips='*') would let anyone fake an address to dodge rate limits.
+# The host's proxy appends the address it saw, so the last entry is the one to believe.
+ENV TRUSTED_PROXY_HOPS=1
+CMD ["sh", "-c", "uvicorn app.api.main:app --host 0.0.0.0 --port ${PORT} --no-proxy-headers"]

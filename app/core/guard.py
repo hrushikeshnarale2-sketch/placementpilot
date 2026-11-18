@@ -126,9 +126,12 @@ def fence(text: str, tag: str) -> str:
 
 # ---------- PII ----------
 
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# The look-behind makes a match start only at the beginning of a run of email characters. Without it a long
+# run with no "@" (a pasted blob of 50,000 letters) is rescanned from every position: quadratic time (ReDoS).
+EMAIL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,24}")
 # Phone numbers: digits with optional +, spaces, dashes or brackets; kept only if they have 10-13 digits.
-PHONE = re.compile(r"(?<![\w.])(?:\+|\()?\d[\d\s()-]{8,16}\d(?![\w.])")
+# A full stop may end the sentence after a number ("call 98765 43210."); only ".<digit>" means a decimal.
+PHONE = re.compile(r"(?<![\w.])(?:\+|\()?\d[\d\s()-]{8,16}\d(?!\w|\.\d)")
 
 
 def find_pii(text: str) -> dict[str, list[str]]:

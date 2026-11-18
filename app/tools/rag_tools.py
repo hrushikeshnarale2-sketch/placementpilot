@@ -10,7 +10,7 @@ from app.core.config import PROJECT_ROOT
 from app.rag.retriever import RetrievedChunk, get_retriever
 from app.tools.common import tool_error
 
-TOPIC_MARKER = re.compile(r"\s*\(topic: ([^)]*)\)")
+TOPIC_MARKER = re.compile(r"\s*\(topic: ([^)\n]{0,200})\)")  # bounded: no rescans to the end of text
 
 
 def split_questions(chunk: RetrievedChunk) -> list[dict]:

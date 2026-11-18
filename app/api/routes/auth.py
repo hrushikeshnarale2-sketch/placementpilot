@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from app.api import auth
+from app.api.client import client_ip
 from app.api.ratelimit import RateLimiter
 from app.core.config import get_settings
 from app.db import crud
@@ -38,15 +39,11 @@ def _public(account: dict) -> dict:
     return {"auth": True, **{k: account[k] for k in ("user_id", "name", "email", "role")}}
 
 
-def _client(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
-
-
 @router.post("/auth/signup")
 def sign_up(body: SignUp, request: Request, response: Response) -> dict:
     """Create a student account, or a teacher account when the teacher code matches."""
-    login_limiter.check("signup:" + _client(request))
-    email = body.email.strip().lower()
+    login_limiter.check("signup:" + client_ip(request))
+    email = auth.normalise_email(body.email)
     if not auth.EMAIL.match(email):
         raise HTTPException(400, "Enter a valid email address.")
     if body.role == "teacher":
@@ -65,9 +62,9 @@ def sign_up(body: SignUp, request: Request, response: Response) -> dict:
 
 @router.post("/auth/login")
 def sign_in(body: SignIn, request: Request, response: Response) -> dict:
-    email = body.email.strip().lower()
+    email = auth.normalise_email(body.email)
     login_limiter.check("login:" + email)
-    login_limiter.check("login-ip:" + _client(request))
+    login_limiter.check("login-ip:" + client_ip(request))
     account = crud.account_by_email(email)
     # Same message for "no such email" and "wrong password", so the form cannot be used to list accounts.
     if account is None or not auth.verify_password(body.password, account["password_hash"]):

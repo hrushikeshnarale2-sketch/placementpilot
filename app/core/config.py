@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False  # set True once the site is served over HTTPS
     docs_enabled: bool = True  # False on the public site: hides /docs, /redoc and /openapi.json
     session_days: int = 14
+    # Real visitor address behind proxies (see app/api/client.py). 0 = no proxy: use the connection's address.
+    trusted_proxy_hops: int = 0
+    proxy_secret: str | None = None  # shared with the Cloudflare Worker, which sends it in X-PP-Proxy
 
     # Calendar
     enable_google_calendar: bool = False

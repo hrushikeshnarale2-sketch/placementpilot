@@ -8,6 +8,7 @@ import hashlib
 import hmac
 import re
 import secrets
+import unicodedata
 
 from fastapi import Depends, HTTPException, Request, Response
 
@@ -15,7 +16,9 @@ from app.core.config import get_settings
 from app.db import crud
 
 COOKIE = "pp_session"
-EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
+# ASCII only: a Cyrillic "а" looks exactly like a Latin "a", so Unicode would let someone register a lookalike
+# of another student's email. Each part is a plain character class, so matching takes linear time.
+EMAIL = re.compile(r"^[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})*\.[a-z]{2,24}$")
 MIN_PASSWORD = 8
 _SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32}
 
@@ -23,6 +26,11 @@ _SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32}
 def auth_enabled() -> bool:
     """Logins are on unless AUTH_REQUIRED=false (tests and quick local experiments)."""
     return get_settings().auth_required
+
+
+def normalise_email(raw: str) -> str:
+    """NFKC-fold lookalike forms (full-width letters, ligatures), trim whitespace and lower-case."""
+    return unicodedata.normalize("NFKC", raw or "").strip().lower()
 
 
 def hash_password(password: str) -> str:

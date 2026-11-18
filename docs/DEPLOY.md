@@ -160,6 +160,15 @@ git are uploaded, so `.env`, local databases and uploaded resumes stay on your P
 The Worker overwrites `X-Forwarded-For` with the visitor's real address (taken from Cloudflare,
 not from the visitor), so the app's per-address limits on sign-in attempts still work.
 
+The app believes that address only when the request also carries the Worker's secret, because anyone
+can call the `hf.space` URL directly with a made-up `X-Forwarded-For`. Make one long random value (40+
+characters from a password manager's generator), then add it in two places:
+
+- Worker -> **Settings** -> **Variables and Secrets** -> **Add**: name `PROXY_SECRET`, type **Secret**.
+- `.env` as `PROXY_SECRET=...`, then run step 3's deploy command again (it uploads it as a Space secret).
+
+Without it the app falls back to the address Hugging Face's own proxy saw (`TRUSTED_PROXY_HOPS=1`).
+
 ### Step 8. Lock it down (5 minutes)
 
 - Cloudflare -> **Security** -> **WAF** -> **Rate limiting rules**: one free rule, for example

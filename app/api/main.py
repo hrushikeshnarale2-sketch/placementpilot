@@ -82,6 +82,31 @@ async def security_headers(request: Request, call_next):
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
                    allow_methods=["*"], allow_headers=["*"])
 
+
+
+class RejectAmbiguousLength:
+    """Refuse requests that carry both Content-Length and Transfer-Encoding (HTTP request smuggling).
+
+    A proxy and this server could disagree on where such a request ends, letting a second, hidden request
+    ride inside the first. No honest client sends both, so the safe answer is 400.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            names = {name.lower() for name, _ in scope["headers"]}
+            if b"content-length" in names and b"transfer-encoding" in names:
+                await send({"type": "http.response.start", "status": 400,
+                            "headers": [(b"content-type", b"text/plain"), (b"connection", b"close")]})
+                await send({"type": "http.response.body", "body": b"Bad request"})
+                return
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(RejectAmbiguousLength)  # added last, so it runs first
+
 for module in (auth, profile, upload, chat, progress, jobs, code):
     app.include_router(module.router)
 

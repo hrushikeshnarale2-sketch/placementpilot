@@ -17,6 +17,9 @@ export default {
     // The visitor's real address, so the app's per-address rate limits work. Overwritten, never
     // trusted from the visitor, so nobody can pretend to be someone else.
     headers.set("X-Forwarded-For", request.headers.get("CF-Connecting-IP") || "");
+    // Proves to the app that this header came from the Worker and not from a visitor who called the
+    // Space directly. Same value as the Space secret PROXY_SECRET (see docs/DEPLOY.md, step 7).
+    headers.set("X-PP-Proxy", env.PROXY_SECRET || "");
     headers.set("X-Forwarded-Proto", "https");
     headers.set("X-Forwarded-Host", incoming.host);
 

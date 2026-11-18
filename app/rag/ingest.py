@@ -34,7 +34,7 @@ COLLECTION = "placementpilot"
 CHUNK_CHARS = 2000
 CHUNK_OVERLAP = 240
 
-TOPIC_MARKER = re.compile(r"\(topic: ([^)]*)\)")
+TOPIC_MARKER = re.compile(r"\(topic: ([^)\n]{0,200})\)")  # bounded: no rescans to the end of text
 
 
 @dataclass
