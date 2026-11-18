@@ -9,7 +9,7 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -47,8 +47,37 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+_docs = get_settings().docs_enabled
 app = FastAPI(title="PlacementPilot API", version="0.1.0", lifespan=lifespan,
-              description="Multi-agent placement-prep assistant: chat, resume, plan, interview and progress.")
+              description="Multi-agent placement-prep assistant: chat, resume, plan, interview and progress.",
+              docs_url="/docs" if _docs else None, redoc_url="/redoc" if _docs else None,
+              openapi_url="/openapi.json" if _docs else None)
+
+# Pages may only load scripts, styles, fonts and data from this site. Inline style attributes are
+# allowed (the UI sets positions with them); inline scripts are not, which blunts injected HTML.
+# huggingface.co may frame the app because the Space page shows it in an iframe.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+       "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; "
+       "frame-ancestors 'self' https://huggingface.co")
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """Add browser security headers to every response (the API docs page loads its own CDN assets)."""
+    response = await call_next(request)
+    for key, value in SECURITY_HEADERS.items():
+        response.headers.setdefault(key, value)
+    if not request.url.path.startswith(("/docs", "/redoc")):
+        response.headers.setdefault("Content-Security-Policy", CSP)
+    if get_settings().cookie_secure:  # only over HTTPS: tells browsers to never use plain HTTP for a year
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
 # Allows opening the HTML files from another local dev server (e.g. VS Code Live Server) during development.
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
                    allow_methods=["*"], allow_headers=["*"])

@@ -59,30 +59,117 @@ Things to know about this option:
   (see <https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>).
   If the site stops answering, start the instance again from the console.
 
-## Option 2: Hugging Face Spaces (public link, free, no server to manage)
+## Option 2: Hugging Face Spaces + your own domain (recommended, free)
 
-A free Space gives 2 CPUs and 16 GB of memory. It sleeps after about two days without visitors
-and wakes on the next visit.
+### How the pieces fit
 
-1. Create a free account at <https://huggingface.co/join>.
-2. Create a token with **write** access at <https://huggingface.co/settings/tokens>.
-3. In the project folder, with the virtual environment active:
+```
+Visitor's browser
+   │  https://yourdomain.me
+   ▼
+Cloudflare (DNS, free HTTPS certificate, firewall, flood protection)
+   │
+   ▼
+Cloudflare Worker  (deploy/cloudflare-worker.js: forwards each request, keeps your domain in the address bar)
+   │
+   ▼
+Hugging Face Space (runs our Docker image: FastAPI + web pages + the two search models)
+   │                      │
+   ▼                      ▼
+Neon Postgres          Groq / Gemini
+(accounts, profiles,   (the language model; key kept in the Space's secrets)
+ reports, scores)
+```
 
-   ```bash
-   hf auth login                 # paste the token
-   python scripts/deploy_space.py YOUR_USERNAME/placementpilot --set-secrets
-   ```
+- **Hugging Face Space** runs the app. Free: 2 CPUs, 16 GB of memory. It sleeps after about two
+  days without visitors and the next visit wakes it in about a minute.
+- **Neon** keeps the data. A free Space wipes its disk whenever it restarts, so without an outside
+  database every account would disappear. Chat history and uploaded resume files still live on the
+  Space's disk and are lost on a restart; the parsed resume, scores and plans are in Postgres.
+- **Cloudflare + Worker** put the site on your own domain. Skip steps 5 to 7 if the `hf.space`
+  address is enough.
+- **n8n is not needed.** It automates tasks between apps; hosting does not use it.
 
-   The script creates the Space, copies `GROQ_API_KEY` (and the model names) from your local `.env`
-   into the Space's encrypted secrets, and uploads the code. Only files tracked by git are sent,
-   so `.env` itself, uploaded resumes and local databases stay on your machine.
-4. Open `https://huggingface.co/spaces/YOUR_USERNAME/placementpilot`. The first build takes
-   10 to 15 minutes (it installs the libraries, downloads both models and builds the knowledge
-   base into the image). After that the site is at `https://YOUR_USERNAME-placementpilot.hf.space`.
+### Step 1. Database (Neon, about 5 minutes)
 
-To publish a newer version, commit your changes and run the same command again.
-Prefer not to let the script touch your keys? Leave out `--set-secrets` and add `GROQ_API_KEY`
-by hand under the Space's **Settings -> Variables and secrets**.
+1. Sign up at <https://neon.tech> (free plan) and create a project, region **Singapore** (closest to India).
+2. On the project dashboard click **Connect** and copy the connection string. It looks like
+   `postgresql://user:password@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`.
+3. Keep it private: it is the password to your database. The app creates its tables by itself on
+   first start.
+
+### Step 2. Hugging Face account and token
+
+1. Sign up at <https://huggingface.co/join>.
+2. Create a token with **Write** access at <https://huggingface.co/settings/tokens>.
+
+### Step 3. Publish the Space (PowerShell, in the project folder)
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+git pull origin main
+pip install -r requirements.txt
+hf auth login                                              # paste the Write token
+python scripts/deploy_space.py YOUR_HF_USERNAME/placementpilot --set-secrets
+```
+
+The script creates the Space, copies `GROQ_API_KEY`, `GOOGLE_API_KEY`, `GITHUB_TOKEN` and
+`TEACHER_CODE` from your `.env` into the Space's encrypted secrets, and always sets the public-site
+switches `COOKIE_SECURE=true`, `AUTH_REQUIRED=true` and `DOCS_ENABLED=false`. Only files tracked by
+git are uploaded, so `.env`, local databases and uploaded resumes stay on your PC.
+
+### Step 4. Connect the database and check the Space
+
+1. Open `https://huggingface.co/spaces/YOUR_HF_USERNAME/placementpilot` -> **Settings** ->
+   **Variables and secrets** -> **New secret**: name `DATABASE_URL`, value = the Neon string.
+   (Set it here, not in your local `.env`, so your laptop keeps its own SQLite database.)
+2. The Space rebuilds. The first build takes 10 to 15 minutes; watch it under **Logs**.
+3. When it says **Running**, open the direct address. Find it under the **⋮** menu ->
+   **Embed this Space** -> **Direct URL**, e.g. `https://your-hf-username-placementpilot.hf.space`.
+4. Create an account, fill in the profile, ask a chat question. Then **Settings** -> **Restart
+   this Space** and sign in again: if your account is still there, Neon is working.
+
+### Step 5. Domain (optional)
+
+- Free: the GitHub Student Developer Pack (<https://education.github.com/pack>) has included a free
+  `.me` (Namecheap) or `.tech` domain for a year. Check the pack's current offers.
+- Paid: Namecheap, GoDaddy or Hostinger, roughly ₹200 to ₹900 a year for `.in`, `.me` or `.xyz`.
+
+### Step 6. Put the domain on Cloudflare (free)
+
+1. Sign up at <https://dash.cloudflare.com> -> **Add a domain** -> type your domain -> **Free** plan.
+2. Cloudflare shows two nameservers, like `ada.ns.cloudflare.com` and `bob.ns.cloudflare.com`.
+3. At the shop where you bought the domain, open the domain -> **Nameservers** -> **Custom DNS**,
+   and replace what is there with those two. Save.
+4. Wait for Cloudflare's email that the domain is **Active** (usually under an hour, at most a day).
+5. In Cloudflare, **SSL/TLS** -> set mode to **Full (strict)**, and turn on **Always Use HTTPS**.
+
+### Step 7. The Worker that serves the Space on your domain
+
+1. Cloudflare dashboard -> **Workers & Pages** -> **Create** -> **Create Worker** -> name it
+   `placementpilot` -> **Deploy** -> **Edit code**.
+2. Replace the sample code with the contents of `deploy/cloudflare-worker.js` -> **Deploy**.
+3. Worker -> **Settings** -> **Variables and Secrets** -> **Add**: name `ORIGIN`, type Text,
+   value = the Space's direct URL from step 4 (no trailing slash) -> **Deploy**.
+4. Worker -> **Settings** -> **Domains & Routes** -> **Add** -> **Custom domain** -> your domain
+   (for example `placementpilot.me`, or `app.yourdomain.me`). Cloudflare creates the DNS record and
+   the HTTPS certificate itself.
+5. Open `https://yourdomain.me`. Sign in, ask a chat question and check the answer streams in.
+
+The Worker overwrites `X-Forwarded-For` with the visitor's real address (taken from Cloudflare,
+not from the visitor), so the app's per-address limits on sign-in attempts still work.
+
+### Step 8. Lock it down (5 minutes)
+
+- Cloudflare -> **Security** -> **WAF** -> **Rate limiting rules**: one free rule, for example
+  path contains `/auth/` -> 20 requests per 10 seconds per IP -> Block. (The app limits this too.)
+- Cloudflare -> **Security** -> **Bots**: turn on **Bot Fight Mode**.
+- Groq and Google AI Studio: set a usage limit or alert, in case someone floods the chat.
+- Use a long random `TEACHER_CODE` and share it only with teachers.
+
+### Publishing a new version
+
+Commit, push, then run step 3's deploy command again. The Worker, domain and database need no change.
 
 ## Option 3: Your laptop with a share link (demo day)
 

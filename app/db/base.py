@@ -17,6 +17,10 @@ class Base(DeclarativeBase):
 
 def _resolve_url(url: str) -> str:
     """Make relative SQLite paths relative to the project root, and create the folder."""
+    # Neon, Supabase and Render hand out postgres:// or postgresql:// URLs; use the psycopg 3 driver for both.
+    for scheme in ("postgres://", "postgresql://"):
+        if url.startswith(scheme):
+            return "postgresql+psycopg://" + url[len(scheme):]
     prefix = "sqlite:///"
     if url.startswith(prefix) and not url.startswith(prefix + "/") and ":memory:" not in url:
         path = PROJECT_ROOT / url[len(prefix):]
@@ -34,7 +38,8 @@ def get_engine(url: str | None = None) -> Engine:
 def _engine_for(resolved: str) -> Engine:
     """One engine per database URL (cached by the resolved URL, so changing DATABASE_URL takes effect)."""
     connect_args = {"check_same_thread": False} if resolved.startswith("sqlite") else {}
-    engine = create_engine(resolved, connect_args=connect_args)
+    # pool_pre_ping: free Postgres hosts close idle connections; reconnect instead of erroring.
+    engine = create_engine(resolved, connect_args=connect_args, pool_pre_ping=True)
     from app.db import models  # noqa: F401 - register tables
 
     Base.metadata.create_all(engine)

@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     auth_required: bool = True  # False = no login, anyone picks a user id (handy for local experiments)
     teacher_code: str | None = None  # teachers must enter this to sign up; unset = no teacher sign-ups
     cookie_secure: bool = False  # set True once the site is served over HTTPS
+    docs_enabled: bool = True  # False on the public site: hides /docs, /redoc and /openapi.json
     session_days: int = 14
 
     # Calendar

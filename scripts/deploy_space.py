@@ -31,6 +31,8 @@ pinned: false
 
 SECRET_KEYS = ("GROQ_API_KEY", "GOOGLE_API_KEY", "GITHUB_TOKEN", "LANGSMITH_API_KEY", "TEACHER_CODE")
 VARIABLE_KEYS = ("LLM_PROVIDER", "LLM_MODEL", "LLM_MODEL_ROUTER", "LLM_MODEL_JUDGE", "LLM_MODEL_CHEAP")
+# Always set on the public site, whatever the local .env says: HTTPS-only login cookie, logins on, no API docs.
+PUBLIC_SETTINGS = {"COOKIE_SECURE": "true", "AUTH_REQUIRED": "true", "DOCS_ENABLED": "false"}
 
 
 def tracked_files(root: Path = ROOT) -> list[str]:
@@ -92,6 +94,8 @@ def main() -> None:
             for key, value in env_values(ROOT / ".env", VARIABLE_KEYS).items():
                 api.add_space_variable(args.space, key, value)
             print("Secrets set:", ", ".join(secrets) or "none found in .env")
+        for key, value in PUBLIC_SETTINGS.items():
+            api.add_space_variable(args.space, key, value)
         api.upload_folder(repo_id=args.space, repo_type="space", folder_path=folder,
                           commit_message="Deploy PlacementPilot", delete_patterns="*")
 

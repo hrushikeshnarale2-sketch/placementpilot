@@ -25,4 +25,6 @@ RUN python -m app.rag.ingest --rebuild --exclude-samples \
  && python -c "from app.core.config import get_settings; from app.rag.reranker import _load_model; _load_model(get_settings().reranker_model)"
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.api.main:app --host 0.0.0.0 --port ${PORT}"]
+# --proxy-headers: hosts put a proxy in front of the container, so read the visitor's real address
+# from X-Forwarded-For (rate limits are per address). The container is only reachable through that proxy.
+CMD ["sh", "-c", "uvicorn app.api.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]

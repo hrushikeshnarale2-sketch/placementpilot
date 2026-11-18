@@ -140,3 +140,20 @@ def test_warm_up_never_raises(monkeypatch):
 
     monkeypatch.setattr("app.rag.retriever.get_retriever", boom)
     main.warm_up_models()
+
+
+def test_security_headers_on_pages_and_api():
+    """Every response carries the browser security headers; pages get a strict CSP."""
+    for path in ("/health", "/index.html"):
+        res = TestClient(app).get(path)
+        assert res.headers["X-Content-Type-Options"] == "nosniff"
+        assert "script-src 'self'" in res.headers["Content-Security-Policy"]
+        assert "frame-ancestors" in res.headers["Content-Security-Policy"]
+
+
+def test_postgres_urls_use_psycopg_driver():
+    from app.db.base import _resolve_url
+
+    assert _resolve_url("postgres://u:p@h/db").startswith("postgresql+psycopg://u:p@h/db")
+    assert _resolve_url("postgresql://u:p@h/db?sslmode=require") == "postgresql+psycopg://u:p@h/db?sslmode=require"
+    assert _resolve_url("sqlite:///:memory:") == "sqlite:///:memory:"
