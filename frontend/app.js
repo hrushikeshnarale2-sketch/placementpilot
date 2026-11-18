@@ -96,14 +96,17 @@ const UI = (() => {
     const pages = acct?.role === "teacher" ? [["teacher.html", "Students"]] : PAGES;
     const id = userId();
     const menuBtn = el("button", { class: "nav-menu-btn", type: "button", "aria-label": "Open menu", "aria-expanded": "false",
-      "aria-controls": "drawer", html: svg24('<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9 4.5v15"/>') });
+      "aria-controls": "drawer", title: "Menu", html: svg24('<path d="M4.5 8.5h15M4.5 15.5h9"/>') });
+    // Three columns: menu on the left, the logo in the exact centre (it opens Home), account and theme on the right.
     const bar = el("nav", { class: "nav", "aria-label": "Main" },
       el("div", { class: "nav-inner" },
-        menuBtn,
-        el("a", { class: "brand", href: acct?.role === "teacher" ? "teacher.html" : "index.html", translate: "no", html: MARK + WORD }),
-        acct ? accountMenu(acct)
-          : id ? el("span", { class: "chip user-pill", title: "Signed in as", translate: "no", text: id }) : null,
-        themeToggle()));
+        el("div", { class: "nav-side" }, menuBtn),
+        el("a", { class: "brand", href: acct?.role === "teacher" ? "teacher.html" : "index.html", translate: "no",
+          "aria-label": "PlacementPilot home", html: MARK + WORD }),
+        el("div", { class: "nav-side nav-end" },
+          acct ? accountMenu(acct)
+            : id ? el("span", { class: "chip user-pill", title: "Signed in as", translate: "no", text: id }) : null,
+          themeToggle())));
     document.body.prepend(bar);
     drawer(menuBtn, pages, here);
     const skip = el("a", { class: "skip", href: "#main", text: "Skip to Content" });
