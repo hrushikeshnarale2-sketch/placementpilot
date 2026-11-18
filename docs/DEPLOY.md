@@ -199,9 +199,13 @@ The container listens on `$PORT` (default 8000), which is what Render, Railway a
   creating a teacher account, which shows every student's progress (read-only).
 - **Sign-up is open.** Anyone with the link can create a student account, and every request spends
   your Groq quota (limit: 20 chat requests a minute per account).
-- **Plain http.** Without HTTPS, passwords travel unencrypted between the browser and the server.
-  Fine for a class demo; ask students not to reuse a real password. With a domain and HTTPS, set
-  `COOKIE_SECURE=true`.
-- **Storage resets on Spaces.** On a free Space the database, uploads and plans are wiped whenever the
-  Space restarts or wakes from sleep. Run through the demo flow again after a restart.
-- **First answer is slower.** The models load on the first question after a start (about 20 s).
+- **HTTPS.** Spaces and Cloudflare serve HTTPS, and the deploy script sets `COOKIE_SECURE=true`. On a
+  plain-http host (the Oracle server or a laptop link), passwords travel unencrypted: fine for a class
+  demo, but ask students not to reuse a real password.
+- **Storage resets on Spaces unless `DATABASE_URL` points to Postgres.** With Neon (step 1 above),
+  accounts, profiles, reports and plans survive restarts; chat history and uploaded files do not.
+- **First answer after a start is slower.** The models load in the background as the server starts
+  (about 20 s).
+- **Security headers are always on.** Every page is sent with a content security policy (scripts only
+  from the site itself), `nosniff`, a strict referrer policy and, over HTTPS, HSTS. `/docs` is off on
+  the public site (`DOCS_ENABLED=false`).
