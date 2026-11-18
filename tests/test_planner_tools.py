@@ -60,3 +60,23 @@ def test_export_ics(tmp_path):
 
 def test_export_ics_tool_empty_plan():
     assert "error" in pt.export_ics.invoke({"plan": [], "user_id": "u1"})
+
+
+def test_holidays_are_half_days_without_mock(monkeypatch):
+    """A national holiday on a mock day becomes a half day of topics with a note; other days are unchanged."""
+    mock_day, revision_day = START + timedelta(days=3), START + timedelta(days=6)
+    monkeypatch.setattr(pt, "holidays_between", lambda s, e: {mock_day: "Diwali", revision_day: "Guru Nanak Jayanti"})
+    out = pt.build_plan({}, {}, START, START + timedelta(days=9), 3, use_llm=False)
+    on = lambda d: [t for t in out["plan"] if t["date"] == str(d)]  # noqa: E731
+    assert sum(t["duration_min"] for t in on(mock_day)) == 90
+    assert all(t["type"] != "mock_interview" for t in on(mock_day))
+    assert on(mock_day)[0]["details"].startswith("Diwali (holiday)")
+    assert [(t["type"], t["duration_min"]) for t in on(revision_day)] == [("revision", 90)]
+    assert 90 < sum(t["duration_min"] for t in on(START)) <= 180  # ordinary days keep their full time
+    assert out["summary"]["holidays"][0] == {"date": str(mock_day), "name": "Diwali"}
+
+
+def test_no_holidays_without_key():
+    from app.tools.holidays import holidays_between
+
+    assert holidays_between(START, START + timedelta(days=30)) == {}

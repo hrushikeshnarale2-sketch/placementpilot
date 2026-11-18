@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     adzuna_app_id: str | None = None  # free keys from developer.adzuna.com; live job postings
     adzuna_app_key: str | None = None
     adzuna_country: str = "in"  # Adzuna market: in = India
+    calendarific_api_key: str | None = None  # free key from calendarific.com; holidays in study plans
+    calendarific_country: str = "IN"
 
     # Tracing
     langsmith_tracing: bool = False

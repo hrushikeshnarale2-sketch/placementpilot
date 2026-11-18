@@ -57,6 +57,7 @@ def isolated_env(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "")
     monkeypatch.setenv("ADZUNA_APP_ID", "")
     monkeypatch.setenv("ADZUNA_APP_KEY", "")
+    monkeypatch.setenv("CALENDARIFIC_API_KEY", "")
     monkeypatch.setattr(cache_mod, "_cache", None)
     monkeypatch.setattr("app.tools.common.time.sleep", lambda s: None)
     get_settings.cache_clear()

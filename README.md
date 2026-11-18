@@ -191,7 +191,8 @@ Fill in `.env`. You need **one** LLM provider:
 | Ollama (local) | `LLM_PROVIDER=ollama`, `LLM_MODEL=llama3.1` (set all four model vars) | none; run `ollama pull llama3.1` |
 
 Optional: `GITHUB_TOKEN` (a classic token with no scopes raises GitHub's limit from 60 to 5,000 requests/hour),
-`ADZUNA_APP_ID` + `ADZUNA_APP_KEY` (free at developer.adzuna.com) for the Live Openings card and the `search_live_jobs` tool, and
+`ADZUNA_APP_ID` + `ADZUNA_APP_KEY` (free at developer.adzuna.com) for the Live Openings card and the `search_live_jobs` tool,
+`CALENDARIFIC_API_KEY` (free at calendarific.com) so study plans make national holidays half days, and
 `LANGSMITH_TRACING=true` with `LANGSMITH_API_KEY` to trace every run in LangSmith.
 
 ```bash

@@ -3,7 +3,8 @@
 Split of responsibilities:
 - the LLM decides WHAT to study and roughly how long (TopicAllocation, prompt D11);
 - Python decides WHEN: dates, time slots, a mock interview every 4th day, a revision day
-  every 7th day, and checks that no day exceeds hours_per_day.
+  every 7th day, half days on national holidays (Calendarific, optional), and checks that no
+  day exceeds hours_per_day.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -18,6 +19,7 @@ from app.core.logging import get_logger
 from app.core.prompts import render_prompt
 from app.core.schemas import AllocatedTopic, PlanTask, TopicAllocation
 from app.tools.common import tool_error
+from app.tools.holidays import holidays_between
 
 log = get_logger(__name__)
 
@@ -102,11 +104,19 @@ def is_mock_day(i: int) -> bool:
     return (i + 1) % MOCK_EVERY == 0 and not is_revision_day(i)
 
 
-def study_minutes_available(n_days: int, daily_min: int) -> int:
-    """Minutes left for topics after revision days and mock-interview slots."""
+def holiday_minutes(daily_min: int) -> int:
+    """A holiday is a half day: half the usual time, on a 15-minute boundary, at least one block if possible."""
+    return min(daily_min, max(MIN_BLOCK, daily_min // 2 // SLOT * SLOT))
+
+
+def study_minutes_available(n_days: int, daily_min: int, holiday_index: set[int] | frozenset = frozenset()) -> int:
+    """Minutes left for topics after revision days, mock-interview slots and holiday half days."""
     total = 0
     for i in range(n_days):
         if is_revision_day(i):
+            continue
+        if i in holiday_index:  # holidays skip the mock interview and are half days
+            total += holiday_minutes(daily_min)
             continue
         total += daily_min - (min(MOCK_MIN, daily_min) if is_mock_day(i) else 0)
     return total
@@ -117,8 +127,12 @@ def _add_minutes(t: time, minutes: int) -> time:
 
 
 def schedule(topics: list[AllocatedTopic], start: date, end: date, hours_per_day: float,
-             day_start: time | None = None) -> list[PlanTask]:
-    """Place topic hours into daily slots. Deterministic: same input -> same plan."""
+             day_start: time | None = None, holidays: dict[date, str] | None = None) -> list[PlanTask]:
+    """Place topic hours into daily slots. Deterministic: same input -> same plan.
+
+    `holidays` ({date: name}) become half days with no mock interview; revision days stay revision.
+    """
+    holidays = holidays or {}
     # Work in 15-minute steps so sessions start at clean times (18:00, 19:30), not 19:27.
     daily_min = int(hours_per_day * 60) // SLOT * SLOT
     day_start = day_start or (time(9, 0) if hours_per_day > 5 else time(18, 0))
@@ -128,19 +142,22 @@ def schedule(topics: list[AllocatedTopic], start: date, end: date, hours_per_day
     studied_this_week: list[str] = []
 
     for i, d in enumerate(plan_days(start, end)):
-        cursor, left = day_start, daily_min
+        holiday = holidays.get(d)
+        cursor, left = day_start, holiday_minutes(daily_min) if holiday else daily_min
+        first_task = len(tasks)
         if is_revision_day(i):
             topics_text = ", ".join(dict.fromkeys(studied_this_week)) or "everything so far"
-            tasks.append(PlanTask(date=d, start_time=cursor, duration_min=daily_min, title="Weekly revision", type="revision",
+            tasks.append(PlanTask(date=d, start_time=cursor, duration_min=left, title="Weekly revision", type="revision",
                                   details=f"Re-solve marked problems and revise notes: {topics_text}."))
             studied_this_week = []
-            continue
-        if is_mock_day(i):
+        elif holiday:
+            pass  # half day of topics below, no mock interview
+        elif is_mock_day(i):
             mins = min(MOCK_MIN, daily_min)
             tasks.append(PlanTask(date=d, start_time=cursor, duration_min=mins, title="Mock interview", type="mock_interview",
                                   details="Run a PlacementPilot mock interview for your target company and review the feedback."))
             cursor, left = _add_minutes(cursor, mins), left - mins
-        while left >= MIN_BLOCK and queue:
+        while left >= MIN_BLOCK and queue and not is_revision_day(i):
             topic, remaining = queue[0]
             mins = min(BLOCK_MIN, remaining, left)  # always >= MIN_BLOCK here
             tasks.append(PlanTask(date=d, start_time=cursor, duration_min=mins, title=topic.topic.title(),
@@ -150,6 +167,8 @@ def schedule(topics: list[AllocatedTopic], start: date, end: date, hours_per_day
             queue[0][1] -= mins
             if queue[0][1] < MIN_BLOCK:
                 queue.pop(0)
+        if holiday and len(tasks) > first_task:  # say why the day is short
+            tasks[first_task].details = f"{holiday} (holiday), so a lighter day. {tasks[first_task].details}"
     validate_plan(tasks, hours_per_day)
     return tasks
 
@@ -176,7 +195,10 @@ def build_plan(profile: dict, reports: dict, start_date: date, end_date: date, h
                company_emphasis: str = "", use_llm: bool = True) -> dict:
     """Allocation + scheduling. Returns {"plan": [...], "allocation": {...}, "summary": {...}}."""
     days = plan_days(start_date, end_date)
-    study_hours = study_minutes_available(len(days), int(hours_per_day * 60)) / 60
+    holidays = holidays_between(start_date, end_date)
+    holiday_index = {i for i, d in enumerate(days) if d in holidays}
+    daily_min = int(hours_per_day * 60) // SLOT * SLOT
+    study_hours = study_minutes_available(len(days), daily_min, holiday_index) / 60
     weak = [w["topic"] for w in (reports.get("coding_report") or {}).get("weak_topics", [])]
     needs_aptitude = "aptitude" in company_emphasis.lower() or not company_emphasis
     alloc = None
@@ -186,13 +208,14 @@ def build_plan(profile: dict, reports: dict, start_date: date, end_date: date, h
         except Exception as exc:  # noqa: BLE001
             log.warning("LLM allocation failed (%s); using default allocation.", exc)
     alloc = alloc or default_allocation(study_hours, weak, needs_aptitude)
-    tasks = schedule(scale_allocation(alloc, study_hours), start_date, end_date, hours_per_day)
+    tasks = schedule(scale_allocation(alloc, study_hours), start_date, end_date, hours_per_day, holidays=holidays)
     hours_by_type: dict[str, float] = {}
     for t in tasks:
         hours_by_type[t.type] = round(hours_by_type.get(t.type, 0) + t.duration_min / 60, 1)
     return {"plan": [t.model_dump(mode="json") for t in tasks], "allocation": alloc.model_dump(),
             "summary": {"days": len(days), "hours_per_day": hours_per_day, "hours_by_type": hours_by_type,
-                        "tasks": len(tasks)}}
+                        "tasks": len(tasks),
+                        "holidays": [{"date": d.isoformat(), "name": n} for d, n in sorted(holidays.items())]}}
 
 
 # ---------- ICS export ----------
