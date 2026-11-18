@@ -229,6 +229,7 @@ label.lbl, div.lbl { display: grid; gap: 0.3125rem; font-size: 0.8125rem; font-w
   /* Pill for one-line inputs (the radius is clamped to half the height); taller boxes stay softly rounded. */
   background: var(--bg); border: 1px solid var(--separator); border-radius: var(--radius-sm);
   padding: 0.4375rem 1rem; line-height: 1.4; outline: none;
+  min-height: 2.5rem;  /* the same height as .btn, so a field and a button side by side line up */
   transition: background-color 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 .field::placeholder { color: var(--text-3); }
@@ -236,13 +237,27 @@ label.lbl, div.lbl { display: grid; gap: 0.3125rem; font-size: 0.8125rem; font-w
 textarea.field { resize: vertical; min-height: 6rem; line-height: 1.45; padding: 0.625rem 1.125rem; }
 /* One chevron for drop-downs and type-ahead fields (company): centred 1.2rem from the right edge, so it
    sits as far in as the text does on the left. */
-select.field, input.field[list] {
+select.field, .field.field-pick {
   background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
   background-position: calc(100% - 1.35rem) 52%, calc(100% - 1.05rem) 52%; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; }
 select.field { appearance: none; padding-right: 2.5rem; }
-/* The browser's own list arrow stays clickable (it opens the list) but invisible, laid over our chevron. */
-input.field[list] { padding-right: 0.8rem; }
-input.field[list]::-webkit-calendar-picker-indicator { opacity: 0; width: 0.8rem; height: 1.4em; margin: 0; padding: 0; cursor: pointer; }
+.field.field-pick { padding-right: 2.5rem; }
+.field.field-pick + .mp-list .mp-opt { padding-left: 1rem; }  /* options line up with the field's text */
+/* Number fields: no browser spin arrows (they sit off-centre and are tiny); typing and the arrow keys still work. */
+input.field[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input.field[type="number"]::-webkit-inner-spin-button, input.field[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* Date field: the browser's calendar button, nudged to sit as far in as the text and centred on the line. */
+input.field[type="date"]::-webkit-calendar-picker-indicator { margin: 0 0 0 0.5rem; padding: 0.125rem; border-radius: 6px; cursor: pointer; opacity: 0.6; }
+input.field[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--fill); }
+/* Every <details> uses the site's arrow, not the browser's triangle. */
+details:not(.sources) > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 0.375rem; color: var(--text-2); font-weight: 500; }
+details:not(.sources) > summary::-webkit-details-marker { display: none; }
+details:not(.sources) > summary::before { content: ""; width: 0.875rem; height: 0.875rem; flex: none; background: currentColor;
+  -webkit-mask: url(arrow.svg) center / contain no-repeat; mask: url(arrow.svg) center / contain no-repeat;
+  transform: rotate(90deg); transition: transform 250ms var(--ease); }
+details:not(.sources)[open] > summary::before { transform: rotate(180deg); }
+details:not(.sources) > summary:hover { color: var(--text); }
+details:not(.sources)[open] > summary { margin-bottom: 0.5rem; }
 .hint { font-size: 0.75rem; color: var(--text-3); font-weight: 400; }
 
 /* Segmented control with a sliding thumb */

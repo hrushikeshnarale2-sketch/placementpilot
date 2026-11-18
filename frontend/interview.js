@@ -146,7 +146,8 @@
     } catch (e) { box.textContent = `Could not load history (${e.message}). Reload the page to try again.`; }
   }
 
-  PP.companies().then((n) => $("#companies").append(...n.map((c) => el("option", { value: c })))).catch(() => {});
+  const companyPick = UI.pickOne($("#company"));
+  PP.companies().then((n) => companyPick.setOptions(n)).catch(() => {});
   PP.getProfile(uid).then((p) => { profile = p; $("#company").placeholder = p.target_companies?.[0] || "TCS";
     $("#role").placeholder = p.target_roles?.[0] || "Software Engineer"; }).catch(() => {});
   loadHistory();

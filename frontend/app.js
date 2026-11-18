@@ -263,6 +263,66 @@ const UI = (() => {
     return close;
   }
 
+  // ---------- single-choice type-ahead ----------
+  /** Our own list for a text field (the company field) instead of the browser's datalist, whose arrow and
+   *  pop-up are drawn by the operating system. The input keeps its value, so pages read it as before;
+   *  any typed name is allowed. */
+  function pickOne(input, { empty = "No match. What you typed will be used." } = {}) {
+    let options = [], shown = [], active = -1, filtering = false;
+    const id = `po-${input.id || input.name}`;
+    const list = el("div", { class: "mp-list hidden", id: `${id}-list`, role: "listbox" });
+    const wrap = el("div", { class: "mp-wrap" });
+    input.replaceWith(wrap);
+    wrap.append(input, list);
+    input.removeAttribute("list");
+    input.classList.add("field-pick");
+    Object.entries({ role: "combobox", "aria-expanded": "false", "aria-controls": list.id, "aria-autocomplete": "list" })
+      .forEach(([k, v]) => input.setAttribute(k, v));
+
+    const norm = (x) => x.trim().toLowerCase();
+    function render() {
+      const q = filtering ? norm(input.value) : "";
+      const rank = (o) => { const l = o.toLowerCase(); return l.startsWith(q) ? 0 : l.includes(` ${q}`) ? 1 : 2; };
+      shown = options.filter((o) => !q || o.toLowerCase().includes(q)).sort((a, b) => (q ? rank(a) - rank(b) : 0));
+      if (active < 0 && !filtering) active = shown.findIndex((o) => norm(o) === norm(input.value));
+      active = Math.min(active, shown.length - 1);
+      list.replaceChildren(...(shown.length ? shown.map((n, i) => el("div", {
+        class: `mp-opt${i === active ? " is-active" : ""}`, role: "option", id: `${id}-o${i}`,
+        "aria-selected": String(norm(n) === norm(input.value)),
+        onmousedown: (e) => { e.preventDefault(); pick(n); } }, n))
+        : [el("div", { class: "mp-empty", text: empty })]));
+      input.setAttribute("aria-activedescendant", active >= 0 ? `${id}-o${active}` : "");
+      list.querySelector(".is-active")?.scrollIntoView({ block: "nearest" });
+    }
+    const open = (yes) => {
+      if (yes && !options.length) return;
+      list.classList.toggle("hidden", !yes); input.setAttribute("aria-expanded", String(yes));
+      if (yes) render(); else { active = -1; filtering = false; }
+    };
+    function pick(n) {
+      input.value = n;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      open(false);
+    }
+    // The field sits inside a <label>: without this, a click on an option would "click" the input again.
+    list.addEventListener("click", (e) => e.preventDefault());
+    input.addEventListener("focus", () => open(true));
+    input.addEventListener("click", () => { if (list.classList.contains("hidden")) open(true); });
+    input.addEventListener("blur", () => open(false));
+    input.addEventListener("input", () => { filtering = true; active = input.value ? 0 : -1; open(true); });
+    input.addEventListener("keydown", (e) => {
+      const isOpen = !list.classList.contains("hidden");
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!isOpen) return open(true);
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % Math.max(shown.length, 1); render();
+      } else if (e.key === "Enter" && isOpen && active >= 0 && shown[active]) {
+        e.preventDefault(); pick(shown[active]);
+      } else if (e.key === "Escape" && isOpen) { e.preventDefault(); open(false); }
+    });
+    return { setOptions(names) { options = [...names]; if (document.activeElement === input) open(true); }, input };
+  }
+
   // ---------- multi-select picker ----------
   /** Turns a hidden input holding "A, B, C" into chips plus a searchable, multi-select list.
    *  The hidden input stays the source of truth, so forms read and fill it as before.
@@ -579,7 +639,7 @@ const UI = (() => {
     }
   }
 
-  return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, multiPick, themeToggle, md, inline,
+  return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, multiPick, pickOne, themeToggle, md, inline,
     fmtDate, fmtDay, fmtDateTime, agentLabel, logToChat, runTurn, canAutofocus, confirmTap, param, guardUnsaved, TYPE_LABELS, lineChart, barList, ring, scoreTone, busy };
 })();
 

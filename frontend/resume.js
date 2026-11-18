@@ -171,7 +171,8 @@
     finally { UI.busy(btn, false); }
   });
 
-  PP.companies().then((n) => $("#companies").append(...n.map((c) => el("option", { value: c })))).catch(() => {});
+  const companyPick = UI.pickOne($("#company"));
+  PP.companies().then((n) => companyPick.setOptions(n)).catch(() => {});
   PP.getProfile(uid).then((p) => {
     profile = p;
     $("#company").placeholder = p.target_companies?.[0] || "TCS";
