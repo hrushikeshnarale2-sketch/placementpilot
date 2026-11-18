@@ -25,8 +25,8 @@ ingest-samples:
 ask:
 	$(PY) scripts/ask.py "$(Q)"
 
-api:
-	$(PY) -m uvicorn app.api.main:app --reload --port 8000
+api:  ## also reachable from phones on the same Wi-Fi; prints both links
+	$(PY) run.py
 
 ui:  ## the pages are served by the API itself; this just reminds you where
 	@echo "Run 'make api', then open http://localhost:8000"

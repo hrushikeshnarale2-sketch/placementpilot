@@ -4,6 +4,7 @@ API docs with a "try it" button: http://localhost:8000/docs
 The static frontend in frontend/ is served at the site root, so pages and API share one origin.
 """
 
+import os
 import threading
 import time
 from collections.abc import AsyncIterator
@@ -39,9 +40,21 @@ def warm_up_models() -> None:
         log.warning("Model warm-up skipped: %s", exc)
 
 
+def show_links(links: list[str]) -> None:
+    """Print where to open the site (set by run.py): this laptop, and phones or laptops on the same Wi-Fi."""
+    if not links:
+        return
+    labels = ["This laptop", "Same Wi-Fi "]
+    lines = [f"  {labels[min(i, 1)]}: {url}" for i, url in enumerate(links)]
+    if len(links) == 1:
+        lines.append("  (No Wi-Fi address found, so only this laptop can open it.)")
+    log.info("PlacementPilot is running. Open it at:\n%s", "\n".join(lines))
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Start the warm-up in a background thread so the server accepts requests immediately."""
+    show_links(os.environ.get("PP_LINKS", "").split())
     if get_settings().warmup_models:
         threading.Thread(target=warm_up_models, name="warmup", daemon=True).start()
     yield
