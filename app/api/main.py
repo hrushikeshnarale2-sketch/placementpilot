@@ -13,7 +13,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import auth, chat, profile, progress, upload
+from app.api.routes import auth, chat, jobs, profile, progress, upload
 from app.core.config import PROJECT_ROOT, get_settings
 from app.core.logging import get_logger, setup_logging
 
@@ -82,7 +82,7 @@ async def security_headers(request: Request, call_next):
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
                    allow_methods=["*"], allow_headers=["*"])
 
-for module in (auth, profile, upload, chat, progress):
+for module in (auth, profile, upload, chat, progress, jobs):
     app.include_router(module.router)
 
 

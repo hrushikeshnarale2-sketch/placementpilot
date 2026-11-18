@@ -55,6 +55,8 @@ def isolated_env(tmp_path, monkeypatch):
     monkeypatch.setenv("EMBEDDING_MODEL", "hash")
     monkeypatch.setenv("RERANKER_MODEL", "none")
     monkeypatch.setenv("GITHUB_TOKEN", "")
+    monkeypatch.setenv("ADZUNA_APP_ID", "")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "")
     monkeypatch.setattr(cache_mod, "_cache", None)
     monkeypatch.setattr("app.tools.common.time.sleep", lambda s: None)
     get_settings.cache_clear()

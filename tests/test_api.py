@@ -157,3 +157,13 @@ def test_postgres_urls_use_psycopg_driver():
     assert _resolve_url("postgres://u:p@h/db").startswith("postgresql+psycopg://u:p@h/db")
     assert _resolve_url("postgresql://u:p@h/db?sslmode=require") == "postgresql+psycopg://u:p@h/db?sslmode=require"
     assert _resolve_url("sqlite:///:memory:") == "sqlite:///:memory:"
+
+
+def test_jobs_endpoint_explains_missing_keys():
+    """Without Adzuna keys the page gets a clear 503 with the setup hint, not a crash."""
+    from fastapi.testclient import TestClient
+
+    from app.api.main import app
+
+    r = TestClient(app).get("/jobs", params={"role": "Software Engineer"})
+    assert r.status_code == 503 and "ADZUNA_APP_KEY" in r.json()["detail"]

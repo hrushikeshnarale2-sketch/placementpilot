@@ -125,6 +125,34 @@
     finally { UI.busy(btn, false); }
   });
 
+  // ---------- live openings (Adzuna) ----------
+  const money = (n) => "₹" + Math.round(n / 100000 * 10) / 10 + " L";
+  function renderJobs(r) {
+    $("#jobs-empty").classList.add("hidden");
+    $("#jobs-note").classList.toggle("hidden", !r.note);
+    $("#jobs-note").textContent = r.note || "";
+    $("#jobs-caption").textContent = `${r.count ?? r.jobs.length} found · Adzuna, India · snippets only, open a posting for the full JD`;
+    $("#jobs-list").innerHTML = "";
+    if (!r.jobs.length) { $("#jobs-list").append(el("p", { class: "small muted", text: "No open postings found for that search." })); return; }
+    $("#jobs-list").append(...r.jobs.map((j) => {
+      const pay = j.salary_min && !j.salary_predicted ? ` · ${money(j.salary_min)}${j.salary_max && j.salary_max !== j.salary_min ? "–" + money(j.salary_max) : ""}` : "";
+      return el("div", { class: "inline-card", style: "margin:0" },
+        el("div", { class: "row" }, el("a", { href: j.url, target: "_blank", rel: "noopener noreferrer", text: j.title, style: "font-weight:600" }),
+          el("span", { class: "spacer" }), el("span", { class: "caption", text: j.posted })),
+        el("p", { class: "small", style: "margin:.125rem 0 0", text: [j.company, j.location].filter(Boolean).join(" · ") + pay }),
+        j.snippet ? el("p", { class: "small muted", style: "margin:.25rem 0 0", text: j.snippet }) : "");
+    }));
+  }
+  $("#jobs").addEventListener("click", async (e) => {
+    const role = $("#role").value.trim() || profile.target_roles?.[0] || "";
+    const company = $("#company").value.trim() || profile.target_companies?.[0] || "";
+    if (!role) { toast("Enter a role above first, e.g. Software Engineer"); $("#role").focus(); return; }
+    const btn = e.currentTarget; btn.disabled = true; status("Looking for live openings…");
+    try { renderJobs(await PP.liveJobs(role, company)); status(""); }
+    catch (err) { status(""); toast(err.message, "bad"); }
+    finally { btn.disabled = false; }
+  });
+
   $("#github").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     if (!profile.github_username) { toast("Add your GitHub username on the Home page (Edit Profile) first"); return; }

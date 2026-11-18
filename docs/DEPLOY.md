@@ -113,8 +113,8 @@ hf auth login                                              # paste the Write tok
 python scripts/deploy_space.py YOUR_HF_USERNAME/placementpilot --set-secrets
 ```
 
-The script creates the Space, copies `GROQ_API_KEY`, `GOOGLE_API_KEY`, `GITHUB_TOKEN` and
-`TEACHER_CODE` from your `.env` into the Space's encrypted secrets, and always sets the public-site
+The script creates the Space, copies `GROQ_API_KEY`, `GOOGLE_API_KEY`, `GITHUB_TOKEN`,
+`ADZUNA_APP_ID`/`ADZUNA_APP_KEY` and `TEACHER_CODE` from your `.env` into the Space's encrypted secrets, and always sets the public-site
 switches `COOKIE_SECURE=true`, `AUTH_REQUIRED=true` and `DOCS_ENABLED=false`. Only files tracked by
 git are uploaded, so `.env`, local databases and uploaded resumes stay on your PC.
 

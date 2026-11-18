@@ -31,6 +31,9 @@ class Settings(BaseSettings):
 
     # External APIs
     github_token: str | None = None
+    adzuna_app_id: str | None = None  # free keys from developer.adzuna.com; live job postings
+    adzuna_app_key: str | None = None
+    adzuna_country: str = "in"  # Adzuna market: in = India
 
     # Tracing
     langsmith_tracing: bool = False

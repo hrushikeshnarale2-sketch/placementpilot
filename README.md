@@ -41,7 +41,7 @@ checked against the Web Interface Guidelines with 0 automated accessibility viol
 | --- | --- |
 | Generative AI | resume feedback and bullet rewrites, study-plan topic allocation, interview questions, answer grading, cited answers |
 | RAG | hybrid retrieval: BM25 + dense vectors (bge-small) fused with reciprocal rank fusion, metadata filters, cross-encoder reranking (bge-reranker-base), query rewriting, cited answers, low-confidence fallback |
-| Tool calling | 15 LangChain tools with Pydantic schemas: `parse_resume`, `ats_score`, `rewrite_bullets`, `retrieve_jd`, `analyze_github`, `fetch_leetcode_stats`, `fetch_codeforces_stats`, `compute_weak_topics`, `retrieve_company_questions`, `generate_study_plan`, `export_ics`, `create_calendar_events`, `grade_answer`, `save_progress`, `get_progress` |
+| Tool calling | 16 LangChain tools with Pydantic schemas: `parse_resume`, `ats_score`, `rewrite_bullets`, `retrieve_jd`, `analyze_github`, `search_live_jobs`, `fetch_leetcode_stats`, `fetch_codeforces_stats`, `compute_weak_topics`, `retrieve_company_questions`, `generate_study_plan`, `export_ics`, `create_calendar_events`, `grade_answer`, `save_progress`, `get_progress` |
 | AI agents | LangGraph supervisor + 5 sub-agents (one is a subgraph), shared typed state, SQLite checkpointing, human-in-the-loop interrupts |
 | Frameworks | LangChain v1 (`create_agent`, tools, prompts, structured output), LangGraph (StateGraph, `interrupt`, `Command`, `SqliteSaver`) |
 
@@ -190,7 +190,8 @@ Fill in `.env`. You need **one** LLM provider:
 | Gemini | `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.5-flash` (set all four model vars) | free at https://aistudio.google.com |
 | Ollama (local) | `LLM_PROVIDER=ollama`, `LLM_MODEL=llama3.1` (set all four model vars) | none; run `ollama pull llama3.1` |
 
-Optional: `GITHUB_TOKEN` (a classic token with no scopes raises GitHub's limit from 60 to 5,000 requests/hour) and
+Optional: `GITHUB_TOKEN` (a classic token with no scopes raises GitHub's limit from 60 to 5,000 requests/hour),
+`ADZUNA_APP_ID` + `ADZUNA_APP_KEY` (free at developer.adzuna.com) for the Live Openings card and the `search_live_jobs` tool, and
 `LANGSMITH_TRACING=true` with `LANGSMITH_API_KEY` to trace every run in LangSmith.
 
 ```bash
