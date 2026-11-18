@@ -103,6 +103,7 @@ const PP = (() => {
     resume: (userId, value, handlers, threadId) =>
       stream("/resume_graph", { user_id: userId, value, thread_id: threadId }, handlers),
 
+    runCode: (language, code, stdin) => request("POST", "/run_code", { language, code, stdin }),
     liveJobs: (role, company, location) => request("GET", "/jobs?" + new URLSearchParams(
       Object.entries({ role, company, location }).filter(([, v]) => v))),
     getProgress: (userId) => request("GET", `/progress/${encodeURIComponent(userId)}`),

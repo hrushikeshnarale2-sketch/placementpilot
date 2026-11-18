@@ -192,7 +192,8 @@ Fill in `.env`. You need **one** LLM provider:
 
 Optional: `GITHUB_TOKEN` (a classic token with no scopes raises GitHub's limit from 60 to 5,000 requests/hour),
 `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` (free at developer.adzuna.com) for the Live Openings card and the `search_live_jobs` tool,
-`CALENDARIFIC_API_KEY` (free at calendarific.com) so study plans make national holidays half days, and
+`CALENDARIFIC_API_KEY` (free at calendarific.com) so study plans make national holidays half days,
+`CODE_RUNNER_ENABLED` (on by default: the Run Code button in coding interviews uses wandbox.org, no key), and
 `LANGSMITH_TRACING=true` with `LANGSMITH_API_KEY` to trace every run in LangSmith.
 
 ```bash

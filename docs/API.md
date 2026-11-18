@@ -17,6 +17,7 @@ The browser helper `frontend/api.js` wraps every call below (`PP.chat`, `PP.save
 | GET | `/plan/{user_id}` | | latest approved plan, or 404 |
 | PATCH | `/plan/{user_id}/tasks/{index}` | `{"done": true}` | `{index, done, completion}` |
 | GET | `/plan/{user_id}.ics` | | calendar file download |
+| POST | `/run_code` | `{language: python\|cpp\|c\|java\|javascript, code, stdin?}` | runs code on wandbox.org for coding mock interviews: `{ok, status, output, error, compiler}`; 10 runs/minute |
 | GET | `/jobs?role=&company=&location=` | | live job postings from Adzuna (India), preferring `company`; `503` with a setup hint when the keys are missing; 10 requests/minute |
 
 ## Guardrails

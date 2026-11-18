@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     adzuna_country: str = "in"  # Adzuna market: in = India
     calendarific_api_key: str | None = None  # free key from calendarific.com; holidays in study plans
     calendarific_country: str = "IN"
+    code_runner_enabled: bool = True  # "Run Code" in coding interviews, via the public wandbox.org (no key)
+    wandbox_url: str = "https://wandbox.org"
 
     # Tracing
     langsmith_tracing: bool = False

@@ -8,7 +8,7 @@
 
   const round = UI.segmented($("#round"));
   const count = UI.segmented($("#count"));
-  let thread = null, profile = {};
+  let thread = null, profile = {}, sessionRound = "", lastRun = null;
   const status = (t) => { $("#status").textContent = t; };
 
   function feedCard(title, body) {
@@ -28,6 +28,12 @@
     $("#dots").innerHTML = "";
     $("#dots").append(...Array.from({ length: p.total }, (_, i) => el("i", { class: i < p.index ? "on" : "" })));
     $("#answer").value = ""; $("#answer").disabled = false;
+    const coding = sessionRound === "coding";
+    $("#session").classList.toggle("coding", coding);
+    $("#runner").classList.toggle("hidden", !coding);
+    $("#run-out").classList.add("hidden"); lastRun = null;
+    $("#answer").placeholder = coding ? "Write your solution here, run it below, then submit. Ctrl + Enter submits…"
+      : "Answer as you would out loud. Ctrl + Enter submits…";
     $("#submit").disabled = $("#stop").disabled = false;
     $("#ask").scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (UI.canAutofocus()) setTimeout(() => $("#answer").focus(), 150);
@@ -68,6 +74,7 @@
     const r = round.value;
     const roundWord = { technical: "technical", hr: "HR", coding: "coding", managerial: "managerial" }[r];
     thread = `${uid}-interview-${Date.now().toString(36)}`;  // a fresh thread per session
+    sessionRound = r;
     UI.busy(btn, true, " Preparing questions");
     try {
       await step((h) => PP.chat(uid, `Start a ${count.value} question ${roundWord} round mock interview ${role ? `for the ${role} role at` : "for"} ${company}.`, h, thread));
@@ -88,9 +95,29 @@
     }
   }
   $("#submit").addEventListener("click", () => {
-    const v = $("#answer").value.trim();
+    let v = $("#answer").value.trim();
     if (!v) { $("#answer").focus(); return; }
+    // The grader can't run code, so tell it what this exact code printed when the student ran it.
+    if (lastRun && lastRun.code === $("#answer").value) {
+      v += `\n\n[Ran it in ${$("#lang").selectedOptions[0].text}: ${lastRun.ok ? "ran OK" : "failed"}. Output:\n${(lastRun.output || lastRun.error || "(none)").slice(0, 600)}]`;
+    }
     answer(v);
+  });
+
+  // ---------- Run Code (coding rounds, Wandbox) ----------
+  try { const saved = UI.store("pp_lang"); if (saved) $("#lang").value = saved; } catch { /* storage blocked */ }
+  $("#lang").addEventListener("change", () => { try { UI.store("pp_lang", $("#lang").value); } catch { /* ignore */ } });
+  $("#run").addEventListener("click", async (e) => {
+    const btn = e.currentTarget, code = $("#answer").value, out = $("#run-out");
+    if (!code.trim()) { $("#answer").focus(); return; }
+    btn.disabled = true; status("Running your code…");
+    try {
+      const r = await PP.runCode($("#lang").value, code, $("#stdin").value);
+      lastRun = { ...r, code };
+      out.classList.toggle("bad", !r.ok);
+      out.textContent = (r.ok ? "" : `Exit status ${r.status || r.signal}\n`) + [r.output, r.error].filter(Boolean).join("\n") || "(no output)";
+    } catch (err) { lastRun = null; out.classList.add("bad"); out.textContent = err.message; }
+    finally { out.classList.remove("hidden"); btn.disabled = false; status(""); }
   });
   UI.confirmTap($("#stop"), "Tap Again to End", () => answer("stop"));
   UI.guardUnsaved(() => !$("#session").classList.contains("hidden") && !$("#ask").classList.contains("hidden"));

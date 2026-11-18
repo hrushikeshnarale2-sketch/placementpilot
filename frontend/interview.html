@@ -41,6 +41,21 @@
         <div class="row"><span class="caption" id="q-meta"></span><span class="spacer"></span><div class="progress-dots" id="dots"></div></div>
         <p class="question-text" id="q-text"></p>
         <textarea class="field" id="answer" name="answer" autocomplete="off" rows="6" aria-labelledby="q-text" placeholder="Answer as you would out loud. Ctrl&nbsp;+&nbsp;Enter submits…"></textarea>
+        <div id="runner" class="hidden" style="margin-top:.75rem">
+          <div class="row">
+            <label class="sr-only" for="lang">Language</label>
+            <select class="field" id="lang" name="lang" style="width:auto">
+              <option value="cpp">C++</option><option value="java">Java</option><option value="python">Python</option>
+              <option value="c">C</option><option value="javascript">JavaScript</option>
+            </select>
+            <button class="btn" id="run" type="button">Run Code</button>
+            <span class="caption">runs on wandbox.org, a free public sandbox</span>
+          </div>
+          <details style="margin-top:.5rem"><summary class="small">Input (stdin)</summary>
+            <textarea class="field code" id="stdin" name="stdin" autocomplete="off" rows="3" spellcheck="false" placeholder="Input your program reads…"></textarea>
+          </details>
+          <pre class="run-out hidden" id="run-out" aria-live="polite"></pre>
+        </div>
         <div class="row" style="margin-top:.75rem">
           <span class="small muted" id="status" aria-live="polite"></span><span class="spacer"></span>
           <button class="btn btn-plain" id="stop" type="button">End Interview</button>
