@@ -12,7 +12,9 @@
 
   // Already signed in (or logins are off on this server): nothing to do here.
   UI.session.then((acct) => {
-    if (acct && acct.verified === false) showVerify(acct);
+    // Already signed in but not verified (e.g. an older account): no code may exist yet, so ask for one.
+    // A 429 only means a code went out in the last minute, which is fine.
+    if (acct && acct.verified === false) { showVerify(acct); PP.resendCode().catch(() => {}); }
     else if (acct) location.replace(home(acct));
     else if (UI.store("pp_auth") === "off") location.replace("index.html");
   });
