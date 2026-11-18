@@ -7,7 +7,12 @@
   <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <!-- iPhones ignore SVG icons (they show a letter instead), so the home-screen icon is a PNG -->
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-title" content="PlacementPilot">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
