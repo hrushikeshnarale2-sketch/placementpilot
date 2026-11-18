@@ -1,6 +1,7 @@
 """Check the optional API keys in .env actually work, without printing them.
 
-Usage:  python scripts/check_keys.py
+Usage:  python scripts/check_keys.py                      (job search and holiday keys)
+        python scripts/check_keys.py --mail you@gmail.com   (also send a test verification email there)
 """
 
 import sys
@@ -9,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.api.mailer import mail_configured, send_code  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.tools.holidays import holidays_between  # noqa: E402
 from app.tools.jobs_tool import live_jobs  # noqa: E402
@@ -41,5 +43,14 @@ def main() -> None:
         print("Calendarific: no holidays - key missing or rejected (see the API log line above, if any)")
 
 
+def check_mail(to: str) -> None:
+    s = get_settings()
+    print("SMTP set:", mail_configured(), f"({s.smtp_host}:{s.smtp_port})" if s.smtp_host else "")
+    error = send_code(to, "123456", 10)
+    print(f"Email: OK - test code 123456 sent to {to}" if error is None else f"Email: FAILED - {error} (see log above)")
+
+
 if __name__ == "__main__":
     main()
+    if "--mail" in sys.argv:
+        check_mail(sys.argv[sys.argv.index("--mail") + 1])

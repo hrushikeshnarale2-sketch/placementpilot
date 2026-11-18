@@ -43,6 +43,23 @@
         <div class="banner banner-bad hidden" id="error" role="alert"></div>
         <button class="btn btn-primary btn-lg" id="submit" type="submit">Sign In</button>
       </form>
+
+      <form id="verify-form" class="card form hidden" novalidate>
+        <div>
+          <h1>Check your email.</h1>
+          <p class="muted small">We sent a 6-digit code to <strong id="verify-email"></strong>. It works for 10 minutes.
+            Look in Spam if it is not there.</p>
+        </div>
+        <label class="lbl">Code
+          <input class="field" name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                 pattern="[0-9]{6}" placeholder="123456" spellcheck="false">
+        </label>
+        <div class="banner banner-bad hidden" id="verify-error" role="alert"></div>
+        <p class="hint hidden" id="verify-note" role="status"></p>
+        <button class="btn btn-primary btn-lg" id="verify-submit" type="submit">Verify Email</button>
+        <button class="btn" id="resend" type="button">Send a New Code</button>
+        <button class="btn" id="verify-out" type="button">Use a Different Email</button>
+      </form>
     </div>
   </main>
   <script src="api.js"></script>

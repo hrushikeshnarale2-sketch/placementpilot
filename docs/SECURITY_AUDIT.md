@@ -33,6 +33,16 @@ of these 20 attacks apply and what stops each one.
 - **Phone numbers at the end of a sentence were not masked.** "Call +91 98765 43210." was missed because of the
   full stop, so the number reached the LLM. The pattern now treats only `.<digit>` as a decimal.
 
+## Added after the audit: email verification
+
+- **Format:** ASCII-only pattern plus NFKC (#2 above).
+- **Domain:** a DNS MX lookup refuses domains that cannot receive mail (`app/api/email_check.py`). If DNS
+  cannot be reached, sign-up is allowed, so a network fault never locks students out.
+- **Ownership:** a 6-digit code from `secrets` (#8) is mailed to the address. Only its SHA-256 is stored. It is
+  compared in constant time (#9), expires in 10 minutes, works once, and locks after 5 wrong tries. A new code
+  can be sent once a minute, at most 5 an hour, so a guesser gets about 25 tries an hour out of a million.
+  Until the code is entered, every route except sign-in, `/auth/me` and the code routes answers 403.
+
 ## What depends on deployment, not code
 
 - `TRUSTED_PROXY_HOPS=1` assumes Hugging Face's proxy appends one `X-Forwarded-For` entry. If sign-in limits

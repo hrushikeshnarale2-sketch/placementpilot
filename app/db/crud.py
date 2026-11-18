@@ -1,5 +1,6 @@
 """CRUD helpers. Every function takes an optional `db_url` so tests can use a temp database."""
 
+import hmac
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
@@ -9,6 +10,7 @@ from app.core.schemas import Profile
 from app.db.base import session_scope
 from app.db.models import (
     AccountRow,
+    EmailVerificationRow,
     GuardEventRow,
     InterviewAnswerRow,
     InterviewSessionRow,
@@ -264,3 +266,47 @@ def list_students(db_url: str | None = None) -> list[dict]:
     with session_scope(db_url) as s:
         rows = s.scalars(select(AccountRow).where(AccountRow.role == "student").order_by(AccountRow.created_at.desc()))
         return [{k: v for k, v in _account_dict(r).items() if k != "password_hash"} for r in rows]
+
+
+# ---------- email verification ----------
+
+def _aware(value: datetime | None) -> datetime | None:
+    return value.replace(tzinfo=UTC) if value is not None and value.tzinfo is None else value  # SQLite drops tz
+
+
+def email_verified(account_id: int, db_url: str | None = None) -> bool:
+    with session_scope(db_url) as s:
+        row = s.get(EmailVerificationRow, account_id)
+        return bool(row and row.verified_at)
+
+
+def save_email_code(account_id: int, code_hash: str, minutes: int, db_url: str | None = None) -> None:
+    """Store a new code (replacing any older one) and reset the wrong-guess counter."""
+    now = datetime.now(UTC)
+    with session_scope(db_url) as s:
+        row = s.get(EmailVerificationRow, account_id) or EmailVerificationRow(account_id=account_id)
+        row.code_hash, row.expires_at, row.sent_at, row.attempts = code_hash, now + timedelta(minutes=minutes), now, 0
+        s.add(row)
+
+
+def last_code_sent(account_id: int, db_url: str | None = None) -> datetime | None:
+    with session_scope(db_url) as s:
+        row = s.get(EmailVerificationRow, account_id)
+        return _aware(row.sent_at) if row else None
+
+
+def check_email_code(account_id: int, code_hash: str, max_attempts: int, db_url: str | None = None) -> str:
+    """"ok" (now verified), "wrong", "expired", "locked" (too many wrong guesses) or "none" (no code sent)."""
+    with session_scope(db_url) as s:
+        row = s.get(EmailVerificationRow, account_id)
+        if row is None or not row.code_hash:
+            return "none"
+        if row.attempts >= max_attempts:
+            return "locked"
+        if _aware(row.expires_at) < datetime.now(UTC):
+            return "expired"
+        if not hmac.compare_digest(row.code_hash, code_hash):
+            row.attempts += 1
+            return "locked" if row.attempts >= max_attempts else "wrong"
+        row.verified_at, row.code_hash = datetime.now(UTC), None  # one use only
+        return "ok"

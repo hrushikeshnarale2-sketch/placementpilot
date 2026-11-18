@@ -80,8 +80,8 @@ def end_session(request: Request, response: Response) -> None:
     response.delete_cookie(COOKIE, path="/")
 
 
-def current_account(request: Request) -> dict | None:
-    """Dependency: the signed-in account. None only when logins are switched off; otherwise 401 if signed out."""
+def signed_in_account(request: Request) -> dict | None:
+    """Dependency: the signed-in account, verified email or not. None when logins are off; 401 if signed out."""
     if not auth_enabled():
         return None
     token = request.cookies.get(COOKIE)
@@ -91,7 +91,43 @@ def current_account(request: Request) -> dict | None:
     return account
 
 
+def current_account(request: Request) -> dict | None:
+    """Dependency for everything else: signed in *and* (when verification is on) the email is confirmed."""
+    account = signed_in_account(request)
+    if account is not None and not is_verified(account):
+        # The header lets the browser send the student to the code screen without reading the body.
+        raise HTTPException(403, "Please verify your email first.", headers={"X-PP-Verify": "required"})
+    return account
+
+
 Account = Depends(current_account)
+SignedIn = Depends(signed_in_account)
+
+
+# ---------- email verification ----------
+
+CODE_MINUTES = 10
+MAX_CODE_ATTEMPTS = 5
+RESEND_AFTER_S = 60
+
+
+def verification_required() -> bool:
+    """On when EMAIL_VERIFICATION is true and an SMTP server is configured (otherwise no code could arrive)."""
+    from app.api.mailer import mail_configured
+
+    return get_settings().email_verification and mail_configured()
+
+
+def is_verified(account: dict) -> bool:
+    return not verification_required() or crud.email_verified(account["id"])
+
+
+def new_code() -> str:
+    return f"{secrets.randbelow(10**6):06d}"  # secrets, not random: the code must not be predictable
+
+
+def code_hash(account_id: int, code: str) -> str:
+    return hashlib.sha256(f"{account_id}:{code}".encode()).hexdigest()
 
 
 def own(account: dict | None, user_id: str, *, read: bool = False) -> None:

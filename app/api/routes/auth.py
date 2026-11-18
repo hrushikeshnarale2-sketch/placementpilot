@@ -1,6 +1,7 @@
 """Sign up, sign in, sign out, and the teacher's list of students."""
 
 import hmac
+from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -8,6 +9,8 @@ from pydantic import BaseModel, Field
 
 from app.api import auth
 from app.api.client import client_ip
+from app.api.email_check import domain_accepts_mail
+from app.api.mailer import send_code
 from app.api.ratelimit import RateLimiter
 from app.core.config import get_settings
 from app.db import crud
@@ -15,6 +18,7 @@ from app.tools.progress_tools import progress_summary
 
 router = APIRouter(tags=["accounts"])
 login_limiter = RateLimiter(limit=8, window_s=60)  # slows down password guessing
+code_limiter = RateLimiter(limit=5, window_s=3600)  # new codes per account per hour: 5 codes x 5 guesses max
 
 
 class SignUp(BaseModel):
@@ -30,13 +34,35 @@ class SignIn(BaseModel):
     password: str = Field(max_length=200)
 
 
+class VerifyCode(BaseModel):
+    code: str = Field(pattern=r"^\s*\d{6}\s*$")
+
+
 class PasswordChange(BaseModel):
     current_password: str = Field(max_length=200)
     new_password: str = Field(min_length=auth.MIN_PASSWORD, max_length=200)
 
 
-def _public(account: dict) -> dict:
-    return {"auth": True, **{k: account[k] for k in ("user_id", "name", "email", "role")}}
+def _public(account: dict, **extra: object) -> dict:
+    return {"auth": True, **{k: account[k] for k in ("user_id", "name", "email", "role")},
+            "verified": auth.is_verified(account), **extra}
+
+
+def _send_new_code(account: dict) -> dict:
+    """Make, store and email a fresh code. Returns {code_sent, mail_error?} for the response."""
+    code = auth.new_code()
+    crud.save_email_code(account["id"], auth.code_hash(account["id"], code), auth.CODE_MINUTES)
+    error = send_code(account["email"], code, auth.CODE_MINUTES)
+    return {"code_sent": error is None, **({"mail_error": error} if error else {})}
+
+
+def _check_domain(email: str) -> None:
+    """Refuse domains that cannot receive mail. Unknown (DNS unreachable) is let through."""
+    if not get_settings().email_check_domain:
+        return
+    domain = email.rsplit("@", 1)[1]
+    if domain_accepts_mail(domain) is False:
+        raise HTTPException(400, f"No mail server answers for \"{domain}\". Check the spelling of your email.")
 
 
 @router.post("/auth/signup")
@@ -46,6 +72,7 @@ def sign_up(body: SignUp, request: Request, response: Response) -> dict:
     email = auth.normalise_email(body.email)
     if not auth.EMAIL.match(email):
         raise HTTPException(400, "Enter a valid email address.")
+    _check_domain(email)
     if body.role == "teacher":
         code = get_settings().teacher_code
         if not code:
@@ -57,7 +84,8 @@ def sign_up(body: SignUp, request: Request, response: Response) -> dict:
     if account is None:
         raise HTTPException(409, "An account with this email already exists. Sign in instead.")
     auth.start_session(response, account["id"])
-    return _public(account)
+    extra = _send_new_code(account) if auth.verification_required() else {}
+    return _public(account, **extra)
 
 
 @router.post("/auth/login")
@@ -70,7 +98,42 @@ def sign_in(body: SignIn, request: Request, response: Response) -> dict:
     if account is None or not auth.verify_password(body.password, account["password_hash"]):
         raise HTTPException(401, "Email or password is not right.")
     auth.start_session(response, account["id"])
+    extra = {}
+    if not auth.is_verified(account):  # e.g. signed up before verification existed, or the old code expired
+        last = crud.last_code_sent(account["id"])
+        if last is None or (datetime.now(UTC) - last).total_seconds() > auth.CODE_MINUTES * 60:
+            extra = _send_new_code(account)
+    return _public(account, **extra)
+
+
+@router.post("/auth/verify")
+def verify_email(body: VerifyCode, account: dict | None = auth.SignedIn) -> dict:
+    """Confirm the email with the 6-digit code that was mailed to it."""
+    if account is None or auth.is_verified(account):
+        return _public(account) if account else {"auth": False}
+    result = crud.check_email_code(account["id"], auth.code_hash(account["id"], body.code.strip()),
+                                   auth.MAX_CODE_ATTEMPTS)
+    messages = {"wrong": "That code is not right. Check the latest email and try again.",
+                "expired": "That code has expired. Send a new one.",
+                "locked": "Too many wrong tries. Send a new code.",
+                "none": "No code has been sent yet. Send one first."}
+    if result != "ok":
+        raise HTTPException(400, messages[result])
     return _public(account)
+
+
+@router.post("/auth/verify/resend")
+def resend_code(account: dict | None = auth.SignedIn) -> dict:
+    """Email a new code. At most one a minute and five an hour per account."""
+    if account is None or auth.is_verified(account):
+        return {"code_sent": False, "verified": True}
+    last = crud.last_code_sent(account["id"])
+    if last is not None:
+        wait = auth.RESEND_AFTER_S - (datetime.now(UTC) - last).total_seconds()
+        if wait > 0:
+            raise HTTPException(429, f"Wait {int(wait) + 1} s before asking for another code.")
+    code_limiter.check("code:" + str(account["id"]))
+    return _send_new_code(account)
 
 
 @router.post("/auth/logout")
@@ -95,7 +158,7 @@ def change_password(body: PasswordChange, request: Request, account: dict | None
 
 
 @router.post("/auth/logout-all")
-def sign_out_everywhere(request: Request, response: Response, account: dict | None = auth.Account) -> dict:
+def sign_out_everywhere(request: Request, response: Response, account: dict | None = auth.SignedIn) -> dict:
     """Sign out on every device, including this one."""
     if account is None:
         raise HTTPException(400, "Logins are switched off on this server.")
@@ -105,7 +168,7 @@ def sign_out_everywhere(request: Request, response: Response, account: dict | No
 
 
 @router.get("/auth/me")
-def me(account: dict | None = auth.Account) -> dict:
+def me(account: dict | None = auth.SignedIn) -> dict:
     """Who is signed in. `{"auth": false}` means logins are switched off on this server."""
     return _public(account) if account else {"auth": False}
 

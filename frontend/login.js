@@ -12,9 +12,51 @@
 
   // Already signed in (or logins are off on this server): nothing to do here.
   UI.session.then((acct) => {
-    if (acct) location.replace(home(acct));
+    if (acct && acct.verified === false) showVerify(acct);
+    else if (acct) location.replace(home(acct));
     else if (UI.store("pp_auth") === "off") location.replace("index.html");
   });
+
+  // ---- email code step ----
+  const vform = $("#verify-form"), vbox = $("#verify-error"), vnote = $("#verify-note");
+  let verifying = null;
+  const say = (box, text) => { box.textContent = text; box.classList.toggle("hidden", !text); };
+  function showVerify(acct, sent = true) {
+    verifying = acct;
+    form.classList.add("hidden");
+    vform.classList.remove("hidden");
+    $("#verify-email").textContent = acct.email;
+    say(vbox, sent ? "" : acct.mail_error || "The email could not be sent. Press Send a New Code.");
+    vform.elements.code.focus();
+  }
+  vform.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = vform.elements.code;
+    input.value = input.value.replace(/\D/g, "");
+    if (!input.checkValidity()) { say(vbox, "Enter the 6 digits from the email."); input.focus(); return; }
+    const btn = $("#verify-submit");
+    UI.busy(btn, true, " Checking");
+    try {
+      const acct = await PP.verifyEmail(input.value);
+      UI.remember(acct);
+      await launch(hero);
+      location.href = home(acct);
+    } catch (err) {
+      say(vbox, err.message);
+      UI.busy(btn, false);
+    }
+  });
+  $("#resend").addEventListener("click", async () => {
+    const btn = $("#resend");
+    UI.busy(btn, true, " Sending");
+    try {
+      const r = await PP.resendCode();
+      say(vbox, r.code_sent ? "" : r.mail_error || "");
+      say(vnote, r.code_sent ? `A new code is on its way to ${verifying.email}.` : "");
+    } catch (err) { say(vbox, err.message); say(vnote, ""); }
+    UI.busy(btn, false);
+  });
+  $("#verify-out").addEventListener("click", () => UI.signOut());
 
   function render() {
     const up = mode === "up";
@@ -46,6 +88,7 @@
         ? await PP.signUp({ name: f.name.value.trim(), email, password, role, teacher_code: role === "teacher" ? f.teacher_code.value : null })
         : await PP.signIn(email, password);
       UI.remember(acct);
+      if (acct.verified === false) { UI.busy(btn, false); showVerify(acct, acct.code_sent !== false); return; }
       await launch(hero);
       location.href = home(acct);
     } catch (err) {

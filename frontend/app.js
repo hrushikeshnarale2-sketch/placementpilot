@@ -34,6 +34,7 @@ const UI = (() => {
     if (!me.auth) { store("pp_auth", "off"); store("pp_account", null); return null; }  // logins switched off
     if (me.signedOut) { store("pp_auth", "on"); forget(); if (!onLogin) location.replace("login.html"); return null; }
     remember(me);
+    if (me.verified === false && !onLogin) location.replace("login.html");  // the code screen is there
     return me;
   }).catch(() => account());  // server unreachable: keep what we had, the page will show its own error
   async function signOut() {

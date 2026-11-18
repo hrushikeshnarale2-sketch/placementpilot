@@ -269,6 +269,14 @@ data. Teachers create an account with the `TEACHER_CODE` from `.env` and get a S
 student's resume score, plan progress and interview results (read-only). Set `AUTH_REQUIRED=false` to
 run without logins on your own machine. Details: [docs/API.md](docs/API.md#accounts).
 
+**Email checks.** Sign-up refuses domains with no mail server (DNS MX lookup, so `asha@gmial.con` fails),
+and once SMTP is set up, it mails a 6-digit code that the student must enter before using the app. The code
+is stored hashed, expires in 10 minutes, and locks after 5 wrong tries. A new code can be sent once a minute,
+at most 5 an hour. Free senders: Gmail with an [app password](https://myaccount.google.com/apppasswords)
+(`SMTP_HOST=smtp.gmail.com`) or Brevo (SMTP, or its HTTPS API with `BREVO_API_KEY` where a host blocks mail
+ports). With no sender set up, the code step is skipped.
+Test it: `python scripts/check_keys.py --mail you@gmail.com`.
+
 ### Hosting
 
 To put the site online, see [docs/DEPLOY.md](docs/DEPLOY.md). It covers a free Oracle Cloud server

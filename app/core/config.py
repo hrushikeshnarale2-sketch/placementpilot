@@ -67,6 +67,16 @@ class Settings(BaseSettings):
     trusted_proxy_hops: int = 0
     proxy_secret: str | None = None  # shared with the Cloudflare Worker, which sends it in X-PP-Proxy
 
+    # Email checks at sign-up (see app/api/email_check.py and app/api/mailer.py)
+    email_check_domain: bool = True  # refuse domains that cannot receive mail (DNS MX lookup)
+    email_verification: bool = True  # send a 6-digit code; only takes effect once SMTP_HOST is set
+    smtp_host: str | None = None  # smtp.gmail.com (Gmail app password) or smtp-relay.brevo.com
+    smtp_port: int = 587  # 587 = STARTTLS, 465 = TLS from the start
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    mail_from: str | None = None  # e.g. "PlacementPilot <you@gmail.com>"; defaults to SMTP_USER
+    brevo_api_key: str | None = None  # Brevo's HTTPS API instead of SMTP, for hosts that block mail ports
+
     # Calendar
     enable_google_calendar: bool = False
     google_client_secrets_file: str = "credentials.json"
