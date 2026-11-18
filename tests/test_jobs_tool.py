@@ -72,3 +72,12 @@ def test_company_matching_uses_aliases():
     assert same_company("Infosys Limited", "Infosys")
     assert not same_company("Wipro", "Infosys")
     assert jobs_tool.canonical("Amazon Development Centre India Pvt Ltd") == "amazon"
+
+
+def test_titles_must_fit_the_role():
+    assert jobs_tool.matches_role("Associate Software Engineer", "Software Engineer")
+    assert not jobs_tool.matches_role("Senior Product Manager, AI", "Software Engineer")
+    assert jobs_tool.matches_role("Java Developer", "SDE")
+    jobs = [{"title": "Senior Product Manager"}, {"title": "Backend Software Engineer"}]
+    assert jobs_tool.relevant(jobs, "Software Engineer") == [{"title": "Backend Software Engineer"}]
+    assert jobs_tool.relevant([{"title": "Chef"}], "Software Engineer") == [{"title": "Chef"}]

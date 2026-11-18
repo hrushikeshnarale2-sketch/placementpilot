@@ -49,7 +49,7 @@ def adzuna_search(what: str, where: str, country: str, results: int) -> dict:
     """One search call (cached). Errors come back as {"error": ...} so they are not cached."""
     settings = get_settings()
     params = {"app_id": settings.adzuna_app_id, "app_key": settings.adzuna_app_key, "what": what,
-              "results_per_page": results, "sort_by": "date", "content-type": "application/json"}
+              "results_per_page": results, "content-type": "application/json"}  # default order is relevance
     if where:
         params["where"] = where
     try:
@@ -83,6 +83,25 @@ def same_company(name: str, company: str) -> bool:
     return bool(got) and (want == got or want in got)
 
 
+ROLE_WORDS = {"sde": {"software", "developer", "engineer", "sde"}, "swe": {"software", "engineer", "swe"},
+              "ml": {"ml", "machine", "learning"}, "ai": {"ai", "machine", "learning"}}
+IGNORED = {"senior", "junior", "lead", "the", "and", "for", "intern", "trainee", "associate", "graduate", "fresher"}
+
+
+def matches_role(title: str, role: str) -> bool:
+    """A posting fits when its title shares a real word with the role ("Software Engineer" vs "Java Developer"
+    shares nothing, "Associate Software Engineer" does). Keeps "Senior Product Manager" out of an SDE search."""
+    words = {w for w in re.findall(r"[a-z]+", role.lower()) if w not in IGNORED and (len(w) > 2 or w in ROLE_WORDS)}
+    wanted = set().union(*(ROLE_WORDS.get(w, {w}) for w in words)) if words else set()
+    return not wanted or bool(wanted & set(re.findall(r"[a-z]+", title.lower())))
+
+
+def relevant(jobs: list[dict], role: str) -> list[dict]:
+    """Postings whose title fits the role; all of them if none do (better something than nothing)."""
+    fitting = [j for j in jobs if matches_role(j["title"], role)]
+    return fitting or jobs
+
+
 def live_jobs(role: str, company: str | None = None, location: str | None = None, n: int = 10) -> dict:
     """Current postings for a role, preferring the given company. Returns the tool's error shape on failure."""
     settings = get_settings()
@@ -94,13 +113,13 @@ def live_jobs(role: str, company: str | None = None, location: str | None = None
         bad_key = data.get("status") in (401, 403)
         return tool_error(f"Adzuna search failed: {data['error']}",
                           NO_KEYS_HINT if bad_key else "Try again in a minute, or paste a JD instead.")
-    jobs = [normalise(r) for r in data.get("results", [])]
+    jobs = relevant([normalise(r) for r in data.get("results", [])], role)
     at_company = [j for j in jobs if company and same_company(j["company"], company)]
     note = ""
     if company and not at_company:
         # Postings for the role elsewhere are still useful; say plainly that the company itself had none.
         data = adzuna_search(role, (location or "").strip(), settings.adzuna_country, MAX_RESULTS)
-        jobs = [normalise(r) for r in data.get("results", [])] if "error" not in data else []
+        jobs = relevant([normalise(r) for r in data.get("results", [])], role) if "error" not in data else []
         note = f"No live {role} postings from {company} right now; these are from other companies."
     elif company:
         jobs = at_company
