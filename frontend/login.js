@@ -118,17 +118,10 @@
       <div class="lh-stage">
         <div class="lh-rays"></div><div class="lh-halo"></div>
         <svg class="lh-mark" viewBox="0 0 200 200" aria-hidden="true">
-          <defs>
-            <clipPath id="lh-clip">${shapes('transform="translate(0 5)"')}</clipPath>
-            <linearGradient id="lh-shine" x1="0" x2="1">
-              <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/>
-              <stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          </defs>
           <g transform="translate(0 5)">
             <g class="lh-fill">${shapes()}</g>
             <g class="lh-line">${shapes('pathLength="1"')}</g>
           </g>
-          <g clip-path="url(#lh-clip)"><rect class="lh-sheen" x="0" y="-20" width="70" height="240" fill="url(#lh-shine)" transform-origin="35 100" style="rotate:18deg"/></g>
         </svg>
         <div class="lh-streak"></div>
       </div>`;

@@ -647,39 +647,4 @@ const UI = (() => {
   });
   UI.decorate();
 
-  /* The logo is lit by one SVG light. Its direction eases toward the pointer, so the bevel
-     highlight slides around the wings as the mouse moves. */
-  const defs = document.createElement("div");
-  defs.setAttribute("aria-hidden", "true");
-  defs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
-  defs.innerHTML = `<svg width="0" height="0"><filter id="pp-bevel" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="blur"/>
-    <feSpecularLighting in="blur" surfaceScale="5" specularConstant="1.05" specularExponent="16" lighting-color="#fff" result="spec">
-      <feDistantLight id="pp-light" azimuth="235" elevation="48"/></feSpecularLighting>
-    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
-    <feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k2="1" k3="0.55" result="lit"/>
-    <feOffset in="blur" dy="-3" result="up"/>
-    <feComposite in="SourceAlpha" in2="up" operator="out" result="rim"/>
-    <feFlood flood-color="#4a1706" flood-opacity="0.5"/><feComposite in2="rim" operator="in" result="shade"/>
-    <feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="sb"/><feOffset in="sb" dy="5" result="so"/>
-    <feFlood flood-color="#000" flood-opacity="0.28"/><feComposite in2="so" operator="in" result="drop"/>
-    <feMerge><feMergeNode in="drop"/><feMergeNode in="lit"/><feMergeNode in="shade"/></feMerge>
-  </filter></svg>`;
-  document.body.append(defs);
-  const light = defs.querySelector("#pp-light");
-  let az = 235, target = 235, spinning = 0;
-  const ease = () => {
-    const d = ((target - az + 540) % 360) - 180;   // shortest way round the circle
-    az += d * 0.12;
-    light.setAttribute("azimuth", az.toFixed(1));
-    spinning = Math.abs(d) > 0.3 ? requestAnimationFrame(ease) : 0;
-  };
-  document.addEventListener("pointermove", (e) => {
-    if (calm.matches) return;
-    const logo = [...document.querySelectorAll(".lh-mark, .brand-mark")].find((m) => m.getBoundingClientRect().width);
-    if (!logo) return;
-    const r = logo.getBoundingClientRect();
-    target = (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
-    if (!spinning) spinning = requestAnimationFrame(ease);
-  }, { passive: true });
 })();

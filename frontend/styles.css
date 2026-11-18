@@ -423,7 +423,8 @@ textarea.field.code, #session.coding #answer { font-family: ui-monospace, SFMono
 .ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .ring-text strong { font-family: var(--font-display); font-size: 2.25rem; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .ring-text span { font-size: 0.75rem; color: var(--text-2); margin-top: 0.25rem; }
-.stat { display: grid; gap: 0.125rem; }
+/* align-content: start, so a stat card stretched to its row's height keeps the same gaps as its neighbours */
+.stat { display: grid; gap: 0.125rem; align-content: start; }
 .stat strong { font-family: var(--font-display); font-size: 2rem; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 0.8125rem; color: var(--text-2); }
 
@@ -470,7 +471,8 @@ textarea.field.code, #session.coding #answer { font-family: ui-monospace, SFMono
 }
 .composer textarea {
   flex: 1; border: 0; background: transparent; resize: none; font: inherit; font-size: 1rem; color: var(--text);
-  padding: 0.375rem 0; max-height: 10rem; min-height: 1.5rem; outline: none; line-height: 1.45;
+  /* one line is exactly as tall as the send button, so the button sits centred with equal gaps */
+  padding: calc((2rem - 1.45rem) / 2) 0; max-height: 10rem; min-height: 2rem; outline: none; line-height: 1.45;
 }
 .send {
   width: 2rem; height: 2rem; border-radius: 50%; border: 0; cursor: pointer; flex: none;
@@ -481,7 +483,7 @@ textarea.field.code, #session.coding #answer { font-family: ui-monospace, SFMono
 .send[disabled] { opacity: 0.3; pointer-events: none; }
 .suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
 .suggestion {
-  appearance: none; font: inherit; font-size: 0.875rem; cursor: pointer; text-align: left;
+  appearance: none; font: inherit; font-size: 0.875rem; cursor: pointer; text-align: center; text-wrap: balance;  /* wraps centred on a phone */
   background: var(--surface); color: var(--text); border: 0.5px solid var(--separator); border-radius: var(--radius-sm); padding: 0.5rem 1.125rem;
   box-shadow: var(--shadow-sm); transition: transform 100ms ease-out, box-shadow 250ms var(--ease);
 }
@@ -573,7 +575,7 @@ label.task { cursor: pointer; }
 .auth h1 { font-size: 1.375rem; font-weight: 500; letter-spacing: -0.015em; margin: 0 0 0.25rem; }
 .auth .card { padding: 1.75rem; }
 .auth .form { gap: 0.875rem; }
-.auth .seg { width: 100%; } .auth .seg button { flex: 1; }
+.auth .seg, .seg.seg-full { display: grid; width: 100%; } .auth .seg button { flex: 1; }
 .auth .btn-primary { width: 100%; }
 .num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -610,9 +612,7 @@ label.task { cursor: pointer; }
   transition: opacity 400ms var(--ease), scale 400ms var(--ease);
 }
 .lh-mark {
-  width: 100%; height: 100%; overflow: visible; display: block;
-  /* the shadow falls away from the light, so it moves opposite the pointer */
-  filter: drop-shadow(calc(var(--lx) * -5px) calc(4px + var(--ly) * -5px) 8px rgba(20, 20, 19, 0.28));
+  width: 100%; height: 100%; overflow: visible; display: block;  /* flat: no bevel, no shadow */
   animation: lh-float 7s 2.2s ease-in-out infinite;
 }
 .lh-mark .body { fill: currentColor; } .lh-mark .wing { fill: #d97757; }
@@ -622,7 +622,6 @@ label.task { cursor: pointer; }
   stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke;
   animation: lh-draw 0.8s calc(var(--i) * 90ms) cubic-bezier(.6,.1,.3,1) both, lh-line-out 0.5s 1.05s ease forwards; }
 .lh-mark .lh-line .wing { stroke: #d97757; }
-.lh-sheen { transform: translateX(-140px); animation: lh-sheen 6s 2.6s cubic-bezier(.45,.05,.25,1) infinite; }
 .lh-streak {
   position: absolute; left: 50%; top: 82%; width: 17rem; height: 2px; margin-left: -8.5rem; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--lh-ray) 30%, #fff 50%, var(--lh-ray) 70%, transparent);
@@ -644,8 +643,8 @@ html.lh-busy { overflow: hidden; }
 .auth.is-splash #auth-form { animation: lh-form-in 0.7s 2.55s var(--ease-out) both; }
 /* Signed in: the form steps back while the logo becomes a plane and flies to the top-left logo */
 .logo-hero.is-launch .lh-word, .auth:has(.is-launch) #auth-form { transition: opacity 300ms ease, translate 300ms ease; opacity: 0; translate: 0 12px; }
-.logo-hero.is-launch .lh-mark { animation: none; filter: drop-shadow(0 6px 10px rgba(20, 20, 19, 0.3)); }
-.logo-hero.is-launch .lh-sheen, .logo-hero.is-launch .lh-line { display: none; }
+.logo-hero.is-launch .lh-mark { animation: none; }
+.logo-hero.is-launch .lh-line { display: none; }
 .logo-hero.is-launch .lh-rays { animation: lh-flare 0.9s ease-out forwards; }
 
 @keyframes lh-draw { to { stroke-dashoffset: 0; } }
@@ -657,7 +656,6 @@ html.lh-busy { overflow: hidden; }
 @keyframes lh-halo-in { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0.85; } }
 @keyframes lh-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
 @keyframes lh-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
-@keyframes lh-sheen { 0% { transform: translateX(-140px); } 30%, 100% { transform: translateX(260px); } }
 @keyframes lh-streak { 0% { transform: scaleX(0); opacity: 0; } 30% { opacity: 1; } 60% { transform: scaleX(1); opacity: 0.9; } 100% { transform: scaleX(1.15); opacity: 0; } }
 @keyframes lh-wipe { from { clip-path: inset(0 100% 0 0); translate: -6px 0; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
 @keyframes lh-form-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
@@ -667,7 +665,7 @@ html.lh-busy { overflow: hidden; }
   /* no drawing, spinning or floating: the logo simply appears with its glow */
   .logo-hero * { animation-delay: 0s !important; }
   .lh-rays { opacity: 0.3; } .lh-halo { opacity: 0.85; }
-  .lh-sheen, .lh-streak { display: none; }
+  .lh-streak { display: none; }
   .logo-hero.is-launch .lh-rays { animation: none; }
 }
 
@@ -717,7 +715,8 @@ html.lh-busy { overflow: hidden; }
 html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important; }
 /* Narrower screens: the name pill goes (the name is on the home page anyway), so the nav keeps
    Sign Out and the toggle on the first row and every link fits. */
-@media (max-width: 900px) { .user-pill, .acct-name, .acct-chev { display: none; } .acct-btn { padding: 0.1875rem; } }
+/* .acct .acct-btn: must outrank the base .acct-btn rule further down, or the button stays wider than it is tall */
+@media (max-width: 900px) { .user-pill, .acct-name, .acct-chev { display: none; } .acct .acct-btn { padding: 0.1875rem; } }
 @media (max-width: 700px) { .theme-toggle { width: 2rem; height: 2rem; } }
 
 /* ---------- account menu (the name in the nav) ---------- */
@@ -825,12 +824,11 @@ html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, co
   .card.link-card, .stat.card, .card.tilt, .tile, .link-card::after, .stat.card::after { transition: none; }
   .card:hover .tile { transform: none; }
 }
-.empty > .tile, .tile-host > .tile { margin: 0 auto 0.75rem; }
+.empty > .tile, .tile-host > .tile { margin: 0 auto 1rem; }
 .tile-host { display: block; }
 .drop:hover .tile { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
 
-/* ---------- the same 3D look everywhere: logo, avatar, buttons, toggle, menu ---------- */
-.brand-mark > g, .lh-fill { filter: url(#pp-bevel); }
+/* ---------- the same 3D look on avatar, buttons, toggle and menu (the logo stays flat) ---------- */
 .tile-xs { --t: 1.625rem; }
 .tile-xs svg { width: 56%; height: 56%; }
 .acct-item svg { color: inherit; }
