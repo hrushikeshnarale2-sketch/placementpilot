@@ -2,7 +2,7 @@
 
 The API and the web pages run as one Docker container, so any host that runs a Dockerfile works.
 The app loads two models (embeddings and a reranker) and needs about 2 GB of memory, which rules
-out most free tiers (Render and Railway give 0.5 GB). Three options that cost nothing:
+out most free tiers (Render and Railway give 0.5 GB). Options:
 
 ## Option 1: Oracle Cloud free server (always on, data kept)
 
@@ -59,7 +59,41 @@ Things to know about this option:
   (see <https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>).
   If the site stops answering, start the instance again from the console.
 
-## Option 2: Hugging Face Spaces + your own domain (recommended, free)
+**D. Your own domain with HTTPS (Cloudflare Tunnel, free)**
+
+The tunnel is a small container that dials out from the server to Cloudflare, so visitors reach the
+site through Cloudflare's HTTPS and the server needs no open web port. Its IP address stays private,
+and nobody can skip Cloudflare to fake their address and dodge the sign-in limits.
+
+1. Put the domain on Cloudflare: Option 2, step 6, points 1 to 4 (nameservers at the registrar).
+2. Cloudflare dashboard -> **Zero Trust** -> **Networks** -> **Tunnels** -> **Create a tunnel** ->
+   **Cloudflared** -> name it `placementpilot` -> **Save**. On the install page, copy the long token
+   after `--token` (or `service install`). Skip the install commands: Docker runs cloudflared for you.
+3. Next page, **Public hostname**: subdomain empty, domain `yourdomain.in`, path empty,
+   service type **HTTP**, URL `app:8000` -> **Save**. Cloudflare creates the DNS record itself.
+4. On the server, `nano .env` and set:
+
+   ```
+   COOKIE_SECURE=true
+   DOCS_ENABLED=false
+   CLIENT_IP_HEADER=cf-connecting-ip
+   PP_BIND=127.0.0.1
+   COMPOSE_PROFILES=tunnel
+   TUNNEL_TOKEN=the-token-from-point-2
+   ```
+
+5. `sudo docker compose up -d` and open `https://yourdomain.in`. The tunnel shows **Healthy** in
+   Cloudflare. `http://YOUR_SERVER_IP` stops answering, which is intended.
+6. Optional: remove the port 80 ingress rule from the Oracle security list (A5); nothing uses it now.
+
+With the tunnel, the Oracle server keeps its own SQLite database on a Docker volume, so Neon is not
+needed. Option 2's step 8 (rate limit rule, Bot Fight Mode, Groq usage limit) applies here too.
+
+## Option 2: Hugging Face Spaces + your own domain (needs Hugging Face PRO)
+
+Docker Spaces on free CPU now need a PRO subscription (creating one fails with
+`402 Payment Required`). Static Spaces are still free, but this app needs Docker. Use Option 1 unless
+you already pay for PRO.
 
 ### How the pieces fit
 

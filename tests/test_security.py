@@ -24,9 +24,10 @@ def make_request(peer: str = "10.0.0.9", **headers: str) -> Request:
 @pytest.fixture
 def proxy(monkeypatch):
     settings = get_settings()
-    def setup(hops: int = 0, secret: str | None = None):
+    def setup(hops: int = 0, secret: str | None = None, header: str = ""):
         monkeypatch.setattr(settings, "trusted_proxy_hops", hops)
         monkeypatch.setattr(settings, "proxy_secret", secret)
+        monkeypatch.setattr(settings, "client_ip_header", header)
     return setup
 
 
@@ -51,6 +52,18 @@ def test_wrong_worker_secret_is_not_trusted(proxy):
     proxy(hops=1, secret="s3cret-value")
     req = make_request(x_forwarded_for="6.6.6.6, 203.0.113.7", x_pp_proxy="guess")
     assert client_ip(req) == "203.0.113.7"
+
+
+def test_tunnel_header_names_the_visitor(proxy):
+    proxy(header="cf-connecting-ip")
+    req = make_request(peer="172.18.0.3", cf_connecting_ip="203.0.113.7", x_forwarded_for="6.6.6.6")
+    assert client_ip(req) == "203.0.113.7"
+
+
+def test_tunnel_header_missing_or_garbage_falls_back_to_peer(proxy):
+    proxy(header="cf-connecting-ip")
+    assert client_ip(make_request(peer="172.18.0.3")) == "172.18.0.3"
+    assert client_ip(make_request(peer="172.18.0.3", cf_connecting_ip="nope")) == "172.18.0.3"
 
 
 def test_garbage_forwarded_value_falls_back_to_peer(proxy):

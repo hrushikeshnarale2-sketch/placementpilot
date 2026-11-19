@@ -66,6 +66,9 @@ class Settings(BaseSettings):
     # Real visitor address behind proxies (see app/api/client.py). 0 = no proxy: use the connection's address.
     trusted_proxy_hops: int = 0
     proxy_secret: str | None = None  # shared with the Cloudflare Worker, which sends it in X-PP-Proxy
+    # Header a proxy sets to the visitor's address, e.g. cf-connecting-ip behind a Cloudflare Tunnel.
+    # Only safe when the app cannot be reached except through that proxy (see app/api/client.py).
+    client_ip_header: str = ""
 
     # Email checks at sign-up (see app/api/email_check.py and app/api/mailer.py)
     email_check_domain: bool = True  # refuse domains that cannot receive mail (DNS MX lookup)

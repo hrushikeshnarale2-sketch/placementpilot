@@ -6,6 +6,8 @@ the entries added by our own proxies can be believed:
 
 - Our Cloudflare Worker proves itself with a shared secret header (`PROXY_SECRET`) and puts the visitor's
   address first; then that first entry is used.
+- Behind a Cloudflare Tunnel the app has no public port, so every request came through Cloudflare, which
+  overwrites `CF-Connecting-IP` with the visitor's address. `CLIENT_IP_HEADER=cf-connecting-ip` uses it.
 - Otherwise, with `TRUSTED_PROXY_HOPS = n`, the n-th entry from the right is the one our nearest proxy saw.
 - With no trusted proxy (local runs), the TCP peer address is used and the header is ignored.
 """
@@ -40,6 +42,10 @@ def client_ip(request: Request) -> str:
     secret = settings.proxy_secret
     if secret and hops and hmac.compare_digest(request.headers.get(PROXY_HEADER, "").encode(), secret.encode()):
         return _valid_ip(hops[0]) or peer
+    if settings.client_ip_header:
+        named = _valid_ip(request.headers.get(settings.client_ip_header, "").strip())
+        if named:
+            return named
     n = settings.trusted_proxy_hops
     if n > 0 and len(hops) >= n:
         return _valid_ip(hops[-n]) or peer

@@ -10,11 +10,25 @@ services:
       DATABASE_URL: sqlite:///data/state/placementpilot.db
       CHECKPOINT_DB: data/state/checkpoints.sqlite
     ports:
-      - "80:8000"
+      # PP_BIND=127.0.0.1 in .env when the Cloudflare Tunnel below is on: then only the server itself
+      # (and the tunnel) can reach the app, and port 80 is closed to the internet.
+      - "${PP_BIND:-0.0.0.0}:80:8000"
     volumes:
       - state:/app/data/state
       - uploads:/app/data/uploads
       - exports:/app/data/exports
+
+  # HTTPS on your own domain without opening any port (docs/DEPLOY.md, Option 1 D).
+  # Starts only with COMPOSE_PROFILES=tunnel and TUNNEL_TOKEN set in .env.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - app
 
 volumes:
   state:
