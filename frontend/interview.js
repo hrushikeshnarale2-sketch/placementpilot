@@ -32,6 +32,8 @@
     $("#session").classList.toggle("coding", coding);
     $("#runner").classList.toggle("hidden", !coding);
     $("#run-out").classList.add("hidden"); lastRun = null;
+    // SQL questions start in SQL; other questions go back to the language the student last picked.
+    if (coding) setLang(/\b(sql|dbms|database|query|queries)\b/i.test(`${p.topic} ${p.question}`) ? "sql" : savedLang());
     $("#answer").placeholder = coding ? "Write your solution here, run it below, then submit. Ctrl + Enter submits…"
       : "Answer as you would out loud. Ctrl + Enter submits…";
     $("#submit").disabled = $("#stop").disabled = false;
@@ -105,8 +107,23 @@
   });
 
   // ---------- Run Code (coding rounds, Wandbox) ----------
-  try { const saved = UI.store("pp_lang"); if (saved) $("#lang").value = saved; } catch { /* storage blocked */ }
-  $("#lang").addEventListener("change", () => { try { UI.store("pp_lang", $("#lang").value); } catch { /* ignore */ } });
+  function savedLang() {
+    try { return UI.store("pp_lang") || "cpp"; } catch { return "cpp"; }  // storage blocked
+  }
+  // SQL runs on our server in a throwaway SQLite database; Input holds the CREATE TABLE / INSERT setup.
+  function setLang(value) {
+    if ([...$("#lang").options].some((o) => o.value === value)) $("#lang").value = value;
+    const sql = $("#lang").value === "sql";
+    $("#run-where").textContent = sql ? "runs in a fresh, empty SQLite database" : "runs on wandbox.org, a free public sandbox";
+    $("#stdin").placeholder = sql ? "CREATE TABLE and INSERT statements for sample data (run before your query)…" : "Input your program reads…";
+    $("#run").textContent = sql ? "Run Query" : "Run Code";
+    $("#stdin-label").textContent = sql ? "Sample Data (setup SQL)" : "Input (stdin)";
+  }
+  setLang(savedLang());
+  $("#lang").addEventListener("change", () => {
+    setLang($("#lang").value);
+    if ($("#lang").value !== "sql") try { UI.store("pp_lang", $("#lang").value); } catch { /* ignore */ }
+  });
   $("#run").addEventListener("click", async (e) => {
     const btn = e.currentTarget, code = $("#answer").value, out = $("#run-out");
     if (!code.trim()) { $("#answer").focus(); return; }

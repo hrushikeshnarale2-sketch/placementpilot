@@ -13,10 +13,11 @@ from app.core.cache import cached
 from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.tools.common import HTTPError, request_json, tool_error
+from app.tools.sql_runner import run_sql
 
 log = get_logger(__name__)
 
-Language = Literal["python", "cpp", "c", "java", "javascript"]
+Language = Literal["python", "cpp", "c", "java", "javascript", "sql"]
 # Our language key -> the "language" label Wandbox gives its compilers.
 WANDBOX_LANGUAGE = {"python": "Python", "cpp": "C++", "c": "C", "java": "Java", "javascript": "JavaScript"}
 MAX_CODE = 20_000
@@ -53,12 +54,15 @@ def run_code(language: str, code: str, stdin: str = "") -> dict:
     settings = get_settings()
     if not settings.code_runner_enabled:
         return tool_error("Running code is switched off.", "Set CODE_RUNNER_ENABLED=true in .env.")
-    if language not in WANDBOX_LANGUAGE:
-        return tool_error(f"Unsupported language: {language}.", f"Use one of {', '.join(WANDBOX_LANGUAGE)}.")
+    if language not in WANDBOX_LANGUAGE and language != "sql":
+        return tool_error(f"Unsupported language: {language}.", f"Use one of {', '.join(WANDBOX_LANGUAGE)} or sql.")
     if not code.strip():
         return tool_error("There is no code to run.", "Write your solution first.")
     if len(code) > MAX_CODE or len(stdin) > MAX_STDIN:
         return tool_error("The code or input is too long.", f"Keep code under {MAX_CODE} and input under {MAX_STDIN} characters.")
+    if language == "sql":  # runs here in a throwaway SQLite database; stdin holds the setup statements
+        result = run_sql(code, stdin)
+        return {**result, "output": _clip(result["output"]), "error": _clip(result["error"])}
     listing = compiler_list()
     if "error" in listing:
         return tool_error(f"Could not reach Wandbox: {listing['error']}", "Try again in a minute.")

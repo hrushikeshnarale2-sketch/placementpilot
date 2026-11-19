@@ -50,12 +50,12 @@
             <label class="sr-only" for="lang">Language</label>
             <select class="field" id="lang" name="lang" style="width:auto">
               <option value="cpp">C++</option><option value="java">Java</option><option value="python">Python</option>
-              <option value="c">C</option><option value="javascript">JavaScript</option>
+              <option value="c">C</option><option value="javascript">JavaScript</option><option value="sql">SQL</option>
             </select>
             <button class="btn" id="run" type="button">Run Code</button>
-            <span class="caption">runs on wandbox.org, a free public sandbox</span>
+            <span class="caption" id="run-where">runs on wandbox.org, a free public sandbox</span>
           </div>
-          <details style="margin-top:.5rem"><summary class="small">Input (stdin)</summary>
+          <details style="margin-top:.5rem"><summary class="small" id="stdin-label">Input (stdin)</summary>
             <textarea class="field code" id="stdin" name="stdin" autocomplete="off" rows="3" spellcheck="false" placeholder="Input your program reads…"></textarea>
           </details>
           <pre class="run-out hidden" id="run-out" aria-live="polite"></pre>
