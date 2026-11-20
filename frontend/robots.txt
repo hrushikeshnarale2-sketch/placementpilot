@@ -1,0 +1,5 @@
+# Search engines may read the public pages. Everything useful sits behind sign-in anyway.
+User-agent: *
+Allow: /
+
+Sitemap: https://placementpilot.in/sitemap.xml
