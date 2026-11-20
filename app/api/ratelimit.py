@@ -30,9 +30,12 @@ class RateLimiter:
                 q.popleft()
             if len(q) >= self.limit:
                 wait = int(self.window_s - (now - q[0])) + 1
-                raise HTTPException(429, f"Too many messages. Wait {wait} s and try again.",
+                when = f"{wait} s" if wait < 120 else f"{wait // 60} min" if wait < 7200 else f"{wait // 3600} h"
+                raise HTTPException(429, f"Too many messages. Wait {when} and try again.",
                                     headers={"Retry-After": str(wait)})
             q.append(now)
 
 
 chat_limiter = RateLimiter(limit=20, window_s=60)
+# A daily cap as well: 20 a minute all day would still let one account use up the shared free Groq quota.
+chat_daily_limiter = RateLimiter(limit=200, window_s=24 * 3600)

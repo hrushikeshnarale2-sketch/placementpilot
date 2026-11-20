@@ -127,3 +127,18 @@ def test_upload_checks_real_type_pages_and_planted_text(client, tmp_path):  # no
     assert crud.guard_counts("g3") == {"resume_injection": 1}
     clean = up("cv2.docx", _docx("Asha Rao. Skills: Python, SQL, React. Built a REST API used by 500 students."))
     assert clean.status_code == 200 and "warning" not in clean.json()
+
+
+def test_daily_chat_cap_says_hours():
+    from fastapi import HTTPException
+
+    from app.api.ratelimit import RateLimiter
+
+    daily = RateLimiter(limit=2, window_s=24 * 3600)
+    daily.check("u", now=0)
+    daily.check("u", now=10)
+    try:
+        daily.check("u", now=20)
+        raise AssertionError("third message should be refused")
+    except HTTPException as exc:
+        assert exc.status_code == 429 and " h " in exc.detail

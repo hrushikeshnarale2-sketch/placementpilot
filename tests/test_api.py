@@ -62,6 +62,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setattr(progress_routes, "write_ics", ics)
     monkeypatch.setattr(planner_agent, "company_emphasis", lambda companies: "")
     monkeypatch.setattr(chat_routes, "chat_limiter", RateLimiter(limit=1000))  # tests send many messages
+    monkeypatch.setattr(chat_routes, "chat_daily_limiter", RateLimiter(limit=1000))
 
     def use(agent, nodes=None):
         graph = build_graph(InMemorySaver(), router=OnUserTurn(agent), nodes=nodes)

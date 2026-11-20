@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.api import auth
 from app.api.deps import get_graph
-from app.api.ratelimit import chat_limiter
+from app.api.ratelimit import chat_daily_limiter, chat_limiter
 from app.api.sse import fixed_reply, stream_run
 from app.core.guard import chat_guard, mask_pii
 from app.core.logging import get_logger
@@ -89,6 +89,7 @@ def limit(user_id: str) -> None:
     """Apply the per-user rate limit, recording when it blocks."""
     try:
         chat_limiter.check(user_id)
+        chat_daily_limiter.check(user_id)
     except HTTPException:
         log_guard(user_id, "rate_limit", "")
         raise
