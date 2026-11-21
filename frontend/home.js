@@ -65,7 +65,7 @@
       const saved = await PP.saveProfile(readForm());
       UI.setUserId(saved.user_id);
       const next = params.get("next");
-      if (next && /^[a-z]+\.html$/.test(next)) { location.href = next; return; }
+      if (next && /^[a-z]+\.html$/.test(next)) { location.href = UI.pageUrl(next); return; }
       document.querySelector(".nav")?.remove(); UI.nav();
       showHome(saved);
       toast("Profile saved");
@@ -101,7 +101,7 @@
   // Wait for the server to say who is signed in, so a signed-out visitor never sees the form flash by.
   UI.session.then((acct) => {
     if (UI.store("pp_auth") === "on" && !acct) return;            // being sent to the login page
-    if (acct?.role === "teacher") { location.replace("teacher.html"); return; }
+    if (acct?.role === "teacher") { location.replace("/teacher"); return; }
     UI.nav();
     if (acct) {  // signed in: the account decides the username, and "switch profile" becomes "sign out"
       form.elements.user_id.value = acct.user_id;
@@ -111,7 +111,7 @@
       // Edit Profile and Sign Out live in the account menu (the name, top right) once logins are on.
       $("#home-actions").remove();
       document.addEventListener("click", (e) => {   // already on this page: open the form without a reload
-        const a = e.target.closest('.acct-menu a[href="index.html?edit=1"]');
+        const a = e.target.closest('.acct-menu a[href="/?edit=1"]');
         if (!a || !profile) return;
         e.preventDefault();
         document.querySelector(".acct.open .acct-btn")?.click();

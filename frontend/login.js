@@ -8,7 +8,7 @@
   buildLogo(hero);
   document.body.append(UI.themeToggle(true));
 
-  const home = (acct) => (acct.role === "teacher" ? "teacher.html" : "index.html");
+  const home = (acct) => (acct.role === "teacher" ? "/teacher" : "/");
 
   // Already signed in (or logins are off on this server): nothing to do here.
   UI.session.then((acct) => {
@@ -16,7 +16,7 @@
     // A 429 only means a code went out in the last minute, which is fine.
     if (acct && acct.verified === false) { showVerify(acct); PP.resendCode().catch(() => {}); }
     else if (acct) location.replace(home(acct));
-    else if (UI.store("pp_auth") === "off") location.replace("index.html");
+    else if (UI.store("pp_auth") === "off") location.replace("/");
   });
 
   // ---- email code step ----

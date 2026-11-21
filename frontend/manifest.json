@@ -2,7 +2,7 @@
   "name": "PlacementPilot",
   "short_name": "PlacementPilot",
   "description": "Placement preparation: company questions, resume score, study plan and mock interviews.",
-  "start_url": "index.html",
+  "start_url": "/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#141413",

@@ -25,8 +25,8 @@ const PP = (() => {
   // A 401 means the session ended (signed out elsewhere or expired): go back to the login page.
   // A 403 with X-PP-Verify means the email is not confirmed yet: the login page asks for the code.
   function signedOut(res) {
-    const away = !/login\.html$/.test(location.pathname);
-    if (away && (res.status === 401 || (res.status === 403 && res.headers.get("X-PP-Verify")))) location.replace("login.html");
+    const away = !/\/login(\.html)?$/.test(location.pathname);
+    if (away && (res.status === 401 || (res.status === 403 && res.headers.get("X-PP-Verify")))) location.replace("/login");
   }
 
   // Read an SSE stream and call handlers.<eventName>(data) for each event.

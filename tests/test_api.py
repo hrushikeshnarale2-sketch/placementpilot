@@ -145,11 +145,23 @@ def test_warm_up_never_raises(monkeypatch):
 
 def test_security_headers_on_pages_and_api():
     """Every response carries the browser security headers; pages get a strict CSP."""
-    for path in ("/health", "/index.html"):
+    for path in ("/health", "/"):
         res = TestClient(app).get(path)
         assert res.headers["X-Content-Type-Options"] == "nosniff"
         assert "script-src 'self'" in res.headers["Content-Security-Policy"]
         assert "frame-ancestors" in res.headers["Content-Security-Policy"]
+
+
+def test_pages_have_clean_addresses():
+    """/chat serves chat.html; old .html links redirect to the clean address and keep the query."""
+    web = TestClient(app, follow_redirects=False)
+    page = web.get("/chat")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    old = web.get("/chat.html?q=hi")
+    assert old.status_code == 301 and old.headers["location"] == "/chat?q=hi"
+    assert web.get("/index.html").headers["location"] == "/"
+    assert web.get("/styles.css").status_code == 200
+    assert web.get("/nope").status_code == 404
 
 
 def test_postgres_urls_use_psycopg_driver():

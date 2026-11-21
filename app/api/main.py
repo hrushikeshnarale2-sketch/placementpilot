@@ -9,9 +9,11 @@ import threading
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import auth, chat, code, jobs, profile, progress, upload
@@ -130,6 +132,18 @@ class FreshStaticFiles(StaticFiles):
     Without this, browsers reuse cached CSS/JS after an update, so a new HTML page can run with
     old scripts and look half-updated.
     """
+
+    async def get_response(self, path: str, scope):  # type: ignore[override]
+        """Clean addresses: /chat serves chat.html, and old /chat.html links redirect to /chat."""
+        name = path.rsplit("/", 1)[-1]
+        if name.endswith(".html") and (Path(self.directory) / path).is_file():
+            clean = path[: -len(".html")]
+            target = "/" if clean == "index" else "/" + clean
+            query = scope.get("query_string", b"").decode("latin-1")
+            return RedirectResponse(target + ("?" + query if query else ""), status_code=301)
+        if name and "." not in name and (Path(self.directory) / f"{path}.html").is_file():
+            path = f"{path}.html"
+        return await super().get_response(path, scope)
 
     def file_response(self, *args, **kwargs):  # type: ignore[override]
         response = super().file_response(*args, **kwargs)

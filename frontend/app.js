@@ -27,22 +27,26 @@ const UI = (() => {
   // The server decides who may see what (session cookie). This cached copy only lets pages draw the right
   // name and links straight away; `session` then confirms it with the server on every page load.
   const account = () => { try { return JSON.parse(store("pp_account") || "null"); } catch { return null; } };
-  const onLogin = /login\.html$/.test(location.pathname);
+  /** Page files map to clean addresses: index.html is "/", chat.html is "/chat". */
+  const pageUrl = (file) => (file === "index.html" ? "/" : "/" + file.replace(/\.html$/, ""));
+  /** The current page as its file name ("chat.html"), whichever address it was opened by. */
+  const currentPage = () => (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") + ".html";
+  const onLogin = /\/login(\.html)?$/.test(location.pathname);
   function remember(me) { store("pp_auth", "on"); store("pp_account", JSON.stringify(me)); setUserId(me.user_id); }
   function forget() { store("pp_account", null); setUserId(null); }
   const session = PP.me().then((me) => {
     if (!me.auth) { store("pp_auth", "off"); store("pp_account", null); return null; }  // logins switched off
-    if (me.signedOut) { store("pp_auth", "on"); forget(); if (!onLogin) location.replace("login.html"); return null; }
+    if (me.signedOut) { store("pp_auth", "on"); forget(); if (!onLogin) location.replace("/login"); return null; }
     remember(me);
-    if (me.verified === false && !onLogin) location.replace("login.html");  // the code screen is there
+    if (me.verified === false && !onLogin) location.replace("/login");  // the code screen is there
     return me;
   }).catch(() => account());  // server unreachable: keep what we had, the page will show its own error
   async function signOut() {
     try { await PP.signOut(); } catch { /* already signed out */ }
     forget();
-    location.href = "login.html";
+    location.href = "/login";
   }
-  /** A teacher opening progress.html?student=<id> sees that student's numbers (read-only). */
+  /** A teacher opening /progress?student=<id> sees that student's numbers (read-only). */
   function viewedStudent() {
     const id = new URLSearchParams(location.search).get("student");
     return id && account()?.role === "teacher" ? id : null;
@@ -51,8 +55,8 @@ const UI = (() => {
   /** Pages other than Home need a profile; send the student to onboarding if there is none. */
   function requireUser() {
     const id = userId();
-    if (store("pp_auth") === "on" && !account()) { location.replace("login.html"); return null; }
-    if (!id) { location.href = "index.html?next=" + encodeURIComponent(location.pathname.split("/").pop()); }
+    if (store("pp_auth") === "on" && !account()) { location.replace("/login"); return null; }
+    if (!id) { location.href = "/?next=" + encodeURIComponent(currentPage()); }
     return id;
   }
 
@@ -91,7 +95,7 @@ const UI = (() => {
   const svg24 = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
   function nav() {
-    const here = location.pathname.split("/").pop() || "index.html";
+    const here = currentPage();
     const acct = account();
     const pages = acct?.role === "teacher" ? [["teacher.html", "Students"]] : PAGES;
     const id = userId();
@@ -101,7 +105,7 @@ const UI = (() => {
     const bar = el("nav", { class: "nav", "aria-label": "Main" },
       el("div", { class: "nav-inner" },
         el("div", { class: "nav-side" }, menuBtn),
-        el("a", { class: "brand", href: acct?.role === "teacher" ? "teacher.html" : "index.html", translate: "no",
+        el("a", { class: "brand", href: acct?.role === "teacher" ? "/teacher" : "/", translate: "no",
           "aria-label": "PlacementPilot home", html: MARK + WORD }),
         el("div", { class: "nav-side nav-end" },
           acct ? accountMenu(acct)
@@ -118,7 +122,7 @@ const UI = (() => {
   /** The page links live in a panel that slides in from the left, over a dimmed page.
    *  Close it with the X, the scrim, Escape, or by dragging it back to the left. */
   function drawer(button, pages, here) {
-    const links = pages.map(([href, label]) => el("a", { class: "drawer-link", href, "aria-current": href === here ? "page" : null,
+    const links = pages.map(([href, label]) => el("a", { class: "drawer-link", href: pageUrl(href), "aria-current": href === here ? "page" : null,
       html: `${svg24(PAGE_ICON[href] || "")}<span>${esc(label)}</span>` }));
     const closeBtn = el("button", { class: "nav-menu-btn", type: "button", "aria-label": "Close menu",
       html: svg24('<path d="M6 6l12 12M18 6 6 18"/>') });
@@ -205,15 +209,15 @@ const UI = (() => {
         el("span", { class: "avatar avatar-lg", "aria-hidden": "true", text: initials(acct.name) }),
         el("div", { class: "acct-who" }, el("strong", { translate: "no", text: acct.name }), el("span", { translate: "no", text: acct.email })),
         el("span", { class: "chip chip-accent", text: student ? "Student" : "Teacher" })),
-      student ? item("user", "Edit Profile", { href: "index.html?edit=1" }) : null,
-      student ? item("chart", "My Progress", { href: "progress.html" }) : null,
+      student ? item("user", "Edit Profile", { href: "/?edit=1" }) : null,
+      student ? item("chart", "My Progress", { href: "/progress" }) : null,
       item("key", "Change Password", { onclick: () => { close(); changePassword(btn); } }),
       el("div", { class: "acct-sep", role: "separator" }),
       item("out", "Sign Out", { onclick: signOut }),
       item("devices", "Sign Out on All Devices", { onclick: async () => {
         if (!confirm("Sign out on every device, including this one?")) return;
         try { await PP.signOutEverywhere(); } catch { /* signed out already */ }
-        forget(); location.href = "login.html";
+        forget(); location.href = "/login";
       } }));
     const wrap = el("div", { class: "acct" }, btn, menu);
     const items = () => [...menu.querySelectorAll(".acct-item")];
@@ -720,7 +724,7 @@ const UI = (() => {
     }
   }
 
-  return { brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, multiPick, pickOne, themeToggle, md, inline,
+  return { pageUrl, currentPage, brand: () => MARK + WORD, userId, setUserId, requireUser, account, session, remember, signOut, viewedStudent, store, el, $, esc, nav, toast, openSheet, segmented, multiPick, pickOne, themeToggle, md, inline,
     fmtDate, fmtDay, fmtDateTime, agentLabel, logToChat, runTurn, canAutofocus, confirmTap, param, guardUnsaved, TYPE_LABELS, lineChart, barList, ring, scoreTone, busy };
 })();
 

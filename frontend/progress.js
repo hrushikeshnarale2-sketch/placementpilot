@@ -10,7 +10,7 @@
     const name = new URLSearchParams(location.search).get("name") || student;
     $(".page-head .eyebrow").textContent = "Student progress";
     $(".page-head h1").textContent = name;
-    $(".page-head .lede").replaceChildren(el("a", { href: "teacher.html", class: "back-link" }, el("span", { class: "arrow arrow-left", "aria-hidden": "true" }), "All students"));
+    $(".page-head .lede").replaceChildren(el("a", { href: "/teacher", class: "back-link" }, el("span", { class: "arrow arrow-left", "aria-hidden": "true" }), "All students"));
   }
 
   function stat(value, label, sub) {

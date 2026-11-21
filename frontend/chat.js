@@ -96,7 +96,7 @@
     if (m.low_confidence) r.bubble.append(el("p", { class: "caption", text: "Not enough company data was found, so parts of this are general guidance." }));
     if (m.ics_path) r.bubble.append(el("div", { class: "row", style: "margin-top:.75rem" },
       el("a", { class: "btn btn-sm", href: PP.planIcsUrl(uid), text: "Download Calendar (.ics)" }),
-      el("a", { class: "btn btn-sm btn-plain", href: "plan.html", text: "Open Plan" })));
+      el("a", { class: "btn btn-sm btn-plain", href: "/plan", text: "Open Plan" })));
     if (m.interview_summary) {
       if (m.last_grade) r.bubble.prepend(el("div", { class: "inline-card", style: "margin:0 0 .75rem" }, Views.gradeCard(m.last_grade)));
       r.bubble.append(el("div", { class: "inline-card" }, Views.interviewReport(m.interview_summary)));
@@ -219,10 +219,10 @@
     load(); toast("Started a new conversation");
   });
 
-  // Links from other pages can pre-fill a question: chat.html?q=...
+  // Links from other pages can pre-fill a question: /chat?q=...
   const q = new URLSearchParams(location.search).get("q");
   load();
-  if (q) { history.replaceState(null, "", "chat.html"); send(q); }
+  if (q) { history.replaceState(null, "", "/chat"); send(q); }
   autosize();
   UI.guardUnsaved(() => !!input.value.trim() || !!document.querySelector(".msg-bot textarea:not(:disabled)")?.value.trim());
 })();

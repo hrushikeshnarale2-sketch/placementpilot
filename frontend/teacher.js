@@ -4,7 +4,7 @@
   const { $, el } = UI;
   const acct = UI.account();
   if (!acct) { UI.session.then((a) => { if (a) location.reload(); }); return; }  // signed out -> session redirects
-  if (acct.role !== "teacher") { location.replace("index.html"); return; }
+  if (acct.role !== "teacher") { location.replace("/"); return; }
   UI.nav();
 
   const dash = (v, fmt = String) => (v === null || v === undefined ? "–" : fmt(v));
@@ -31,7 +31,7 @@
         el("td", { class: "num-cell", text: dash(s.plan_completion, (v) => Math.round(v * 100) + "%") }),
         el("td", { class: "num-cell", text: s.interviews ? `${s.interviews}${s.interview_avg != null ? ` · ${s.interview_avg}/5` : ""}` : "–" }),
         el("td", { text: (s.weak_topics || []).join(", ") || "–" }),
-        el("td", {}, el("a", { href: `progress.html?student=${encodeURIComponent(s.user_id)}&name=${encodeURIComponent(s.name)}`, text: "Open" }))))))));
+        el("td", {}, el("a", { href: `/progress?student=${encodeURIComponent(s.user_id)}&name=${encodeURIComponent(s.name)}`, text: "Open" }))))))));
   }
 
   $("#search").addEventListener("input", draw);
