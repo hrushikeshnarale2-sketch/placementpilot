@@ -74,7 +74,7 @@ def test_hop_limit_stops_ping_pong():
     router = FnRouter(lambda prompt, n: "resume" if n % 2 else "coding")
     graph = build_graph(InMemorySaver(), router=router,
                         nodes={"resume": fake_agent("resume", calls), "coding": fake_agent("coding", calls)})
-    result, _ = run(graph, "hi")
+    result, _ = run(graph, "analyse my profile")
     assert len(calls) == MAX_HOPS
     assert result["route_reason"].startswith("Hop limit")
 
@@ -218,3 +218,33 @@ def test_final_agents_finish_without_router_call():
     result, _ = run(graph, "What does Zoho ask?")
     assert calls == ["company_qa"] and router.calls == 1  # only the first routing decision used the LLM
     assert result["next_agent"] == "FINISH"
+
+
+@pytest.mark.parametrize("text", ["hi", "Hello!", "good morning", "hey there", "thanks a lot", "how are you?"])
+def test_greetings_get_a_friendly_reply_without_routing(text):
+    router = FnRouter(lambda p, n: "company_qa")
+    graph = build_graph(InMemorySaver(), router=router, nodes={"company_qa": fake_agent("company_qa", [])})
+    result, _ = run(graph, text, user_profile={"name": "Asha Rao"})
+    reply = result["messages"][-1]
+    assert router.calls == 0 and reply.name == "assistant" and "Asha" in reply.content
+
+
+@pytest.mark.parametrize("text", ["hi, what does Zoho ask in round 2?", "good morning, make my plan", "hello world program in C"])
+def test_greeting_with_a_task_is_routed(text):
+    assert not supervisor.is_small_talk(text)
+
+
+def test_router_finish_on_user_turn_still_replies():
+    router = FnRouter(lambda p, n: "FINISH")
+    graph = build_graph(InMemorySaver(), router=router)
+    result, _ = run(graph, "hmm interesting, nice to meet you all")
+    assert result["messages"][-1].name == "assistant" and result["messages"][-1].content
+
+
+def test_small_talk_uses_llm_reply_when_available():
+    class Fake:
+        def invoke(self, prompt):
+            assert "morning" in prompt or "evening" in prompt or "afternoon" in prompt or "night" in prompt
+            return AIMessage(content="Good morning! Ready for some prep?")
+    reply = supervisor.small_talk_reply({"messages": [HumanMessage("good morning")]}, llm=Fake())
+    assert reply.content == "Good morning! Ready for some prep?"

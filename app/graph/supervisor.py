@@ -3,10 +3,12 @@
 Guards enforced in code, not left to the LLM:
 - hops reset to 0 when the latest message is the user's; at MAX_HOPS we force FINISH;
 - the same agent never runs twice in a row (prevents ping-pong loops);
-- if the router LLM fails, a keyword router handles the first hop and we FINISH after an agent reply.
+- if the router LLM fails, a keyword router handles the first hop and we FINISH after an agent reply;
+- greetings and thanks get a friendly reply instead of silence (FINISH with no agent reply would show nothing).
 """
 
 import re
+from datetime import datetime, timedelta, timezone
 
 from langchain_core.messages import AIMessage, HumanMessage
 
@@ -27,6 +29,46 @@ KEYWORD_ROUTES: list[tuple[str, str]] = [
     (r"\b(resume|cv|ats|github|bullet|jd|job description)\b", "resume"),
     (r"\b(leetcode|codeforces|weak topics?|dsa|coding profile)\b", "coding"),
 ]
+
+
+# A whole message that is only social ("hi", "good morning!", "thanks a lot", "how are you?").
+SMALL_TALK = re.compile(
+    r"^\W*((hi+|hey+|hello+|hii+|yo|namaste|hola|sup|good\s*(morning|afternoon|evening|night|day)|gm|"
+    r"thanks?( you)?( so much| a lot)?|thank u|thx|ty|ok(ay)?|cool|nice|great|awesome|bye|see you|"
+    r"how are (you|u)( doing)?|how('?s| is) it going|what'?s up|who are (you|u)|what can (you|u) do)"
+    r"[\s,.!?]*(there|buddy|bro|dude|pilot|placementpilot|sir|ma'?am)?[\s,.!?]*)+$", re.I)
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def is_small_talk(text: str) -> bool:
+    """True when the message is only a greeting, thanks or similar, with no task in it."""
+    return bool(SMALL_TALK.match(text.strip())) if len(text) < 80 else False
+
+
+def _time_of_day() -> str:
+    hour = datetime.now(IST).hour
+    return "morning" if 4 <= hour < 12 else "afternoon" if hour < 17 else "evening" if hour < 22 else "night"
+
+
+def small_talk_reply(state: PilotState, llm=None) -> AIMessage:
+    """A short friendly reply to a greeting or thanks; a fixed one if the LLM is unavailable."""
+    profile = state.get("user_profile") or {}
+    try:
+        if llm is None:
+            from app.core.llm import get_llm
+
+            llm = get_llm("cheap", temperature=0.6)
+        prompt = render_prompt("small_talk", profile=profile_text(profile), time_of_day=_time_of_day(),
+                               conversation=conversation_text(state.get("messages", [])))
+        text = str(llm.invoke(prompt).content).strip()
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Small-talk reply failed (%s); using a fixed one.", exc)
+        text = ""
+    if not text:
+        name = str(profile.get("name") or "").split(" ")[0]
+        text = (f"Hi{' ' + name if name else ''}! 👋 I can run a mock interview, score your resume against a job "
+                "description, build a study plan, or tell you what a company asks. What would you like to do?")
+    return AIMessage(content=text, name="assistant")
 
 
 def keyword_route(text: str) -> str:
@@ -78,6 +120,11 @@ def supervisor_node(state: PilotState, router=None) -> dict:
     if last in FINAL_AGENTS:
         # These agents fully answer the request on their own; skipping the router saves an LLM call.
         return {"next_agent": "FINISH", "route_reason": f"{last} answered the request.", "hops": hops + 1}
+    user_turn = bool(messages) and isinstance(messages[-1], HumanMessage)
+    if user_turn and is_small_talk(last_human(messages)[1]):
+        # No router call needed: answer the greeting directly.
+        return {"next_agent": "FINISH", "route_reason": "Greeting or thanks.", "hops": hops + 1,
+                "messages": [small_talk_reply(state)]}
     decision = route(state, router)
     nxt, reason = decision.next_agent, decision.reasoning
     if nxt != "FINISH" and nxt == _last_agent(messages):
@@ -85,7 +132,10 @@ def supervisor_node(state: PilotState, router=None) -> dict:
     if nxt not in AGENTS:
         nxt = "FINISH"
     log.info("Supervisor -> %s (hop %d): %s", nxt, hops + 1, reason)
-    return {"next_agent": nxt, "route_reason": reason, "hops": hops + 1}
+    update = {"next_agent": nxt, "route_reason": reason, "hops": hops + 1}
+    if nxt == "FINISH" and user_turn:
+        update["messages"] = [small_talk_reply(state)]  # the router chose to say nothing: never leave the user hanging
+    return update
 
 
 def next_node(state: PilotState) -> str:

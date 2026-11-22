@@ -23,7 +23,7 @@ Rules:
 - Choose exactly one next_agent.
 - Never choose the same agent twice in a row unless the user explicitly asked for it to run again.
 - General placement advice that doesn't need tools or company data → company_qa (it can answer generally and say so).
-- Greetings or thanks → FINISH.
+- Greetings, thanks or small talk → FINISH (a friendly reply is written for you).
 
 Examples:
 User: "What does Zoho ask in round 2?" → reasoning: "Factual company question, nothing answered yet." → company_qa
