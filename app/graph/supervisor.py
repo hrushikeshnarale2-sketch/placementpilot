@@ -20,8 +20,8 @@ from app.graph.state import AGENTS, MAX_HOPS, PilotState
 
 log = get_logger(__name__)
 
-# Page buttons name their agent, so no routing call is needed (Plan page -> planner, Resume page -> resume).
-ACTION_AGENTS = {"plan": "planner", "ats": "resume"}
+# Page buttons name their agent, so no routing call is needed.
+ACTION_AGENTS = {"plan": "planner", "ats": "resume", "interview": "interview"}
 
 # After these agents reply there is nothing left to route (resume/coding may still lead to the planner).
 FINAL_AGENTS = {"company_qa", "interview", "planner"}

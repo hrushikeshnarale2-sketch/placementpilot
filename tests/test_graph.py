@@ -280,3 +280,20 @@ def test_quick_ats_without_resume_asks_for_upload():
     from app.graph.agents.quick_ats import quick_ats
 
     assert "Upload your resume" in quick_ats({}, {"kind": "ats"})["messages"][0].content
+
+
+def test_interview_questions_are_written_in_parallel():
+    import threading
+    from types import SimpleNamespace
+
+    barrier = threading.Barrier(3, timeout=5)  # only passes if all three calls are running at the same time
+
+    class Together:
+        def invoke(self, prompt):
+            barrier.wait()
+            n = prompt.rsplit("question ", 1)[1].split(" ")[0]
+            return SimpleNamespace(question=f"Q{n}?", topic=f"t{n}")
+
+    setup = {"company": "Acme", "round": "technical", "mode": "technical", "role": None}
+    out = interview_graph.generate_questions(setup, [], 3, llm=Together())
+    assert [q["question"] for q in out] == ["Q1?", "Q2?", "Q3?"]

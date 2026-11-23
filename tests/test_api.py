@@ -180,3 +180,16 @@ def test_jobs_endpoint_explains_missing_keys():
 
     r = TestClient(app).get("/jobs", params={"role": "Software Engineer"})
     assert r.status_code == 503 and "ADZUNA_APP_KEY" in r.json()["detail"]
+
+
+def test_slow_stream_gets_keepalive_pings():
+    import threading
+
+    from app.api.sse import with_keepalive
+
+    def slow():
+        threading.Event().wait(0.25)  # not time.sleep, which the test setup makes instant
+        yield "event: final\ndata: {}\n\n"
+
+    frames = list(with_keepalive(slow(), every_s=0.1))
+    assert frames[0] == ": ping\n\n" and frames[-1].startswith("event: final")

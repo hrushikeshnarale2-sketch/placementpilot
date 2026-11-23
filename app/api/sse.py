@@ -11,6 +11,8 @@ Events (each is `event: <name>` + one JSON `data:` line):
 """
 
 import json
+import queue
+import threading
 from collections.abc import Iterator
 
 from langchain_core.messages import AIMessage
@@ -52,16 +54,50 @@ def fixed_reply(thread_id: str, text: str, guard: str) -> Iterator[str]:
     yield sse("final", {"thread_id": thread_id, "interrupted": False})
 
 
-def stream_run(graph, graph_input, config: dict) -> Iterator[str]:
-    """Run the graph once (a new message or a resume) and yield SSE frames."""
-    thread_id = config["configurable"]["thread_id"]
-    seen = len(graph.get_state(config).values.get("messages", []))
+KEEPALIVE_S = 15.0  # Cloudflare closes a response that sends nothing for 100 s, so a slow step needs pings
+
+
+def _run_events(graph, graph_input, config: dict) -> Iterator[str]:
     try:
         for _ns, mode, data in graph.stream(graph_input, config, stream_mode=["updates", "messages"], subgraphs=True):
             yield from _live_events(mode, data)
     except Exception as exc:  # noqa: BLE001 - report to the browser instead of dropping the stream
         log.exception("Graph run failed")
         yield sse("error", {"message": str(exc)})
+
+
+def with_keepalive(frames: Iterator[str], every_s: float = KEEPALIVE_S) -> Iterator[str]:
+    """Pass frames through, adding an SSE comment (": ping") whenever none arrived for `every_s` seconds.
+
+    The run happens in a worker thread so a long LLM call can't block the pings. Browsers ignore comments.
+    """
+    done = object()
+    q: queue.Queue = queue.Queue()
+
+    def pump() -> None:
+        try:
+            for frame in frames:
+                q.put(frame)
+        finally:
+            q.put(done)
+
+    threading.Thread(target=pump, daemon=True).start()
+    while True:
+        try:
+            item = q.get(timeout=every_s)
+        except queue.Empty:
+            yield ": ping\n\n"
+            continue
+        if item is done:
+            return
+        yield item
+
+
+def stream_run(graph, graph_input, config: dict) -> Iterator[str]:
+    """Run the graph once (a new message or a resume) and yield SSE frames."""
+    thread_id = config["configurable"]["thread_id"]
+    seen = len(graph.get_state(config).values.get("messages", []))
+    yield from with_keepalive(_run_events(graph, graph_input, config))
     state = graph.get_state(config)
     for m in state.values.get("messages", [])[seen:]:
         if not (isinstance(m, AIMessage) and m.content):

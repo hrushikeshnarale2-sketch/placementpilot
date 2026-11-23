@@ -79,7 +79,7 @@
     sessionRound = r;
     UI.busy(btn, true, " Preparing questions");
     try {
-      await step((h) => PP.chat(uid, `Start a ${count.value} question ${roundWord} round mock interview ${role ? `for the ${role} role at` : "for"} ${company}.`, h, thread));
+      await step((h) => PP.chat(uid, `Start a ${count.value} question ${roundWord} round mock interview ${role ? `for the ${role} role at` : "for"} ${company}.`, h, thread, { kind: "interview" }));
       $("#setup").classList.add("hidden"); $("#session").classList.remove("hidden");
     } catch (err) { toast(`Could not start (${err.message}). Check that the API is running and try again.`, "bad"); }
     finally { UI.busy(btn, false); }

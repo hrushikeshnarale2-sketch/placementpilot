@@ -24,7 +24,7 @@ Graph = Annotated[object, Depends(get_graph)]
 
 class PageAction(BaseModel):
     """A page button's fixed request: it goes straight to one agent instead of through the router."""
-    kind: Literal["plan", "ats"]
+    kind: Literal["plan", "ats", "interview"]
     company: str | None = Field(default=None, max_length=100)
     role: str | None = Field(default=None, max_length=100)
     jd_text: str | None = Field(default=None, max_length=20000)

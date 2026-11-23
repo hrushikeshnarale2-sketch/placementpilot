@@ -15,6 +15,7 @@ Resume value for the interrupt: the answer text (or {"answer": "..."}). "stop" e
 import random
 import re
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
@@ -162,6 +163,15 @@ def pick_questions(items: list[dict], n: int) -> list[dict]:
     return picked
 
 
+def _try_invoke(llm, prompt: str):
+    """One question from the LLM, or None if that call failed (the fallback pool fills the gap)."""
+    try:
+        return llm.invoke(prompt)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Question generation call failed: %s", exc)
+        return None
+
+
 def generate_questions(setup: dict, have: list[dict], count: int, llm=None, notes: list[str] | None = None) -> list[dict]:
     """Top up with LLM-written questions (prompt D5), each marked generated=True.
 
@@ -178,13 +188,20 @@ def generate_questions(setup: dict, have: list[dict], count: int, llm=None, note
             llm = get_llm("agent").with_structured_output(InterviewQuestion)
         lines = [q["question"] for q in have] + [f"(round summary) {n}" for n in notes or []]
         context = "\n".join(f"[{i}] {line}" for i, line in enumerate(lines, 1)) or "(no retrieved questions)"
-        for _ in range(count):
-            asked = ", ".join(q["topic"] for q in have + out) or "none"
-            q: InterviewQuestion = llm.invoke(render_prompt(
-                "interview_agent", company=setup["company"], round=setup["round"], mode=setup["mode"],
-                role=setup.get("role") or "fresher software role",
-                context=context, asked_topics=asked) + "\n\nPRODUCE A QUESTION now (a new one, not in the context).")
-            out.append({"question": q.question, "topic": q.topic, "source_url": "", "title": "", "generated": True})
+        asked = ", ".join(q["topic"] for q in have) or "none"
+        base = render_prompt("interview_agent", company=setup["company"], round=setup["round"], mode=setup["mode"],
+                             role=setup.get("role") or "fresher software role", context=context, asked_topics=asked)
+        prompts = [base + f"\n\nPRODUCE A QUESTION now (a new one, not in the context). This is question {i} of "
+                   f"{count} written at the same time, so pick area {i} of {count} different areas for this round."
+                   for i in range(1, count + 1)]
+        # One call per question, all at once: the student waits for the slowest call, not the sum of them.
+        with ThreadPoolExecutor(max_workers=min(count, 5)) as pool:
+            results = list(pool.map(lambda pr: _try_invoke(llm, pr), prompts))
+        seen_topics = {q["topic"].lower() for q in have}
+        for q in results:
+            if q is not None and q.topic.lower() not in seen_topics:
+                seen_topics.add(q.topic.lower())
+                out.append({"question": q.question, "topic": q.topic, "source_url": "", "title": "", "generated": True})
     except Exception as exc:  # noqa: BLE001
         log.warning("Question generation failed (%s); using the fallback pool.", exc)
     family = role_family(setup.get("role"))
