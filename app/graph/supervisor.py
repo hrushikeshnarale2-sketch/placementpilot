@@ -20,6 +20,9 @@ from app.graph.state import AGENTS, MAX_HOPS, PilotState
 
 log = get_logger(__name__)
 
+# Page buttons name their agent, so no routing call is needed (Plan page -> planner, Resume page -> resume).
+ACTION_AGENTS = {"plan": "planner", "ats": "resume"}
+
 # After these agents reply there is nothing left to route (resume/coding may still lead to the planner).
 FINAL_AGENTS = {"company_qa", "interview", "planner"}
 
@@ -121,6 +124,12 @@ def supervisor_node(state: PilotState, router=None) -> dict:
         # These agents fully answer the request on their own; skipping the router saves an LLM call.
         return {"next_agent": "FINISH", "route_reason": f"{last} answered the request.", "hops": hops + 1}
     user_turn = bool(messages) and isinstance(messages[-1], HumanMessage)
+    action = state.get("action") or {}
+    if action.get("kind") in ACTION_AGENTS:
+        if user_turn:
+            agent = ACTION_AGENTS[action["kind"]]
+            return {"next_agent": agent, "route_reason": f"Page button: {action['kind']}.", "hops": hops + 1}
+        return {"next_agent": "FINISH", "route_reason": "Page button request answered.", "hops": hops + 1}
     if user_turn and is_small_talk(last_human(messages)[1]):
         # No router call needed: answer the greeting directly.
         return {"next_agent": "FINISH", "route_reason": "Greeting or thanks.", "hops": hops + 1,

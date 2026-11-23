@@ -99,8 +99,9 @@ const PP = (() => {
     },
 
     // Send a chat message. handlers: {agent, token, message, tool, interrupt, error, final}
-    chat: (userId, message, handlers, threadId) =>
-      stream("/chat", { user_id: userId, message, thread_id: threadId }, handlers),
+    // action: a page button's fixed request ({kind: "plan"} or {kind: "ats", company, role, jd_text}).
+    chat: (userId, message, handlers, threadId, action = null) =>
+      stream("/chat", { user_id: userId, message, thread_id: threadId, action }, handlers),
 
     // Answer a pause. Plan: {action: "approve"} | {action: "edit", instructions} | {action: "reject"}.
     // Interview: the answer text (or "stop").

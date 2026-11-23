@@ -68,8 +68,11 @@ def planner_node(state: PilotState) -> dict:
     _, request = last_human(state.get("messages", []))
     window = plan_window(profile, request)
     if window is None:
-        return {"messages": [AIMessage(name="planner", content=(
-            "I need your placement date (or a plan length such as '30-day plan') to build the schedule."))]}
+        text = ("Your placement date in your profile has already passed. Update it on the Home page (Edit Profile), "
+                "or ask for a plan length such as '30-day plan'." if profile.get("placement_date") else
+                "I need your placement date (or a plan length such as '30-day plan') to build the schedule. "
+                "Add it on the Home page (Edit Profile).")
+        return {"messages": [AIMessage(name="planner", content=text)]}
     emphasis = company_emphasis(profile.get("target_companies", []))
     if pending.get("instructions"):
         emphasis += f"; Student's requested changes: {pending['instructions']}"
@@ -83,7 +86,11 @@ def planner_review_node(state: PilotState) -> dict:
     """Pause for approval, then act on the student's choice."""
     pending = state.get("pending_plan")
     if not pending or "plan" not in pending:
-        return {}
+        messages = state.get("messages", [])
+        if messages and getattr(messages[-1], "name", None) == "planner":
+            return {}  # the planner already explained (e.g. no placement date)
+        # Always leave a reply: with none, the supervisor would see the user's message as unanswered and loop.
+        return {"messages": [AIMessage(name="planner", content="I couldn't build a plan this time. Please try again.")]}
     decision = interrupt({"type": "plan_approval", "plan": pending["plan"], "summary": pending["summary"],
                           "missing_reports": pending["missing"]})
     action = (decision or {}).get("action", "reject") if isinstance(decision, dict) else str(decision)

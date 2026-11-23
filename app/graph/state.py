@@ -24,3 +24,4 @@ class PilotState(TypedDict, total=False):
     next_agent: AgentName
     route_reason: str
     hops: int
+    action: dict | None              # a page button's fixed request ({kind: plan|ats, ...}); None in chat

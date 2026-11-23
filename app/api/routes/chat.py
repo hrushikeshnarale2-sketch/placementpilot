@@ -1,6 +1,6 @@
 """Chat endpoints: run the agent graph and stream what happens as Server-Sent Events."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -22,10 +22,19 @@ RECURSION_LIMIT = 60
 Graph = Annotated[object, Depends(get_graph)]
 
 
+class PageAction(BaseModel):
+    """A page button's fixed request: it goes straight to one agent instead of through the router."""
+    kind: Literal["plan", "ats"]
+    company: str | None = Field(default=None, max_length=100)
+    role: str | None = Field(default=None, max_length=100)
+    jd_text: str | None = Field(default=None, max_length=20000)
+
+
 class ChatRequest(BaseModel):
     user_id: str = Field(min_length=1, max_length=64)
     message: str = Field(min_length=1, max_length=4000)
     thread_id: str | None = Field(default=None, description="defaults to user_id (one ongoing conversation)")
+    action: PageAction | None = None
 
 
 class ResumeRequest(BaseModel):
@@ -60,6 +69,7 @@ def chat(req: ChatRequest, graph: Graph, account: dict | None = auth.Account) ->
     graph_input = {"messages": [HumanMessage(mask_pii(req.message))], "user_id": req.user_id,
                    "user_profile": crud.get_profile(req.user_id) or {},
                    "resume_path": resume["file_path"] if resume else None,
+                   "action": req.action.model_dump() if req.action else None,
                    **crud.latest_reports(req.user_id)}
     return _events(stream_run(graph, graph_input, _config(req.user_id, req.thread_id)))
 

@@ -81,13 +81,25 @@
     return true;
   }
 
+  function showNote(text) {
+    const note = $("#plan-note");
+    note.querySelector(".note-body").innerHTML = UI.md(text);
+    note.classList.remove("hidden");
+    note.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  $("#plan-note .note-close").addEventListener("click", () => $("#plan-note").classList.add("hidden"));
+
   $("#make").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
+    $("#plan-note").classList.add("hidden");
     UI.busy(btn, true, " Planning");
     try {
-      const { messages, interrupts } = await UI.runTurn("Make me a study plan until my placement date.", status);
+      const { messages, interrupts } = await UI.runTurn("Make me a study plan until my placement date.", status, { kind: "plan" });
       status("");
-      if (!(await handlePauses(interrupts, btn))) toast(messages.at(-1)?.content?.slice(0, 140) || "The planner did not return a plan. Check your profile’s placement date and try again.", "bad");
+      if (!(await handlePauses(interrupts, btn))) {
+        // No plan to approve: show the planner's whole explanation where it can be read, not in a passing pop-up.
+        showNote(messages.at(-1)?.content || "The planner did not return a plan. Check the placement date in your profile and try again.");
+      }
     } catch (err) { status(""); toast(`Planning failed (${err.message}). Try again; if it repeats, check the API terminal.`, "bad"); }
     finally { UI.busy(btn, false); }
   });

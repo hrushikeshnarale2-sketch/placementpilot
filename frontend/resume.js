@@ -94,22 +94,24 @@
   // ---------- actions ----------
   $("#score").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
-    let message;
+    let message, action;
     if (mode.value === "paste") {
       const jd = $("#jd-text").value.trim();
       if (jd.length < 80) { $("#jd-text").focus(); return toast("Paste the full job description first (at least a few lines)"); }
       message = `Score my resume against this job description:\n\n${jd}`;
+      action = { kind: "ats", jd_text: jd };
     } else {
       const company = $("#company").value.trim() || profile.target_companies?.[0] || "";
       const role = $("#role").value.trim() || profile.target_roles?.[0] || "Software Engineer";
       message = `Score my resume against the ${company} ${role} job description and rewrite my weakest bullets.`;
+      action = { kind: "ats", company: company || null, role };
     }
     if (uploadedNow) message += " I just uploaded a new resume, so parse it again first.";
     UI.busy(btn, true, " Scoring");
     status("Starting…");
     const before = (await PP.getProgress(uid).catch(() => ({}))).ats_history?.length || 0;
     try {
-      const { messages } = await UI.runTurn(message, status);
+      const { messages } = await UI.runTurn(message, status, action);
       const notes = messages.filter((m) => m.agent === "resume").map((m) => m.content).join("\n\n");
       const p = await refresh(notes);
       uploadedNow = false;

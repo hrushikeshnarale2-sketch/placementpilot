@@ -248,3 +248,35 @@ def test_small_talk_uses_llm_reply_when_available():
             return AIMessage(content="Good morning! Ready for some prep?")
     reply = supervisor.small_talk_reply({"messages": [HumanMessage("good morning")]}, llm=Fake())
     assert reply.content == "Good morning! Ready for some prep?"
+
+
+def test_page_action_skips_the_router():
+    calls: list[str] = []
+    router = FnRouter(lambda p, n: "company_qa")
+    graph = build_graph(InMemorySaver(), router=router, nodes={"resume": fake_agent("resume", calls)})
+    result, _ = run(graph, "Score my resume", action={"kind": "ats"})
+    assert calls == ["resume"] and router.calls == 0 and result["next_agent"] == "FINISH"
+
+
+def test_quick_ats_runs_the_fixed_pipeline(monkeypatch):
+    from app.core.schemas import ResumeData
+    from app.graph.agents import quick_ats as qa
+    from app.tools.resume_tools import JDKeywords
+
+    resume = ResumeData(name="A", email=None, phone=None, skills=["python"], raw_text="python sql", page_count=1)
+    monkeypatch.setattr(qa, "parse_resume_file", lambda path: resume)
+    monkeypatch.setattr(qa, "find_jd", lambda c, r: {"jd_text": "need python and docker", "source_url": "u", "note": ""})
+    monkeypatch.setattr(qa, "get_jd_keywords", lambda jd: JDKeywords(keywords=["python", "docker"]))
+    monkeypatch.setattr(qa.rewrite_bullets, "func", lambda *a: {"rewrites": [{"original": "x", "improved": "y", "reason": "z"}]})
+    monkeypatch.setattr("app.tools.resume_tools.semantic_score", lambda a, b: 50.0)
+    monkeypatch.setattr(qa, "save_report", lambda *a: None)
+    out = qa.quick_ats({"resume_path": "r.pdf", "user_id": "u1"}, {"kind": "ats", "company": "Acme"})
+    assert out["ats_report"]["missing_keywords"] == ["docker"]
+    assert out["ats_report"]["rewritten_bullets"][0]["improved"] == "y"
+    assert "ATS score" in out["messages"][0].content and "docker" in out["messages"][0].content
+
+
+def test_quick_ats_without_resume_asks_for_upload():
+    from app.graph.agents.quick_ats import quick_ats
+
+    assert "Upload your resume" in quick_ats({}, {"kind": "ats"})["messages"][0].content

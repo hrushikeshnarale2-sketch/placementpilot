@@ -294,16 +294,30 @@ const UI = (() => {
     return btn;
   }
 
-  // ---------- toast ----------
+  // ---------- toast: bottom right, stays long enough to read, closable ----------
   let toastTimer;
   function toast(message, kind = "") {
     let t = $(".toast");
-    if (!t) { t = el("div", { class: "toast", role: "status", "aria-live": "polite" }); document.body.append(t); }
-    t.textContent = message;
+    if (!t) {
+      t = el("div", { class: "toast", role: "status", "aria-live": "polite" },
+        el("span", { class: "toast-text" }),
+        el("button", { class: "toast-close", type: "button", "aria-label": "Close", text: "×" }));
+      t.querySelector(".toast-close").addEventListener("click", () => { clearTimeout(toastTimer); t.classList.remove("show"); });
+      // Hovering or focusing keeps it open; leaving gives a fresh 2.5 s.
+      const hold = () => clearTimeout(toastTimer);
+      const release = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500); };
+      t.addEventListener("pointerenter", hold); t.addEventListener("pointerleave", release);
+      t.addEventListener("focusin", hold); t.addEventListener("focusout", release);
+      document.body.append(t);
+    }
+    t.querySelector(".toast-text").textContent = message;
     t.className = "toast " + kind;
+    t.setAttribute("role", kind === "bad" ? "alert" : "status");
     requestAnimationFrame(() => t.classList.add("show"));
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    // About 4 words a second plus a head start, so longer messages stay longer; errors linger more.
+    const ms = Math.min(15000, Math.max(kind === "bad" ? 7000 : 4000, 2000 + message.length * 60));
+    toastTimer = setTimeout(() => t.classList.remove("show"), ms);
   }
 
   // ---------- sheet (modal) that grows out of its trigger ----------
@@ -663,7 +677,7 @@ const UI = (() => {
    * Run one chat turn without the chat UI. status(text) gets "Resume agent is working…" updates.
    * Resolves with {messages, interrupts}. Uses the main conversation so agents share what they learn.
    */
-  async function runTurn(message, status = () => {}) {
+  async function runTurn(message, status = () => {}, action = null) {
     const id = userId(), thread = store("pp_thread_" + id) || id;
     const messages = [], interrupts = [];
     let error = null;
@@ -673,7 +687,7 @@ const UI = (() => {
       message: (d) => messages.push(d),
       interrupt: (p) => interrupts.push(p),
       error: (d) => { error = d.message; },
-    }, thread);
+    }, thread, action);
     if (error && !messages.length) throw new Error(error);
     logToChat({ role: "user", content: message }, ...messages.map((m) => ({ role: "bot", ...m })));
     return { messages, interrupts };
