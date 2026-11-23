@@ -12,7 +12,7 @@ from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
 from app.core.guard import fence, find_pii, mask_pii
-from app.core.keywords import normalize_keyword, text_contains, vocab_keywords
+from app.core.keywords import IMPLIES, SKILL_VOCAB, SOFT_SKILLS, normalize_keyword, text_contains, vocab_keywords, words_present
 from app.core.logging import get_logger
 from app.core.prompts import render_prompt
 from app.core.schemas import ATSReport, BulletRewrites, JDKeywords, ResumeData, ResumeFields
@@ -22,6 +22,10 @@ log = get_logger(__name__)
 
 WEIGHTS = {"keyword": 0.40, "semantic": 0.25, "section": 0.15, "impact": 0.10, "format": 0.10}
 SEMANTIC_LOW, SEMANTIC_HIGH = 0.30, 0.85
+# Full marks before 100% coverage, as resume scanners do: matching about 3 in 4 hard skills is a strong
+# match (nobody has every tool a JD lists), and half of bullets with a number is already a strong resume.
+KEYWORD_FULL = 0.75
+IMPACT_FULL = 0.5
 LONG_BULLET_WORDS = 35
 MAX_PAGES = 10  # a resume is 1-2 pages; a 300-page PDF would only freeze parsing
 WEAK_VERBS = ("worked on", "responsible for", "helped", "involved in", "did", "made", "was part of", "assisted")
@@ -124,11 +128,18 @@ def _normalise_jd_keywords(raw: JDKeywords) -> JDKeywords:
 # ---------- ATS score (deterministic) ----------
 
 def keyword_match(resume: ResumeData, keywords: list[str]) -> tuple[list[str], list[str]]:
-    """Split JD keywords into (matched, missing) using resume skills + raw text, with synonyms."""
+    """Split JD keywords into (matched, missing) using resume skills + raw text.
+
+    A keyword counts when it (or a synonym) is written in the resume, when a listed skill implies it
+    (MySQL -> SQL), or, for a phrase, when all its words appear ("software development lifecycle").
+    """
     skills = {normalize_keyword(s) for s in resume.skills}
+    found = skills | {k for k in SKILL_VOCAB if text_contains(resume.raw_text, k)}
+    implied = set().union(*(IMPLIES.get(s, set()) for s in found)) if found else set()
     matched, missing = [], []
     for kw in keywords:
-        (matched if kw in skills or text_contains(resume.raw_text, kw) else missing).append(kw)
+        hit = kw in skills or kw in implied or text_contains(resume.raw_text, kw) or words_present(resume.raw_text, kw)
+        (matched if hit else missing).append(kw)
     return matched, missing
 
 
@@ -145,7 +156,8 @@ def section_score(resume: ResumeData) -> tuple[float, list[str]]:
     """Share of the 5 required sections present; also returns the missing ones."""
     present = {
         "education": bool(resume.education), "skills": bool(resume.skills), "projects": bool(resume.projects),
-        "experience": bool(resume.experience), "contact": bool(resume.email or resume.phone),
+        # Freshers often have no job yet: two or more projects stand in for experience.
+        "experience": bool(resume.experience) or len(resume.projects) >= 2, "contact": bool(resume.email or resume.phone),
     }
     return 100 * sum(present.values()) / 5, [k for k, v in present.items() if not v]
 
@@ -155,7 +167,8 @@ def impact_score(resume: ResumeData) -> float:
     bullets = resume.all_bullets()
     if not bullets:
         return 0.0
-    return 100 * sum(bool(re.search(r"\d", b)) for b in bullets) / len(bullets)
+    share = sum(bool(re.search(r"\d", b)) for b in bullets) / len(bullets)
+    return min(100.0, 100 * share / IMPACT_FULL)
 
 
 def format_score(resume: ResumeData) -> tuple[float, list[str]]:
@@ -179,11 +192,13 @@ def format_score(resume: ResumeData) -> tuple[float, list[str]]:
 
 def compute_ats(resume: ResumeData, jd_text: str, keywords: list[str], jd_source: str | None = None) -> ATSReport:
     """The A9 formula. Every component is reported so the UI can show the breakdown."""
-    matched, missing = keyword_match(resume, keywords)
+    soft = [k for k in keywords if k in SOFT_SKILLS]
+    hard = [k for k in keywords if k not in SOFT_SKILLS]
+    matched, missing = keyword_match(resume, hard)
     sec, missing_sections = section_score(resume)
     fmt, format_issues = format_score(resume)
     breakdown = {
-        "keyword": round(100 * len(matched) / len(keywords), 1) if keywords else 0.0,
+        "keyword": round(min(100.0, 100 * len(matched) / len(hard) / KEYWORD_FULL), 1) if hard else 0.0,
         "semantic": round(semantic_score(resume.raw_text, jd_text), 1),
         "section": sec,
         "impact": round(impact_score(resume), 1),
@@ -198,6 +213,9 @@ def compute_ats(resume: ResumeData, jd_text: str, keywords: list[str], jd_source
     if breakdown["impact"] < 50:
         suggestions.append("Fewer than half your bullets show a measurable result; add numbers like [X%] or [N users].")
     suggestions += format_issues
+    if soft:
+        suggestions.append("The JD also asks for " + ", ".join(soft[:3])
+                           + "; show them through a bullet (a team project, a hackathon) rather than listing the words.")
     return ATSReport(score=score, breakdown=breakdown, matched_keywords=matched, missing_keywords=missing,
                      suggestions=suggestions, jd_source=jd_source)
 

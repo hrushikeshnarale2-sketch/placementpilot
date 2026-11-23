@@ -42,6 +42,33 @@ SKILL_VOCAB: list[str] = sorted({
 })
 
 
+# Knowing the left skill shows the right one (MySQL is SQL; React is JavaScript), the way a recruiter reads it.
+IMPLIES: dict[str, set[str]] = {
+    "mysql": {"sql", "database management"}, "postgresql": {"sql", "database management"},
+    "sqlite": {"sql", "database management"}, "oracle": {"sql", "database management"},
+    "mongodb": {"nosql", "database management"}, "redis": {"nosql"},
+    "react": {"javascript", "html", "css", "frontend"}, "angular": {"typescript", "javascript", "html", "css", "frontend"},
+    "vue": {"javascript", "html", "css", "frontend"}, "nextjs": {"react", "javascript"},
+    "node.js": {"javascript", "backend"}, "express": {"node.js", "javascript", "rest api", "backend"},
+    "django": {"python", "backend"}, "flask": {"python", "backend"}, "fastapi": {"python", "rest api", "backend"},
+    "springboot": {"java", "backend", "rest api"}, "kotlin": {"android"},
+    "pandas": {"python", "data analysis"}, "numpy": {"python"}, "sklearn": {"machine learning", "python"},
+    "tensorflow": {"deep learning", "machine learning"}, "pytorch": {"deep learning", "machine learning"},
+    "powerbi": {"data visualization"}, "tableau": {"data visualization"},
+    "kubernetes": {"docker"}, "jenkins": {"ci cd"}, "github actions": {"ci cd"},
+    "aws": {"cloud"}, "azure": {"cloud"}, "google cloud": {"cloud"},
+}
+
+# Soft skills are shown as advice but not scored: ATS keyword match is about hard skills, and a resume
+# shows teamwork through its bullets rather than by listing the word.
+SOFT_SKILLS: set[str] = {
+    "communication skills", "problem solving", "teamwork", "leadership", "collaboration", "time management",
+    "analytical skills", "critical thinking", "adaptability", "attention to detail", "interpersonal skills",
+    "team player", "self-motivated", "work ethic", "creativity", "ownership",
+}
+STOPWORDS = {"and", "or", "of", "the", "to", "in", "for", "with", "on", "a", "an", "using", "based", "skills"}
+
+
 def normalize_keyword(word: str) -> str:
     """Lower-case, squeeze spaces and map synonyms to one canonical spelling."""
     w = re.sub(r"\s+", " ", word.strip().lower())
@@ -73,3 +100,12 @@ def vocab_keywords(text: str, limit: int = 25) -> list[str]:
         if kw not in ordered:
             ordered.append(kw)
     return ordered[:limit]
+
+
+def words_present(text: str, keyword: str) -> bool:
+    """A multi-word keyword ("software development lifecycle") whose every word appears in the text."""
+    words = [w for w in re.findall(r"[a-z0-9+#.]+", keyword.lower()) if w not in STOPWORDS]
+    if len(words) < 2:
+        return False
+    lowered = text.lower()
+    return all(re.search(rf"(?<![a-z0-9+#]){re.escape(w)}", lowered) for w in words)

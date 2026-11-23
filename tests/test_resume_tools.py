@@ -64,8 +64,8 @@ def test_compute_ats_is_deterministic_and_explained(sample_resume):
     b = rt.compute_ats(sample_resume, JD, kws)
     assert a == b
     assert set(a.breakdown) == {"keyword", "semantic", "section", "impact", "format"}
-    assert a.breakdown["keyword"] == 75.0 and a.breakdown["section"] == 100.0
-    assert a.breakdown["impact"] == pytest.approx(33.3, abs=0.1)  # 1 of 3 bullets has a number
+    assert a.breakdown["keyword"] == 100.0 and a.breakdown["section"] == 100.0  # 3 of 4 = full marks (KEYWORD_FULL)
+    assert a.breakdown["impact"] == pytest.approx(66.7, abs=0.1)  # 1 of 3 bullets has a number; half = full marks
     expected = round(sum(rt.WEIGHTS[k] * v for k, v in a.breakdown.items()))
     assert a.score == expected and 0 <= a.score <= 100
 
@@ -104,3 +104,17 @@ def test_rewrite_bullets_tool(sample_resume, fake_llm):
     out = rt.rewrite_bullets.invoke({"resume": sample_resume.model_dump(), "keywords": ["pytest"]})
     assert out["rewrites"][0]["improved"].startswith("Automated")
     assert "pytest" in llm.prompts[0] and "Never invent numbers" in llm.prompts[0]
+
+
+def test_skills_imply_related_keywords_and_soft_skills_are_not_scored(sample_resume):
+    resume = sample_resume.model_copy(update={"skills": ["MySQL", "React"], "raw_text": "Built apps with MySQL and React"})
+    matched, missing = rt.keyword_match(resume, ["sql", "javascript", "kubernetes"])
+    assert matched == ["sql", "javascript"] and missing == ["kubernetes"]
+    report = rt.compute_ats(resume, JD, ["sql", "communication skills"])
+    assert report.breakdown["keyword"] == 100.0 and "communication skills" not in report.missing_keywords
+    assert any("communication skills" in s for s in report.suggestions)
+
+
+def test_phrase_keywords_match_when_all_words_appear(sample_resume):
+    resume = sample_resume.model_copy(update={"raw_text": "Followed the software development lifecycle in a team"})
+    assert rt.keyword_match(resume, ["software development lifecycle"])[0] == ["software development lifecycle"]
