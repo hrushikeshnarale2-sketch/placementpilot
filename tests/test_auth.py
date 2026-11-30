@@ -2,7 +2,6 @@
 
 from datetime import date, timedelta
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app.api import auth
@@ -10,17 +9,6 @@ from app.api.main import app
 from app.api.ratelimit import RateLimiter
 from app.api.routes import auth as auth_routes
 from app.core.config import get_settings
-
-
-@pytest.fixture
-def site(monkeypatch, tmp_path):
-    """The real app with logins on, an empty database and a known teacher code."""
-    settings = get_settings()
-    monkeypatch.setattr(settings, "database_url", f"sqlite:///{tmp_path}/auth.db")
-    monkeypatch.setattr(settings, "teacher_code", "teach-123")
-    monkeypatch.setattr(auth, "auth_enabled", lambda: True)
-    monkeypatch.setattr(auth_routes, "login_limiter", RateLimiter(limit=1000))
-    return lambda: TestClient(app)  # each client has its own cookie jar, like a separate browser
 
 
 def signup(c, email="asha@college.edu", role="student", **extra):
@@ -158,9 +146,7 @@ def test_sign_out_everywhere(site):
 
 def test_frontend_files_are_revalidated():
     """Pages and scripts carry no-cache, so an update never mixes new HTML with cached old JS."""
-    from fastapi.testclient import TestClient
 
-    from app.api.main import app
 
     res = TestClient(app).get("/login.js")
     assert res.status_code == 200

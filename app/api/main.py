@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import auth, chat, code, jobs, profile, progress, upload
+from app.api.routes import auth, chat, code, forum, jobs, profile, progress, upload
 from app.core.config import PROJECT_ROOT, get_settings
 from app.core.logging import get_logger, setup_logging
 
@@ -122,7 +122,7 @@ class RejectAmbiguousLength:
 
 app.add_middleware(RejectAmbiguousLength)  # added last, so it runs first
 
-for module in (auth, profile, upload, chat, progress, jobs, code):
+for module in (auth, profile, upload, chat, progress, jobs, code, forum):
     app.include_router(module.router)
 
 

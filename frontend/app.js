@@ -5,7 +5,7 @@ const UI = (() => {
   const USER_KEY = "pp_user_id";
   const PAGES = [
     ["index.html", "Home"], ["chat.html", "Chat"], ["resume.html", "Resume"],
-    ["plan.html", "Plan"], ["interview.html", "Interview"], ["progress.html", "Progress"],
+    ["plan.html", "Plan"], ["interview.html", "Interview"], ["progress.html", "Progress"], ["forum.html", "Forum"],
   ];
   const AGENT_LABELS = {
     supervisor: "Supervisor", resume: "Resume agent", coding: "Coding agent", planner: "Planner",
@@ -90,6 +90,7 @@ const UI = (() => {
     "plan.html": '<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
     "interview.html": '<path d="M4 5.5h16v10H9l-5 4z"/><path d="m9 10.5 2 2 4-4"/>',
     "progress.html": '<path d="M4 20V4M4 20h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6"/>',
+    "forum.html": '<path d="M3.5 5h11v8h-6l-3.5 3z"/><path d="M14.5 9h6v8.5l-3-2.5h-6.5v-2"/>',
     "teacher.html": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5.1"/>',
   };
   const svg24 = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -97,7 +98,7 @@ const UI = (() => {
   function nav() {
     const here = currentPage();
     const acct = account();
-    const pages = acct?.role === "teacher" ? [["teacher.html", "Students"]] : PAGES;
+    const pages = acct?.role === "teacher" ? [["teacher.html", "Students"], ["forum.html", "Forum"]] : PAGES;
     const id = userId();
     const menuBtn = el("button", { class: "nav-menu-btn", type: "button", "aria-label": "Open menu", "aria-expanded": "false",
       "aria-controls": "drawer", title: "Menu", html: svg24('<path d="M4.5 8.5h15M4.5 15.5h9"/>') });

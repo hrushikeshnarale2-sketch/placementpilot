@@ -19,7 +19,7 @@ const PP = (() => {
       const detail = (await res.json().catch(() => ({}))).detail;
       throw new Error(typeof detail === "string" ? detail : detail ? JSON.stringify(detail) : `HTTP ${res.status}`);
     }
-    return res.json();
+    return res.status === 204 ? null : res.json();
   }
 
   // A 401 means the session ended (signed out elsewhere or expired): go back to the login page.
@@ -112,6 +112,11 @@ const PP = (() => {
     liveJobs: (role, company, location) => request("GET", "/jobs?" + new URLSearchParams(
       Object.entries({ role, company, location }).filter(([, v]) => v))),
     getProgress: (userId) => request("GET", `/progress/${encodeURIComponent(userId)}`),
+    // Forum: posts newest first (pinned on top); pass next_before to load older ones.
+    forumPosts: (before) => request("GET", "/forum/posts" + (before ? `?before=${before}` : "")),
+    forumPost: (userId, body, parentId = null) => request("POST", "/forum/posts", { user_id: userId, body, parent_id: parentId }),
+    forumDelete: (id) => request("DELETE", `/forum/posts/${id}`),
+    forumPin: (id, pinned) => request("POST", `/forum/posts/${id}/pin`, { pinned }),
     getPlan: (userId) => request("GET", `/plan/${encodeURIComponent(userId)}`),
     markTask: (userId, index, done = true) =>
       request("PATCH", `/plan/${encodeURIComponent(userId)}/tasks/${index}`, { done }),

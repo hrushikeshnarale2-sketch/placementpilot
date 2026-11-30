@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Forum · PlacementPilot</title>
+  <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <!-- iPhones ignore SVG icons (they show a letter instead), so the home-screen icon is a PNG -->
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-title" content="PlacementPilot">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="main" tabindex="-1" class="page">
+    <div class="page-head">
+      <p class="eyebrow">Forum</p>
+      <h1 class="display">Updates from everyone.</h1>
+      <p class="lede">Share results, drive dates, tips and questions with other students. Teachers pin the important ones.</p>
+    </div>
+
+    <form class="card compose" id="compose">
+      <label class="sr-only" for="body">New post</label>
+      <textarea class="field" id="body" rows="3" maxlength="2000" placeholder="Share an update: a drive date, results, a tip, a question…" required></textarea>
+      <div class="compose-foot">
+        <span class="small muted" id="count">0 / 2000</span>
+        <button class="btn btn-primary" id="send" type="submit">Post</button>
+      </div>
+    </form>
+
+    <div id="posts" aria-live="polite"></div>
+    <div class="more-row"><button class="btn hidden" id="more" type="button">Load older posts</button></div>
+  </main>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="forum.js"></script>
+</body>
+</html>

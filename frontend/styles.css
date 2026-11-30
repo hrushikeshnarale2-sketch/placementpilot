@@ -930,3 +930,24 @@ html.theme-fade, html.theme-fade * { transition: background-color 300ms ease, co
 
 /* Very narrow phones (iPhone SE, 320px): the wordmark would touch the buttons, so the centred logo is the mark alone. */
 @media (max-width: 374px) { .nav .brand-word { display: none; } }
+
+/* ---------- forum ---------- */
+.compose { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; }
+.compose textarea, .reply-form textarea { width: 100%; resize: vertical; min-height: 4.5rem; font: inherit; }
+.compose-foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+.compose-foot .small { margin-right: auto; }
+#posts { display: flex; flex-direction: column; gap: 1rem; }
+.post.pinned { box-shadow: inset 3px 0 0 var(--accent), var(--shadow, none); }
+.post-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.post-head time { margin-left: auto; }
+.post-head .avatar { width: 2rem; height: 2rem; font-size: 0.8125rem; }
+.post-author { font-weight: 600; }
+.post-body { margin: 0.625rem 0 0.25rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.post-actions { display: flex; gap: 0.25rem; margin-left: -0.5rem; }
+.replies { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.replies:empty { display: none; }
+.reply { border-left: 2px solid var(--separator); padding-left: 0.875rem; margin-left: 0.875rem; }
+.reply .avatar { width: 1.625rem; height: 1.625rem; font-size: 0.6875rem; }
+.reply-form { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.more-row { display: flex; justify-content: center; margin-top: 1.25rem; }
+@media (max-width: 600px) { .post-head time { margin-left: 0; width: 100%; } .reply { margin-left: 0.25rem; } }
