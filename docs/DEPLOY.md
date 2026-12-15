@@ -65,7 +65,10 @@ The tunnel is a small container that dials out from the server to Cloudflare, so
 site through Cloudflare's HTTPS and the server needs no open web port. Its IP address stays private,
 and nobody can skip Cloudflare to fake their address and dodge the sign-in limits.
 
-1. Put the domain on Cloudflare: Option 2, step 6, points 1 to 4 (nameservers at the registrar).
+1. Put the domain on Cloudflare: sign up at <https://dash.cloudflare.com> -> **Add a domain** -> your
+   domain -> **Free** plan. Cloudflare shows two nameservers (like `ada.ns.cloudflare.com`); at the shop
+   where you bought the domain, open **Nameservers** -> **Custom DNS** and replace what is there with those
+   two. Wait for Cloudflare's email that the domain is **Active** (usually under an hour, at most a day).
 2. Cloudflare dashboard -> **Zero Trust** -> **Networks** -> **Tunnels** -> **Create a tunnel** ->
    **Cloudflared** -> name it `placementpilot` -> **Save**. On the install page, copy the long token
    after `--token` (or `service install`). Skip the install commands: Docker runs cloudflared for you.
@@ -86,124 +89,9 @@ and nobody can skip Cloudflare to fake their address and dodge the sign-in limit
    Cloudflare. `http://YOUR_SERVER_IP` stops answering, which is intended.
 6. Optional: remove the port 80 ingress rule from the Oracle security list (A5); nothing uses it now.
 
-With the tunnel, the Oracle server keeps its own SQLite database on a Docker volume, so Neon is not
-needed. Option 2's step 8 (rate limit rule, Bot Fight Mode, Groq usage limit) applies here too.
+The Oracle server keeps its own SQLite database on a Docker volume, so no outside database is needed.
 
-## Option 2: Hugging Face Spaces + your own domain (needs Hugging Face PRO)
-
-Docker Spaces on free CPU now need a PRO subscription (creating one fails with
-`402 Payment Required`). Static Spaces are still free, but this app needs Docker. Use Option 1 unless
-you already pay for PRO.
-
-### How the pieces fit
-
-```
-Visitor's browser
-   │  https://yourdomain.me
-   ▼
-Cloudflare (DNS, free HTTPS certificate, firewall, flood protection)
-   │
-   ▼
-Cloudflare Worker  (deploy/cloudflare-worker.js: forwards each request, keeps your domain in the address bar)
-   │
-   ▼
-Hugging Face Space (runs our Docker image: FastAPI + web pages + the two search models)
-   │                      │
-   ▼                      ▼
-Neon Postgres          Groq / Gemini
-(accounts, profiles,   (the language model; key kept in the Space's secrets)
- reports, scores)
-```
-
-- **Hugging Face Space** runs the app. Free: 2 CPUs, 16 GB of memory. It sleeps after about two
-  days without visitors and the next visit wakes it in about a minute.
-- **Neon** keeps the data. A free Space wipes its disk whenever it restarts, so without an outside
-  database every account would disappear. Chat history and uploaded resume files still live on the
-  Space's disk and are lost on a restart; the parsed resume, scores and plans are in Postgres.
-- **Cloudflare + Worker** put the site on your own domain. Skip steps 5 to 7 if the `hf.space`
-  address is enough.
-- **n8n is not needed.** It automates tasks between apps; hosting does not use it.
-
-### Step 1. Database (Neon, about 5 minutes)
-
-1. Sign up at <https://neon.tech> (free plan) and create a project, region **Singapore** (closest to India).
-2. On the project dashboard click **Connect** and copy the connection string. It looks like
-   `postgresql://user:password@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`.
-3. Keep it private: it is the password to your database. The app creates its tables by itself on
-   first start.
-
-### Step 2. Hugging Face account and token
-
-1. Sign up at <https://huggingface.co/join>.
-2. Create a token with **Write** access at <https://huggingface.co/settings/tokens>.
-
-### Step 3. Publish the Space (PowerShell, in the project folder)
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-git pull origin main
-pip install -r requirements.txt
-hf auth login                                              # paste the Write token
-python scripts/deploy_space.py YOUR_HF_USERNAME/placementpilot --set-secrets
-```
-
-The script creates the Space, copies `GROQ_API_KEY`, `GOOGLE_API_KEY`, `GITHUB_TOKEN`,
-`ADZUNA_APP_ID`/`ADZUNA_APP_KEY`,
-`CALENDARIFIC_API_KEY` and `TEACHER_CODE` from your `.env` into the Space's encrypted secrets, and always sets the public-site
-switches `COOKIE_SECURE=true`, `AUTH_REQUIRED=true` and `DOCS_ENABLED=false`. Only files tracked by
-git are uploaded, so `.env`, local databases and uploaded resumes stay on your PC.
-
-### Step 4. Connect the database and check the Space
-
-1. Open `https://huggingface.co/spaces/YOUR_HF_USERNAME/placementpilot` -> **Settings** ->
-   **Variables and secrets** -> **New secret**: name `DATABASE_URL`, value = the Neon string.
-   (Set it here, not in your local `.env`, so your laptop keeps its own SQLite database.)
-2. The Space rebuilds. The first build takes 10 to 15 minutes; watch it under **Logs**.
-3. When it says **Running**, open the direct address. Find it under the **⋮** menu ->
-   **Embed this Space** -> **Direct URL**, e.g. `https://your-hf-username-placementpilot.hf.space`.
-4. Create an account, fill in the profile, ask a chat question. Then **Settings** -> **Restart
-   this Space** and sign in again: if your account is still there, Neon is working.
-
-### Step 5. Domain (optional)
-
-- Free: the GitHub Student Developer Pack (<https://education.github.com/pack>) has included a free
-  `.me` (Namecheap) or `.tech` domain for a year. Check the pack's current offers.
-- Paid: Namecheap, GoDaddy or Hostinger, roughly ₹200 to ₹900 a year for `.in`, `.me` or `.xyz`.
-
-### Step 6. Put the domain on Cloudflare (free)
-
-1. Sign up at <https://dash.cloudflare.com> -> **Add a domain** -> type your domain -> **Free** plan.
-2. Cloudflare shows two nameservers, like `ada.ns.cloudflare.com` and `bob.ns.cloudflare.com`.
-3. At the shop where you bought the domain, open the domain -> **Nameservers** -> **Custom DNS**,
-   and replace what is there with those two. Save.
-4. Wait for Cloudflare's email that the domain is **Active** (usually under an hour, at most a day).
-5. In Cloudflare, **SSL/TLS** -> set mode to **Full (strict)**, and turn on **Always Use HTTPS**.
-
-### Step 7. The Worker that serves the Space on your domain
-
-1. Cloudflare dashboard -> **Workers & Pages** -> **Create** -> **Create Worker** -> name it
-   `placementpilot` -> **Deploy** -> **Edit code**.
-2. Replace the sample code with the contents of `deploy/cloudflare-worker.js` -> **Deploy**.
-3. Worker -> **Settings** -> **Variables and Secrets** -> **Add**: name `ORIGIN`, type Text,
-   value = the Space's direct URL from step 4 (no trailing slash) -> **Deploy**.
-4. Worker -> **Settings** -> **Domains & Routes** -> **Add** -> **Custom domain** -> your domain
-   (for example `placementpilot.me`, or `app.yourdomain.me`). Cloudflare creates the DNS record and
-   the HTTPS certificate itself.
-5. Open `https://yourdomain.me`. Sign in, ask a chat question and check the answer streams in.
-
-The Worker overwrites `X-Forwarded-For` with the visitor's real address (taken from Cloudflare,
-not from the visitor), so the app's per-address limits on sign-in attempts still work.
-
-The app believes that address only when the request also carries the Worker's secret, because anyone
-can call the `hf.space` URL directly with a made-up `X-Forwarded-For`. Make one long random value (40+
-characters from a password manager's generator), then add it in two places:
-
-- Worker -> **Settings** -> **Variables and Secrets** -> **Add**: name `PROXY_SECRET`, type **Secret**.
-- `.env` as `PROXY_SECRET=...`, then run step 3's deploy command again (it uploads it as a Space secret).
-
-Without it the app falls back to the address Hugging Face's own proxy saw (`TRUSTED_PROXY_HOPS=1`).
-
-### Step 8. Lock it down (5 minutes)
+**E. Lock it down (5 minutes)**
 
 - Cloudflare -> **Security** -> **WAF** -> **Rate limiting rules**: one free rule, for example
   path contains `/auth/` -> 20 requests per 10 seconds per IP -> Block. (The app limits this too.)
@@ -211,11 +99,7 @@ Without it the app falls back to the address Hugging Face's own proxy saw (`TRUS
 - Groq and Google AI Studio: set a usage limit or alert, in case someone floods the chat.
 - Use a long random `TEACHER_CODE` and share it only with teachers.
 
-### Publishing a new version
-
-Commit, push, then run step 3's deploy command again. The Worker, domain and database need no change.
-
-## Option 3: Your laptop with a share link (demo day)
+## Option 2: Your laptop with a share link (demo day)
 
 Nothing to deploy: run the site locally and open a temporary tunnel to it.
 
@@ -243,11 +127,11 @@ The container listens on `$PORT` (default 8000), which is what Render, Railway a
   creating a teacher account, which shows every student's progress (read-only).
 - **Sign-up is open.** Anyone with the link can create a student account, and every request spends
   your Groq quota (limit: 20 chat requests a minute per account).
-- **HTTPS.** Spaces and Cloudflare serve HTTPS, and the deploy script sets `COOKIE_SECURE=true`. On a
-  plain-http host (the Oracle server or a laptop link), passwords travel unencrypted: fine for a class
+- **HTTPS.** The Cloudflare Tunnel (Option 1 D) serves HTTPS; set `COOKIE_SECURE=true` with it. On a
+  plain-http address (the server's IP or a laptop link), passwords travel unencrypted: fine for a class
   demo, but ask students not to reuse a real password.
-- **Storage resets on Spaces unless `DATABASE_URL` points to Postgres.** With Neon (step 1 above),
-  accounts, profiles, reports and plans survive restarts; chat history and uploaded files do not.
+- **Storage.** SQLite on the server's Docker volume keeps accounts, profiles, reports, plans and forum
+  posts across restarts. Point `DATABASE_URL` at Postgres for a host without a disk.
 - **First answer after a start is slower.** The models load in the background as the server starts
   (about 20 s).
 - **Security headers are always on.** Every page is sent with a content security policy (scripts only

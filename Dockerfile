@@ -1,12 +1,12 @@
 # PlacementPilot API + web UI in one image.
 #   Local:  make docker && docker run --env-file .env -p 8000:8000 placementpilot
-#   Hosted: python scripts/deploy_space.py <user>/placementpilot   (see docs/DEPLOY.md)
+#   Hosted: see docs/DEPLOY.md (Oracle Cloud server + Cloudflare Tunnel)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     HF_HOME=/app/.hf PORT=8000
 
-# Hosts such as Hugging Face Spaces run the container as user 1000, so the app must not need root.
+# The app runs as an ordinary user (uid 1000), not root, so a bug in it cannot take over the container.
 RUN useradd --create-home --uid 1000 pilot
 WORKDIR /app
 

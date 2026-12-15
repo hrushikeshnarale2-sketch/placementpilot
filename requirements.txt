@@ -47,4 +47,5 @@ langsmith>=0.3,<1
 pytest>=8,<9
 pytest-mock>=3,<4
 respx>=0.21,<1
+reportlab>=4,<6          # builds a sample resume PDF in the tests
 ruff>=0.6,<1

@@ -30,6 +30,7 @@ interview.
 
 Web UI: six pages in plain HTML, CSS and JavaScript (no framework), Apple-style design, light/dark mode, works on phones,
 checked against the Web Interface Guidelines with 0 automated accessibility violations ([review](docs/ui-guidelines-review.md)).
+Why each technical choice was made: [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md).
 
 | Resume | Plan approval | Mock interview | Progress (dark) |
 | --- | --- | --- | --- |
@@ -281,9 +282,8 @@ Test it: `python scripts/check_keys.py --mail you@gmail.com`.
 ### Hosting
 
 To put the site online, see [docs/DEPLOY.md](docs/DEPLOY.md). It covers a free Oracle Cloud server
-(`bash scripts/setup_server.sh` on the server), Hugging Face Spaces
-(`python scripts/deploy_space.py YOUR_USERNAME/placementpilot --set-secrets`) and a share link
-from your laptop.
+(`bash scripts/setup_server.sh` on the server) behind a free Cloudflare Tunnel for your own domain, and a
+share link from your laptop.
 
 ### Demo flow
 
@@ -308,9 +308,9 @@ app/
 frontend/    index, chat, resume, plan, interview, progress pages + api.js, app.js, views.js, styles.css
 data/raw/    knowledge base (experience, jd, cs_notes, dsa, hr)
 eval/        test sets, ablation, RAGAS and routing scripts, results/
-tests/       pytest suite (110 tests, offline)
+tests/       pytest suite (260+ tests, offline)
 scripts/     CLI chat, ingest helpers, smoke test, graph export
-docs/        API reference, graph.mmd, screenshots, UI review
+docs/        API reference, deployment, design decisions, security audit, graph.mmd, screenshots, UI review
 ```
 
 API reference: [docs/API.md](docs/API.md). Full specification: `CLAUDE.md`.
