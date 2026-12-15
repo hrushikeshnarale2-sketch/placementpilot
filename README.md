@@ -7,7 +7,7 @@ profiles, finds the DSA topics you are weak in compared with what your target co
 plan you approve before it is saved, and runs company-specific mock interviews that grade every answer.
 Every company-specific claim is grounded in a curated knowledge base and cited `[n]`.
 
-![Chat with cited answer](docs/screenshots/04-chat-answer.png)
+![Chat with a cited answer](docs/screenshots/chat.jpg)
 
 ## The problem
 
@@ -27,14 +27,17 @@ interview.
 | 🗓️ | **Study planner** | LLM picks topic hours; Python schedules them into 15-minute slots with mock interviews and revision days, checks daily totals, waits for **Approve / Edit / Reject**, exports `.ics` |
 | 🎙️ | **Mock interview** | real questions for the company, round and role (a Data Analyst is not asked Android questions; gaps are filled from the same role at other companies, then practice questions), one at a time; each answer graded on correctness, depth, clarity and structure with a model answer; end-of-session report vs your last session |
 | 📈 | **Progress** | ATS history, interview score trend, plan completion, weak topics |
+| 🗣️ | **Forum** | students and teachers share drive dates, results and tips; teachers pin announcements |
 
-Web UI: six pages in plain HTML, CSS and JavaScript (no framework), Apple-style design, light/dark mode, works on phones,
+Web UI: plain HTML, CSS and JavaScript (no framework), Apple-style design, light/dark mode, works on phones,
 checked against the Web Interface Guidelines with 0 automated accessibility violations ([review](docs/ui-guidelines-review.md)).
 Why each technical choice was made: [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md).
 
-| Resume | Plan approval | Mock interview | Progress (dark) |
-| --- | --- | --- | --- |
-| ![Resume](docs/screenshots/10-resume.png) | ![Plan](docs/screenshots/05-plan-sheet.png) | ![Interview](docs/screenshots/09-interview.png) | ![Progress](docs/screenshots/dark-progress.png) |
+| Home | Resume ATS score |
+| --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Resume ATS score](docs/screenshots/resume.jpg) |
+| **Mock interview** | **Study plan** |
+| ![Mock interview](docs/screenshots/interview.jpg) | ![Study plan](docs/screenshots/plan.jpg) |
 
 ## How it meets the course requirements
 
