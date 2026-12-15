@@ -313,7 +313,7 @@ scripts/     CLI chat, ingest helpers, smoke test, graph export
 docs/        API reference, deployment, design decisions, security audit, graph.mmd, screenshots, UI review
 ```
 
-API reference: [docs/API.md](docs/API.md). Full specification: `CLAUDE.md`.
+API reference: [docs/API.md](docs/API.md). Design rationale: [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md).
 
 ### Rebuilding the job descriptions
 

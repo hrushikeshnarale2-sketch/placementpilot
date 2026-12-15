@@ -29,3 +29,7 @@ data/exports/
 
 # Raw job-posting CSVs (re-import with scripts/import_jd_csv.py)
 data/external/
+
+# Private AI-assistant notes (kept locally, not published)
+CLAUDE.md
+PLACEMENTPILOT_MASTER_PROMPT.md
