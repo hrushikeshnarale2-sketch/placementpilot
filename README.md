@@ -361,4 +361,4 @@ The dotted arrow icon is based on [Up Arrow by Icons8](https://icons8.com/icon/s
 
 ## License
 
-Code: [MIT](LICENSE). Knowledge-base summaries in `data/raw/` stay under their original sources' terms (each file names its source).
+Code: [MIT](LICENSE). Knowledge-base summaries in `data/raw/` stay under their original sources' terms (each file names its source; see [data/NOTICE.md](data/NOTICE.md)).

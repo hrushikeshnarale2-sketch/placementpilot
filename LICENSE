@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Knowledge-base content in data/raw/ is not covered by this license where it
-comes from other sources. Each file names its source in `source_url`
-(GeeksforGeeks interview experiences, a Kaggle job-postings dataset, Tech
-Interview Handbook and others); those summaries are included for study and
-remain subject to their original owners' terms. Files marked
-`source_url: synthetic` are original and covered by the MIT license above.
